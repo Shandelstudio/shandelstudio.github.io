@@ -315,6 +315,9 @@ dialog p,dialog li {font-size:16px;line-height:1.4;margin:0 0 9px;}
 dialog .main-button {margin-top: 4px;}
 .dialog-actions {display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px;}
 .dialog-actions .main-button {margin: 0;}
+#exit-dialog, #restart-dialog {width:min(320px,calc(100% - 28px));}
+.menu-actions {display:grid;gap:9px;}
+#restart-run {color:var(--rust);}
 @media (hover:hover) {
   .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
   .reply:hover {background-color:#fffae8;box-shadow:0 2px #b5a784,1px 4px #122c28,inset 0 0 0 2px var(--reply-band);}
@@ -653,10 +656,22 @@ dialog .main-button {margin-top: 4px;}
   <button id="close-help" class="main-button" type="button">Got it</button>
 </dialog>
 <dialog id="exit-dialog" aria-labelledby="exit-title">
-  <h2 id="exit-title">Back to the menu?</h2>
+  <h2 id="exit-title">Game menu</h2>
+  <div class="dialog-actions menu-actions">
+    <button id="exit-stay" class="main-button" type="button" autofocus>Keep playing</button>
+    <button id="exit-leave" class="light-button" type="button">Save &amp; leave</button>
+    <button id="restart-run" class="light-button" type="button" aria-haspopup="dialog" aria-controls="restart-dialog">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      Start over
+    </button>
+  </div>
+</dialog>
+<dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
+  <h2 id="restart-title">Start over?</h2>
+  <p id="restart-description">You’ll lose this run’s progress and go back to Week 1.</p>
   <div class="dialog-actions">
-    <button id="exit-stay" class="light-button" type="button">Keep playing</button>
-    <button id="exit-leave" class="main-button" type="button">Save &amp; leave</button>
+    <button id="restart-cancel" class="light-button" type="button" autofocus>Cancel</button>
+    <button id="restart-confirm" class="main-button" type="button">Start over</button>
   </div>
 </dialog>
 
@@ -1794,16 +1809,16 @@ const Game = (() => {
     id('feedback').textContent = dismissed ? id('title').textContent : v.stage === 'end' ? '' : v.lastEcho || '';
   }
 
-  function enterOffice() {
-    if (!state || Game.view(state).stage === 'end') {
-      state = Game.create(undefined, record.lastOpening || '');
+  function enterOffice(startOver = false) {
+    if (startOver || !state || Game.view(state).stage === 'end') {
+      state = Game.create(undefined, state?.opening || record.lastOpening || '');
       record.lastOpening = state.opening;
     }
     showGame();
     id('title').focus({preventScroll: true});
   }
   id('start-game').addEventListener('click', showIntro);
-  id('get-to-work').addEventListener('click', enterOffice);
+  id('get-to-work').addEventListener('click', () => enterOffice());
   id('dismissal-stamp').addEventListener('animationend', e => {
     if (e.animationName === 'stamp-impact') e.currentTarget.classList.remove('just-stamped');
   });
@@ -1932,6 +1947,7 @@ const Game = (() => {
     if (current.stage === 'review') { state = Game.next(state); render(current); save(); }
   });
   function openDialog(dialog) {
+    if (locked || drag || dialog.open) return;
     if (dialog === id('help')) {
       const inRun = showingGame && current?.stage !== 'end';
       id('active-policy').hidden = !inRun;
@@ -1939,15 +1955,22 @@ const Game = (() => {
         id('active-policy').textContent = current.policy.name + ' · ' + current.policy.description;
       }
     }
-    if (!locked && !dialog.open) dialog.showModal();
+    dialog.showModal();
   }
   id('show-help').addEventListener('click',()=>openDialog(id('help')));
   id('close-help').addEventListener('click',()=>id('help').close());
   id('quit').addEventListener('click',()=>{ if (!locked && current?.stage==='end') showHome(); else openDialog(id('exit-dialog')); });
   id('exit-stay').addEventListener('click',()=>id('exit-dialog').close());
   id('exit-leave').addEventListener('click',()=>{id('exit-dialog').close();showHome()});
+  id('restart-run').addEventListener('click', () => openDialog(id('restart-dialog')));
+  id('restart-cancel').addEventListener('click', () => id('restart-dialog').close());
+  id('restart-confirm').addEventListener('click', () => {
+    id('restart-dialog').close();
+    id('exit-dialog').close();
+    enterOffice(true);
+  });
   document.addEventListener('keydown',e=>{
-    if (!showingGame || locked || drag || e.repeat || id('help').open || id('exit-dialog').open) return;
+    if (!showingGame || locked || drag || e.repeat || document.querySelector('dialog[open]')) return;
     if (current.stage === 'card' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();choose(e.key === 'ArrowLeft' ? 'left':'right');
     }
