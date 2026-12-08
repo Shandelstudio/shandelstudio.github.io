@@ -129,23 +129,90 @@ h1, h2, p {margin: 0;}
   font: 800 16px/1.2 var(--body); padding: 9px 15px;
 }
 .light-button {background: #fff4df;}
-.text-button,.nav-button {border: 0; background: transparent; color: var(--paper); font-size: 14px; font-weight: 700;}
+.text-button {border: 0; background: transparent; color: var(--paper); font-size: 14px; font-weight: 700;}
 .text-button {min-height: 42px; align-self: start; padding: 6px 3px; text-decoration: underline; text-underline-offset: 4px;}
-.play-header,.game-info,.game-nav {display: flex; align-items: center;}
 #play {max-width: min(575px, 100%);}
-.play-header {justify-content: space-between; gap: 10px; border-bottom: 2px solid #bcceb34f; padding: 0 0 5px;}
-.game-nav {gap: 3px; flex-shrink: 0;}
-.nav-button {min-height: 38px; min-width: 38px; padding: 3px 7px; border: 1px solid transparent; border-radius: 3px;}
-.game-info {align-items: baseline; gap: 4px 14px; flex-wrap: wrap; font-size: 15px;}
-#week-label, #score {font-weight: 750;}
-#score {color: var(--gold);}
-#meters {display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(6px,1.8vw,14px); margin: 10px 0;}
-.meter {min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 4px 3px; color: var(--paper);}
-.meter .label {font-size: 14px; line-height: 1.14; font-weight: 620;}
-.meter .value {font: 700 14px/1 var(--body); color: var(--mint); font-variant-numeric: tabular-nums;}
-.meter .track {height: 6px; grid-column: 1/-1; background: #526d66; border-radius: 1px; overflow: hidden;}
-.meter .fill {height: 100%; background: #96ceb1; transition: width .25s ease;}
-.meter:last-child .fill {background: #ed956e;}
+.play-header, .game-info, .game-nav {display:flex;align-items:center;}
+.play-header {justify-content:space-between; gap:8px; padding:4px 2px 0;}
+.game-info {gap:clamp(9px,3.5vw,23px);}
+.desk-calendar {
+  position:relative; width:clamp(108px,23vw,148px); color:var(--ink);
+  background:#ffeec6; border:2px solid #142d29; border-radius:4px;
+  box-shadow:0 2px #bcaa80, 1px 4px #152c29;
+}
+.calendar-binding {position:absolute; top:-7px; inset-inline:11px; display:flex;justify-content:space-between;pointer-events:none;}
+.calendar-binding::before,.calendar-binding::after {
+  content:"";width:6px;height:11px;border:1.5px solid #182e2b;border-radius:3px;
+  background:linear-gradient(90deg,#9dada0 45%,#f2ead0 46%);box-shadow:0 1px #183127;
+}
+.calendar-week,.calendar-day {display:block;text-align:center;white-space:nowrap;}
+.calendar-week {
+  background:#e3a951; border-bottom:1px solid #564e35;
+  padding:4px 5px 2px; font:790 14px/1 var(--body); font-stretch:85%; text-transform:uppercase; letter-spacing:.055em;
+}
+.calendar-day {padding:3px 4px 4px;font:870 clamp(17px,3.5vw,22px)/1.02 var(--body);font-stretch:87%;letter-spacing:-.035em;}
+.fired-stamp {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:relative; padding:3px 7px 4px; color:#8c3025; background-color:#ffdfb1;
+  background-image:repeating-linear-gradient(108deg,transparent 0 8px,#a6532710 8px 9px);
+  border:1px solid #513a2a; border-radius:2px; outline:2px dashed #aa8970; outline-offset:-4px;
+  transform:rotate(-4deg);box-shadow:1px 2px 0 #112c2a;
+  font-stretch:79%;font-weight:900;
+}
+.stamp-count {font-size:clamp(23px,4.6vw,30px);font-variant-numeric:tabular-nums;letter-spacing:-.07em;line-height:1.04;}
+.stamp-goal {font-size:.63em;letter-spacing:-.035em;}
+.stamp-word {font-size:16px;text-transform:uppercase;letter-spacing:.045em;line-height:1;}
+.game-nav {gap:6px;}
+.nav-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px; min-width:44px;min-height:44px;
+  background:#f5e5b9;color:var(--ink); border:2px solid #1a302c;border-radius:5px;
+  box-shadow:0 2px 0 #122a27,inset 0 -3px 0 #bfab81;
+  font:780 15px/1 var(--body);font-stretch:88%;padding:4px 8px;
+}
+.nav-button svg {width:25px;height:25px;}
+.nav-button:active {transform:translateY(2px);box-shadow:inset 0 -1px #bfab81;}
+#meters {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  position:relative; margin:10px 1px 0; padding:6px 2px;
+  color:var(--ink);background-color:#f6e8c3;
+  background-image:radial-gradient(#594b2e19 .65px,transparent .85px);background-size:3px 3px;
+  border:2px solid #213831;border-radius:5px;box-shadow:1px 3px 0 #112b28;
+}
+.meter {
+  --gauge-ink:#447e69;
+  position:relative;min-width:0;display:grid;align-items:center;align-content:center;
+  grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon label" "icon value" "track track";
+  gap:0 6px;padding:0 clamp(5px,1.8vw,12px);
+}
+.meter + .meter {border-inline-start:1px dashed #a69977;}
+.meter:last-child {--gauge-ink:#bd5942;}
+.meter-emblem {grid-area:icon;position:relative;width:clamp(28px,6.1vw,43px);aspect-ratio:1;}
+.meter-emblem svg {display:block;width:100%;height:100%;}
+.meter .label {grid-area:label;font:760 14px/1.02 var(--body);font-stretch:88%;white-space:nowrap;}
+.meter .value {grid-area:value;font:900 clamp(21px,4.4vw,28px)/.96 var(--body);font-stretch:83%;font-variant-numeric:tabular-nums;letter-spacing:-.045em;}
+.meter .track {
+  grid-area:track;position:relative;margin-top:4px;height:8px;border:1.5px solid #37483c;
+  border-radius:2px;background:#ddcfab;overflow:hidden;
+}
+.meter .track::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to right,transparent 0 calc(20% - 1px),#203a2f80 calc(20% - 1px) 20%);
+}
+.meter .fill {height:100%;background:var(--gauge-ink);transition:width .25s ease-out;}
+.meter.in-danger .fill {background:repeating-linear-gradient(125deg,#9c3c2c 0 3px,#efd09d 3px 5px);}
+.meter.in-danger .value {color:#8b3026;}
+.meter.in-danger .meter-emblem::after {
+  content:"!"; position:absolute;top:-2px;right:-2px; display:grid;place-content:center;
+  width:15px;height:15px;border-radius:50%;border:1px solid #fcdfaf;background:#872e27;color:#fff1ce;
+  font:900 12px/1 var(--body);
+}
+.meter-change {
+  position:absolute;z-index:1;inset:0;margin:auto;width:max-content;height:max-content;pointer-events:none;
+  padding:2px 5px; border:1.5px solid #203831;border-radius:4px;opacity:0;
+  color:#fff4d2;background:#285c4b;box-shadow:1px 2px #182d26;
+  font:830 16px/1 var(--body);font-variant-numeric:tabular-nums;
+}
+.meter-change.bad-change {background:#923628;}
 #feedback:empty, #marks:empty, #speaker:empty, #score:empty {display: none;}
 #card-stage {margin: 9px 1px 0; min-width: 0; position: relative;}
 #game-card {
@@ -204,7 +271,7 @@ dialog .main-button {margin-top: 4px;}
 .dialog-actions .main-button {margin: 0;}
 @media (hover:hover) {
   .reply:hover, .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
-  .nav-button:hover {border-color: var(--sea);}
+  .nav-button:hover {background:#ffedbe;border-color:#5e765f;}
   .text-button:hover {color: var(--gold);}
 }
 @media (hover:hover) and (pointer:fine) {.touch-hint {display:none;} .key-hint {display:inline;}}
@@ -215,15 +282,26 @@ dialog .main-button {margin-top: 4px;}
 }
 @media (max-width: 355px) {
   .app {padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));}
-  .meter {grid-template-columns: 1fr; gap: 3px;}
-  .meter .value {grid-row: 2;}
-  .meter .track {grid-row: 3;}
+}
+@media (max-width: 470px) {
+  .game-nav {gap:4px;}
+  .nav-button {flex-direction:column;gap:0;min-width:45px;padding:1px 3px 4px;font-size:14px;}
+  .nav-button svg {width:24px;height:24px;}
+  .fired-stamp {gap:3px;flex-direction:column;padding:3px 7px;}
+  .stamp-count {font-size:22px;}
+  .stamp-word {font-size:14px;}
+  .meter {
+    grid-template-columns:1fr 1fr;grid-template-areas:"icon value" "label label" "track track";
+    padding-inline:5px;column-gap:3px;
+  }
+  .meter-emblem {width:28px;justify-self:end;}
+  .meter .label {text-align:center;}
+  .meter .track {margin-top:3px;}
 }
 @media (max-height: 700px) and (min-height: 501px) {
   .app {padding-block: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));}
   #play {max-width: min(495px,100%);}
-  .play-header {padding-bottom: 2px;}
-  #meters {margin: 6px 0 8px;}
+  #meters {margin-top:7px;padding-block:4px;}
   .card-copy {padding-block: 8px;}
   .home-layout {gap: 12px;}
 }
@@ -232,8 +310,6 @@ dialog .main-button {margin-top: 4px;}
   .home-layout {max-width:min(100%,170svh); grid-template-columns:minmax(0,2.1fr) minmax(100px,1fr);align-items:center;gap:20px;}
   #game-name {padding-block:8px 4px;}
   #play {max-width: min(800px,100%);}
-  .play-header {padding-bottom: 1px;}
-  #meters {margin: 4px 0 6px;}
   #card-stage {margin-top: 6px;}
   #game-card {display: grid; align-items: stretch; grid-template-columns: minmax(0,.88fr) minmax(0,1fr);}
   #game-card:has(#art[hidden]) {grid-template-columns: 1fr;}
@@ -268,15 +344,101 @@ dialog .main-button {margin-top: 4px;}
 #verdict-team .out img {filter:grayscale(.9);}
 #verdict-team .out figcaption {color:#893326;}
 @media(orientation:landscape) and (max-height:500px) and (min-width:480px) {
-  #play {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;}
+  #play {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;}
   .play-header {display:contents;}
-  .game-nav {grid-column:2;grid-row:1 / span 2;align-self:center;}
-  .game-info {grid-column:1;grid-row:1;line-height:1.1;}
-  #meters {grid-column:1;grid-row:2;margin:4px 0 0;}
+  .game-nav {grid-column:3;grid-row:1;gap:3px;}
+  .nav-button {flex-direction:column;gap:0;padding:2px 3px;font-size:14px;}
+  .nav-button svg {width:23px;height:23px;}
+  .game-info {grid-column:1;grid-row:1;flex-direction:column;gap:4px;}
+  .desk-calendar {width:96px;}
+  .calendar-week {padding-block:2px 1px;}
+  .calendar-day {font-size:16px;padding-block:2px;}
+  .fired-stamp {padding:2px 5px;gap:3px;}
+  .stamp-count {font-size:17px;}
+  .stamp-word {font-size:13px;}
+  #meters {grid-column:2;grid-row:1;margin:0;padding:4px 1px;}
+  .meter {grid-template-columns:1fr 1fr;grid-template-areas:"icon value" "label label" "track track";padding-inline:3px;column-gap:2px;}
+  .meter-emblem {width:24px;justify-self:end;}
+  .meter .label {text-align:center;}
+  .meter .value {font-size:19px;}
+  .meter .track {margin-top:3px;height:6px;}
   #play > :is(#card-stage,.actions,.play-foot) {grid-column:1/-1;}
 }
 
 </style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none;overflow:hidden">
+  <defs>
+    <symbol id="desk-boss" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#39766c" d="M3 45c1-9 6-13 17-15l10 1c9 2 13 6 15 14z"/>
+        <path fill="#fff0c9" d="m15 31 6-2 9 1 4 3-9 12z"/>
+        <path fill="#efaa3d" d="m21 33 5-1 2 3-2 2 3 5-4 3-4-5 2-4z"/>
+        <path fill="#f1b97a" d="M13 14c1-7 8-11 16-9 7 2 9 7 8 14l4 4-5 2c-1 5-5 8-11 8-6 0-10-4-11-9-5 0-7-7-3-8z"/>
+        <path fill="#243834" d="M11 17c-3-5-1-11 4-13l-1 4c4-5 12-8 19-4l4 5-7-1 2 4c-6-1-9-3-12-5 0 6-3 9-6 10v4z"/>
+        <path fill="#203330" stroke-width="1" d="M31 23c2-3 5-2 6 0l3-1c-1 5-5 6-9 3-3 4-8 4-10 0 4 2 6-5 10-2z"/>
+        <path fill="none" d="m28 15 5 1m-2 2v1M12 37l7 5m13-4-4 5"/>
+      </g>
+    </symbol>
+    <symbol id="desk-team" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#7bb4a0" d="M2 39c1-6 4-10 12-12l8 1c5 2 9 7 10 11z"/>
+        <path fill="#f7c78e" d="M6 17C6 9 11 6 17 6c6 1 9 5 8 12l-2 6c-2 4-5 6-9 5-5-1-8-5-8-12z"/>
+        <path fill="#293b36" d="M5 19C2 13 5 7 9 6c2-5 8-5 10-2 4-2 8 2 8 7l-2 4c-4-1-6-4-8-7-2 4-5 6-10 7l1 5z"/>
+        <path fill="none" d="M11 17h1m6 0h1m-6 7 4 1"/>
+        <path fill="#e9a44e" d="M17 45c1-9 6-13 12-14h7c7 2 9 7 10 14z"/>
+        <path fill="#fff0c9" d="m27 32 4 7 6-7-4-3z"/>
+        <path fill="#dca376" d="M21 21c0-6 4-11 11-11s11 5 10 12l-2 6c-2 4-6 6-10 5-6-1-9-6-9-12z"/>
+        <path fill="#a54b35" d="M21 23c-5-5-2-12 3-13 2-6 10-6 14-3 6-1 8 5 6 10l-3 3-2-6c-3 1-7 0-10-3-1 5-3 7-8 8z"/>
+        <path fill="none" d="M26 22h1m8 0h1m-7 6q3 2 5-1"/>
+      </g>
+    </symbol>
+    <symbol id="desk-work" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#bb8353" d="m4 11 32-6 7 35-32 5z"/>
+        <path fill="#e5c48b" d="m8 9 32-3 4 34-32 3z"/>
+        <path fill="#fff0c9" d="M9 6h25l6 7v25H9z"/>
+        <path fill="#e3b575" d="M34 6v8l6-1"/>
+        <path fill="#526e61" d="m15 4 5-1c0-3 7-3 7 0l5 1v6H15z"/>
+        <path fill="#f1bd59" d="M14 15h13v12H14z"/>
+        <path fill="none" stroke-width="3.8" d="m16 20 4 4 8-10"/>
+        <path fill="none" d="M15 32h17m-2-7h5"/>
+      </g>
+    </symbol>
+    <symbol id="desk-hr" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#cf7354" d="m4 12 1-5 13-1 5 5 18-2 2 25-36 5z"/>
+        <path fill="#fff0c9" d="m8 13 28-6 6 25-29 6z"/>
+        <path fill="#db805f" d="m4 17 39-3 2 24-38 4z"/>
+        <path fill="#fff1cc" d="M10 28c3-5 7-8 12-9 6 0 12 3 16 6-3 6-9 10-14 10-6 1-11-2-14-7z"/>
+        <path fill="#405e50" d="M25 20c4 0 7 2 7 6s-2 7-6 7-7-2-7-6 2-7 6-7z"/>
+        <circle cx="26" cy="26" r="2.7" fill="#203330" stroke="none"/>
+        <circle cx="24.7" cy="24.7" r="1.5" fill="#fff0c9" stroke="none"/>
+        <path fill="none" d="m14 20-2-2m20-1 2-3"/>
+      </g>
+    </symbol>
+    <symbol id="desk-handbook" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#408275" d="m3 11 19-1 4 2 18-3 1 29-17 1-3 3-5-2-16 1z"/>
+        <path fill="#fff0ca" d="M5 7c7-1 13 0 18 4l2 26c-6-4-12-5-19-3z"/>
+        <path fill="#f1d8a0" d="M23 11c6-4 12-6 18-6l1 26c-7 1-12 3-17 6z"/>
+        <path fill="#b34e37" d="m31 8 4-1 1 12-3-1-2 3z"/>
+        <path fill="none" d="m10 16 8 1m-8 5 8 1m12 4 7-2"/>
+      </g>
+    </symbol>
+    <symbol id="desk-menu" viewBox="0 0 48 48">
+      <g stroke="#203330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#98b9a2" d="m4 9 8-5 32 2-6 6z"/>
+        <path fill="#4a796c" d="m38 12 6-6v30l-6 6z"/>
+        <path fill="#d7cfa7" d="m4 9 34 3v30L4 39z"/>
+        <path fill="#76a491" d="m7 12 28 2v10L7 22z"/>
+        <path fill="#e7d5a5" d="m7 25 28 2v11L7 36z"/>
+        <path fill="#fff1c7" d="m15 15 12 1v4l-12-1z"/>
+        <path fill="#b17245" d="m14 28 14 1-1 4-12-1z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
 <main class="app">
   <section id="home" class="screen" aria-labelledby="game-name">
     <div class="home-layout">
@@ -346,13 +508,23 @@ dialog .main-button {margin-top: 4px;}
 
   <section id="play" class="screen" aria-label="Fire Them" hidden>
     <header class="play-header">
-      <div class="game-info"><strong id="week-label"></strong><span id="score"></span></div>
+      <div class="game-info">
+        <div id="week-label" class="desk-calendar">
+          <span class="calendar-binding" aria-hidden="true"></span>
+          <span class="calendar-week" id="calendar-week"></span>
+          <strong class="calendar-day" id="calendar-day"></strong>
+        </div>
+        <div id="score" class="fired-stamp" role="img">
+          <span class="stamp-count"><strong id="fired-count"></strong><span class="stamp-goal" id="fired-goal"></span></span>
+          <span class="stamp-word">Fired</span>
+        </div>
+      </div>
       <nav class="game-nav" aria-label="Game controls">
-        <button class="nav-button" id="show-help" type="button" aria-label="Game rules">Rules</button>
-        <button class="nav-button" id="quit" type="button">Menu</button>
+        <button class="nav-button" id="show-help" type="button" aria-label="Game rules"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#desk-handbook"></use></svg>Rules</button>
+        <button class="nav-button" id="quit" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#desk-menu"></use></svg>Menu</button>
       </nav>
     </header>
-    <div id="meters" aria-label="Your job"></div>
+    <div id="meters" role="group" aria-label="Your job"></div>
     <div id="card-stage">
       <article id="game-card" aria-labelledby="title">
         <div class="card-art">
@@ -1380,10 +1552,16 @@ const Game = (() => {
   }
 
   const meterNames = ['Boss', 'Team', 'Work', 'HR risk'];
+  const meterIcons = ['desk-boss', 'desk-team', 'desk-work', 'desk-hr'];
   const meters = labels.map((label, index) => {
     const meter = document.createElement('div');
     meter.className = 'meter';
-    meter.innerHTML = '<span class="label"></span><span class="value"></span><div class="track" role="meter" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>';
+    meter.innerHTML = `<span class="meter-emblem" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><use href="#${meterIcons[index]}"></use></svg>
+      <span class="meter-change"></span>
+    </span>
+    <span class="label"></span><strong class="value"></strong>
+    <div class="track" role="meter" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>`;
     meter.querySelector('.label').textContent = meterNames[index];
     meter.querySelector('.track').setAttribute('aria-label', label);
     id('meters').append(meter);
@@ -1430,21 +1608,57 @@ const Game = (() => {
     id('right-choice').classList.remove('peek');
   }
 
-  function render() {
+  function renderDesk(v, previous) {
+    const final = v.stage === 'end';
+    id('calendar-week').textContent = 'Week ' + v.week + '/' + v.weeks;
+    id('calendar-day').textContent = final ? 'Final review' : days[v.day - 1];
+    id('fired-count').textContent = v.fired.length;
+    id('fired-goal').textContent = '/' + v.goal;
+    const stamp = id('score');
+    stamp.setAttribute('aria-label', v.fired.length + ' fired. Goal ' + v.goal + '.');
+    const motion = !reducedMotion.matches && !!stamp.animate;
+    if (motion && previous && v.fired.length > previous.fired.length) {
+      stamp.animate([
+        {transform:'rotate(-10deg) scale(1.16)'},
+        {transform:'rotate(-2deg) scale(.96)', offset:.52},
+        {transform:'rotate(-4deg) scale(1)'}
+      ], {duration:330, easing:'ease-out'});
+    }
+    meters.forEach((meter, i) => {
+      const value = v.stats[i];
+      const risk = i === 3;
+      const danger = risk ? value >= 80 : value <= 20;
+      meter.classList.toggle('in-danger', danger);
+      meter.querySelector('.value').textContent = value;
+      meter.querySelector('.fill').style.width = value + '%';
+      const track = meter.querySelector('.track');
+      track.setAttribute('aria-valuenow', value);
+      track.setAttribute('aria-valuetext', value + ' out of 100' + (danger ? ', close to dismissal' : ''));
+      const change = meter.querySelector('.meter-change');
+      for (const animation of change.getAnimations?.() || []) animation.cancel();
+      if (!previous || !motion) return;
+      const difference = value - previous.stats[i];
+      if (!difference) return;
+      change.textContent = (difference > 0 ? '+' : '−') + Math.abs(difference);
+      change.classList.toggle('bad-change', risk ? difference > 0 : difference < 0);
+      change.animate([
+        {opacity:0, transform:'translateY(4px)'},
+        {opacity:1, transform:'translateY(0)', offset:.16},
+        {opacity:1, transform:'translateY(0)', offset:.74},
+        {opacity:0, transform:'translateY(-4px)'}
+      ], {duration:1050, easing:'ease-out'});
+    });
+  }
+
+  function render(previous = null) {
     current = Game.view(state);
     const v = current;
     const isCard = v.stage === 'card';
     const isReview = v.stage === 'review';
     resetCard();
     id('play').dataset.stage = v.stage;
-    id('week-label').textContent = v.stage === 'end' ? 'Final review' : 'Week ' + v.week + '/' + v.weeks + ' · ' + days[v.day - 1];
-    id('score').textContent = v.stage === 'end' ? '' : v.fired.length < v.goal ? v.fired.length + '/' + v.goal + ' fired' : v.fired.length + ' fired';
+    renderDesk(v, previous);
     id('hint').hidden = !isCard || !!record.hasPlayed || state.actions.length > 0;
-    meters.forEach((meter, i) => {
-      meter.querySelector('.value').textContent = v.stats[i];
-      meter.querySelector('.fill').style.width = v.stats[i] + '%';
-      meter.querySelector('.track').setAttribute('aria-valuenow', v.stats[i]);
-    });
     id('art').src = ART[v.person.id][v.cardIndex];
     id('art').alt = v.card.alt;
     id('art').hidden = v.stage === 'end';
@@ -1525,7 +1739,7 @@ const Game = (() => {
     card.style.transition = 'transform ' + duration + 'ms ease-in, opacity ' + duration + 'ms ease-in';
     card.style.transform = 'translateX(' + (sign * (card.offsetWidth + 64)) + 'px) rotate(' + (sign * 12) + 'deg)';
     card.style.opacity = '0';
-    setTimeout(() => { render(); locked = false; }, duration);
+    setTimeout(() => { render(current); locked = false; }, duration);
   }
 
   function springBack() {
@@ -1617,7 +1831,7 @@ const Game = (() => {
   id('advance').addEventListener('click', () => {
     if (locked || !current) return;
     if (current.stage === 'end') { showIntro(); return; }
-    if (current.stage === 'review') { state = Game.next(state); render(); save(); }
+    if (current.stage === 'review') { state = Game.next(state); render(current); save(); }
   });
   function openDialog(dialog) {
     if (dialog === id('help')) {
