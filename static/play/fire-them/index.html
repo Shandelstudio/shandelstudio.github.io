@@ -79,7 +79,8 @@ h1, h2, p {margin: 0;}
   width: 100%; aspect-ratio: 16/9; object-fit: contain; object-position: center;
   border: 2px solid var(--ink); background: #829d81;
 }
-.home-menu {display:grid;justify-items:center;align-items:center;}
+.home-menu {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;justify-items:center;align-items:center;gap:10px;}
+#home-restart {width:min(100%,240px);font-size:clamp(17px,3.4vw,20px);}
 #intro {max-width: min(650px, 103svh);}
 .intro-poster {
   overflow: hidden; background: var(--paper); color: var(--ink);
@@ -357,7 +358,8 @@ dialog .main-button {margin-top: 4px;}
 }
 @media (orientation:landscape) and (max-height: 500px) {
   .app {padding-block: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));}
-  .home-layout {max-width:min(100%,170svh); grid-template-columns:minmax(0,2.1fr) minmax(100px,1fr);align-items:center;gap:20px;}
+  .home-layout {max-width:min(100%,170svh); grid-template-columns:minmax(0,2.1fr) minmax(112px,1fr);align-items:center;gap:clamp(12px,3vw,20px);}
+  #start-game {padding-inline:8px;gap:6px;font-size:clamp(20px,4.5vw,28px);}
   #game-name {padding-block:8px 4px;}
   #play {max-width: min(800px,100%);}
   #card-stage {margin-top: 6px;}
@@ -569,8 +571,9 @@ dialog .main-button {margin-top: 4px;}
 </h1>
         <div class="cover-picture"><img id="cover-art" alt="" draggable="false"></div>
       </div>
-      <div class="home-menu">
+      <div class="home-menu" id="home-actions" hidden>
         <button id="start-game" class="main-button" type="button">Play</button>
+        <button id="home-restart" class="light-button" type="button" aria-haspopup="dialog" aria-controls="restart-dialog" hidden>Start over</button>
       </div>
     </div>
   </section>
@@ -1650,8 +1653,6 @@ const Game = (() => {
 
   function save() {
     record.run = state;
-    record.inGame = showingGame;
-    record.inIntro = !id('intro').hidden;
     try { localStorage.setItem(storeKey, JSON.stringify(record)); } catch {}
   }
 
@@ -1672,12 +1673,21 @@ const Game = (() => {
     return meter;
   });
 
+  function hasSavedRun() {
+    return !!state && Game.view(state).stage !== 'end';
+  }
+
   function showHome() {
+    const returnFocus = showingGame;
     showingGame = false;
     id('play').hidden = true;
     id('intro').hidden = true;
+    const resumable = hasSavedRun();
+    id('start-game').textContent = resumable ? 'Continue' : 'Play';
+    id('home-restart').hidden = !resumable;
+    id('home-actions').hidden = false;
     id('home').hidden = false;
-    save();
+    if (returnFocus) id('start-game').focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
 
@@ -1686,7 +1696,6 @@ const Game = (() => {
     id('home').hidden = true;
     id('play').hidden = true;
     id('intro').hidden = false;
-    save();
     window.scrollTo(0, 0);
     id('get-to-work').focus({preventScroll: true});
   }
@@ -1810,14 +1819,17 @@ const Game = (() => {
   }
 
   function enterOffice(startOver = false) {
-    if (startOver || !state || Game.view(state).stage === 'end') {
+    if (startOver || !hasSavedRun()) {
       state = Game.create(undefined, state?.opening || record.lastOpening || '');
       record.lastOpening = state.opening;
     }
     showGame();
     id('title').focus({preventScroll: true});
   }
-  id('start-game').addEventListener('click', showIntro);
+  id('start-game').addEventListener('click', () => {
+    if (hasSavedRun()) enterOffice();
+    else showIntro();
+  });
   id('get-to-work').addEventListener('click', () => enterOffice());
   id('dismissal-stamp').addEventListener('animationend', e => {
     if (e.animationName === 'stamp-impact') e.currentTarget.classList.remove('just-stamped');
@@ -1963,10 +1975,11 @@ const Game = (() => {
   id('exit-stay').addEventListener('click',()=>id('exit-dialog').close());
   id('exit-leave').addEventListener('click',()=>{id('exit-dialog').close();showHome()});
   id('restart-run').addEventListener('click', () => openDialog(id('restart-dialog')));
+  id('home-restart').addEventListener('click', () => openDialog(id('restart-dialog')));
   id('restart-cancel').addEventListener('click', () => id('restart-dialog').close());
   id('restart-confirm').addEventListener('click', () => {
     id('restart-dialog').close();
-    id('exit-dialog').close();
+    if (id('exit-dialog').open) id('exit-dialog').close();
     enterOffice(true);
   });
   document.addEventListener('keydown',e=>{
@@ -1989,9 +2002,7 @@ const Game = (() => {
   motionSetting.addEventListener('change', () => {record.posterPaused = !motionSetting.checked;syncMotion();save()});
   reducedMotion.addEventListener?.('change',syncMotion);
   syncMotion();
-  if (record.inIntro) showIntro();
-  else if (state && record.inGame) showGame();
-  else showHome();
+  showHome();
 })();
 
 </script></body></html>
