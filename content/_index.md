@@ -9,9 +9,9 @@ With a focus on community and player engagement, Shandel continuously explores n
 
 ## Latest game
 
-**[Eat the Boss's shit to promote]({{< relref "/games/eat-the-boss" >}})**
+**[Fire Them]({{< relref "/games/fire-them" >}})**
 
-Climb 20 corporate floors, survive the managers, and take the boss's chair. Play on your phone or desktop — no download needed.
+Your boss wants twelve empty desks. Decide what goes in your coworkers’ reports and try to keep your own chair. Play in your browser on phone or desktop.
 
 [Explore our games]({{< relref "/games" >}})
 

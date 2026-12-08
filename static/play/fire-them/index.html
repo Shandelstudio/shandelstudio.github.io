@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#193e3e"><title>Fire Them</title><meta name="description" content="An illustrated office game. Swipe your replies, get people fired and keep your own job."><link rel="icon" href="data:,"><style>
+@font-face{font-family:"Office Sans";src:url("type/ui.woff2") format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-style:normal;font-display:swap;}
+:root {
+  color-scheme: dark;
+  --petrol: #193e3e;
+  --deep: #142e30;
+  --ink: #203231;
+  --paper: #fff1ce;
+  --paper-line: #c3ae83;
+  --mint: #bcd6c3;
+  --gold: #ffce69;
+  --rust: #9d3e2e;
+  --sea: #6fada0;
+  --body: "Office Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--body);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  color: var(--paper);
+  background: var(--deep);
+}
+*, *::before, *::after {box-sizing: border-box;}
+html {min-height: 100%; -webkit-text-size-adjust: 100%;}
+body {
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  margin: 0;
+  background-color: var(--petrol);
+  background-image: radial-gradient(ellipse at 47% 28%, #2f5650 0, transparent 71%),
+    repeating-linear-gradient(109deg, transparent 0 4px, #081c1b10 4px 5px),
+    radial-gradient(#dce7b612 .65px, transparent .85px);
+  background-size: auto, auto, 4px 4px;
+}
+body, .app {overflow-x: clip;}
+button {font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;}
+button:disabled {cursor: default;}
+button:focus-visible {outline: 3px solid #fff5d9; outline-offset: 3px;}
+dialog button:focus-visible {outline-color: var(--rust);}
+button, img { -webkit-user-select: none; user-select: none;}
+button {touch-action: manipulation;}
+img {display: block; max-width: 100%;}
+[hidden] {display: none !important;}
+h1, h2, p {margin: 0;}
+.app {
+  display: grid; align-items: center;
+  min-height: 100vh; min-height: 100svh; min-height: 100dvh;
+  padding: max(15px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+}
+.screen {width: 100%; margin-inline: auto; min-width: 0;}
+
+/* The home cover and the playing card use the same printed ink and paper. */
+#home {max-width:660px;}
+.home-layout {display:grid;gap:clamp(18px,3.4vh,30px);max-width:min(100%,88svh);margin:auto;}
+.cover-poster {
+  overflow: hidden; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); outline: 1px solid #8eac96; border-radius: 4px;
+  box-shadow: 4px 5px 0 #0c2425;
+}
+#game-name {
+  padding: clamp(11px,2vw,20px) clamp(16px,3.6vw,34px) 9px;
+}
+.wordmark {display:block;width:100%;height:auto;aspect-ratio:680/182;}
+.flame-motion {
+  transform-box:fill-box;transform-origin:50% 98%;
+  animation:flame-waver var(--beat) ease-in-out var(--lag) infinite alternate;
+}
+.flame-motion.drift {animation-direction:alternate-reverse;}
+@keyframes flame-waver {
+  0% {transform:translateX(-1.5px) skewX(-8deg) scale(.98,.82);}
+  34% {transform:translateX(1.2px) skewX(8deg) scale(.91,1.04);}
+  66% {transform:translateX(2.8px) skewX(-5deg) scale(1.08,.89);}
+  100% {transform:translateX(-.8px) skewX(11deg) scale(.96,1.08);}
+}
+.sr-only {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+.cover-picture {padding: 0 7px 7px;}
+#cover-art {
+  width: 100%; aspect-ratio: 16/9; object-fit: contain; object-position: center;
+  border: 2px solid var(--ink); background: #829d81;
+}
+.home-menu {display:grid;justify-items:center;align-items:center;}
+#intro {max-width: min(650px, 103svh);}
+.intro-poster {
+  overflow: hidden; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); outline: 1px solid #99ab91; border-radius: 5px;
+  box-shadow: 4px 5px 0 #0c2425;
+}
+#intro-art {
+  display: block; width: calc(100% - 12px); margin: 6px 6px 0; aspect-ratio: 16/9;
+  object-fit: contain; background: var(--ink); border: 2px solid var(--ink);
+}
+.intro-copy {
+  padding: clamp(15px,3.1vw,27px);
+  background-image: radial-gradient(#67563513 .6px,transparent .8px); background-size: 4px 4px;
+}
+#intro-title {
+  max-width: 19ch; color: var(--rust);
+  font: 840 clamp(33px,6.8vw,60px)/.96 var(--body); font-stretch: 86%;
+  letter-spacing: -.05em; text-wrap: balance;
+}
+#intro-story {
+  max-width: 38ch; margin-top: 10px;
+  font: 540 clamp(17px,3.7vw,22px)/1.33 var(--body); text-wrap: pretty;
+}
+#get-to-work {
+  min-height: 48px; margin-top: clamp(14px,2.8vh,22px); padding-inline: 24px;
+  font-size: clamp(19px,4vw,25px); letter-spacing: -.025em;
+}
+#get-to-work:focus-visible {outline-color: var(--rust);}
+@media(orientation:landscape) and (min-width:480px) and (max-height:700px) {
+  #intro {max-width: 860px;}
+  .intro-poster {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center;}
+  #intro-art {margin-block: 6px;}
+  .intro-copy {padding: clamp(10px,2.2vw,20px);}
+  #intro-title {font-size: clamp(29px,5.5vw,46px);}
+  #intro-story {font-size: clamp(15px,2.7vw,20px); margin-top: 7px;}
+  #get-to-work {margin-top: 12px; min-height: 44px; font-size: 18px;}
+}
+.main-button, .reply, .light-button {
+  border: 2px solid var(--ink); border-radius: 5px;
+  box-shadow: 2px 3px 0 #0c2222;
+}
+#start-game {width:min(100%,240px);min-height:56px;padding:8px 24px;gap:13px;font:840 clamp(25px,5vw,32px)/1.04 var(--body);font-stretch:90%;letter-spacing:-.03em;box-shadow:3px 4px 0 #0c2222;}
+#start-game::before {content:"";width:.5em;height:.54em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);}
+.main-button, .light-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  color: var(--ink); background: var(--gold); min-height: 44px;
+  font: 800 16px/1.2 var(--body); padding: 9px 15px;
+}
+.light-button {background: #fff4df;}
+.text-button,.nav-button {border: 0; background: transparent; color: var(--paper); font-size: 14px; font-weight: 700;}
+.text-button {min-height: 42px; align-self: start; padding: 6px 3px; text-decoration: underline; text-underline-offset: 4px;}
+.play-header,.game-info,.game-nav {display: flex; align-items: center;}
+#play {max-width: min(575px, 100%);}
+.play-header {justify-content: space-between; gap: 10px; border-bottom: 2px solid #bcceb34f; padding: 0 0 5px;}
+.game-nav {gap: 3px; flex-shrink: 0;}
+.nav-button {min-height: 38px; min-width: 38px; padding: 3px 7px; border: 1px solid transparent; border-radius: 3px;}
+.game-info {align-items: baseline; gap: 4px 14px; flex-wrap: wrap; font-size: 15px;}
+#week-label, #score {font-weight: 750;}
+#score {color: var(--gold);}
+#meters {display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(6px,1.8vw,14px); margin: 10px 0;}
+.meter {min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 4px 3px; color: var(--paper);}
+.meter .label {font-size: 14px; line-height: 1.14; font-weight: 620;}
+.meter .value {font: 700 14px/1 var(--body); color: var(--mint); font-variant-numeric: tabular-nums;}
+.meter .track {height: 6px; grid-column: 1/-1; background: #526d66; border-radius: 1px; overflow: hidden;}
+.meter .fill {height: 100%; background: #96ceb1; transition: width .25s ease;}
+.meter:last-child .fill {background: #ed956e;}
+#feedback:empty, #marks:empty, #speaker:empty, #score:empty {display: none;}
+#card-stage {margin: 9px 1px 0; min-width: 0; position: relative;}
+#game-card {
+  overflow: hidden; position: relative; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); outline: 1px solid #95a990; border-radius: 7px;
+  box-shadow: 2px 3px 0 #162f2f, 3px 4px 0 #7c9280, 4px 6px 0 #132d2d;
+  transform-origin: 50% 72%; touch-action: pan-y pinch-zoom;
+}
+#play[data-stage="card"] #game-card {cursor: grab;}
+#play #game-card.dragging {cursor: grabbing;}
+#game-card.dragging, #game-card.leaving, #game-card.returning {will-change: transform,opacity;}
+#game-card.dragging, #game-card.dragging * {user-select: none; -webkit-user-select: none;}
+.card-art {position: relative; background: #9cb49d; overflow: hidden; padding: 4px 4px 0;}
+#art {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: 50% 48%;
+  border: 1px solid #304a3e; background: #9cb49d; touch-action: pan-y pinch-zoom;
+}
+.card-copy {padding: 12px clamp(14px,2.8vw,22px) 16px; background-image: radial-gradient(#67563512 .6px,transparent .8px); background-size: 4px 4px;}
+#play[data-stage="card"] .card-copy {display:grid;grid-template-columns:1fr auto;grid-template-areas:"name notes" "title title" "story story";align-content:center;}
+#speaker {grid-area:name;color:#3e5b50;font:700 15px/1.25 var(--body);}
+#title {grid-area:title;font:820 clamp(25px,5.5vw,36px)/1.05 var(--body);font-stretch:86%;letter-spacing:-.033em;color:var(--ink);text-wrap:balance;}
+#play[data-stage="card"] #title {margin-top:8px;}
+#story {grid-area:story;font-size:clamp(17px,3.6vw,20px);font-weight:440;line-height:1.42;margin-top:6px;overflow-wrap:anywhere;}
+#marks {font:650 14px/1.3 var(--body);color:var(--rust);margin-top:8px;}
+#play[data-stage="card"] #marks {grid-area:notes;align-self:center;margin:0;}
+#swipe-preview {
+  display: none; position: absolute; inset: auto 10px 12px; z-index: 1; width: fit-content; max-width: calc(100% - 20px);
+  padding: 6px 10px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+  border-radius: 4px; box-shadow: 2px 3px 0 #172e2d; font-size: clamp(16px,4vw,23px); font-weight: 850;
+  line-height: 1.15; pointer-events: none;
+}
+#swipe-preview.active {display: block;}
+.actions {margin: 12px 0 0;}
+#choices {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;}
+.reply {
+  color: var(--ink); background: #ffe5a6; min-height: 45px; padding: 8px 9px;
+  font-weight: 690; font-size: clamp(16px,3.2vw,18px); line-height: 1.22; overflow-wrap: anywhere;
+}
+#advance {width: 100%;}
+#hint {color:var(--mint);font-size:14px;line-height:1.35;margin-top:8px;}
+.key-hint {display: none;}
+#play:not([data-stage="card"]) #hint {display: none;}
+dialog {
+  max-width: min(430px,calc(100% - 28px)); max-height: calc(100dvh - 32px);
+  background: var(--paper); color: var(--ink); padding: 21px;
+  border: 3px solid var(--ink); border-radius: 7px; box-shadow: 4px 5px 0 #112826;
+  color-scheme: light;
+}
+dialog::backdrop {background: #0c2729c9;}
+dialog h2 {font: 820 30px/1.1 var(--body);font-stretch:88%;letter-spacing:-.03em;margin:0 0 12px;}
+dialog p,dialog li {font-size:16px;line-height:1.4;margin:0 0 9px;}
+.motion-setting {display:flex;align-items:center;gap:9px;min-height:44px;margin-block:5px 10px;font-size:15px;}
+.motion-setting input {width:18px;height:18px;accent-color:var(--rust);}
+dialog .main-button {margin-top: 4px;}
+.dialog-actions {display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px;}
+.dialog-actions .main-button {margin: 0;}
+@media (hover:hover) {
+  .reply:hover, .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
+  .nav-button:hover {border-color: var(--sea);}
+  .text-button:hover {color: var(--gold);}
+}
+@media (hover:hover) and (pointer:fine) {.touch-hint {display:none;} .key-hint {display:inline;}}
+@media (pointer:coarse) {.nav-button {min-width:44px; min-height:44px;}}
+@media (min-width: 730px) {
+  .cover-poster {transform: rotate(-1.15deg);}
+  .cover-picture {padding: 0 9px 9px;}
+}
+@media (max-width: 355px) {
+  .app {padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));}
+  .meter {grid-template-columns: 1fr; gap: 3px;}
+  .meter .value {grid-row: 2;}
+  .meter .track {grid-row: 3;}
+}
+@media (max-height: 700px) and (min-height: 501px) {
+  .app {padding-block: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));}
+  #play {max-width: min(495px,100%);}
+  .play-header {padding-bottom: 2px;}
+  #meters {margin: 6px 0 8px;}
+  .card-copy {padding-block: 8px;}
+  .home-layout {gap: 12px;}
+}
+@media (orientation:landscape) and (max-height: 500px) {
+  .app {padding-block: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));}
+  .home-layout {max-width:min(100%,170svh); grid-template-columns:minmax(0,2.1fr) minmax(100px,1fr);align-items:center;gap:20px;}
+  #game-name {padding-block:8px 4px;}
+  #play {max-width: min(800px,100%);}
+  .play-header {padding-bottom: 1px;}
+  #meters {margin: 4px 0 6px;}
+  #card-stage {margin-top: 6px;}
+  #game-card {display: grid; align-items: stretch; grid-template-columns: minmax(0,.88fr) minmax(0,1fr);}
+  #game-card:has(#art[hidden]) {grid-template-columns: 1fr;}
+  .card-art {padding: 3px;}
+  #art {height: 100%; max-height: clamp(115px,38dvh,185px); aspect-ratio: auto;}
+  .card-copy {align-self: center; padding: 8px 12px;}
+  #title {font-size: 22px;}
+  #story {font-size: 16px;}
+  .actions {margin-top: 7px;}
+  .play-foot {margin-top: 4px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important;}
+}
+.cover-picture {position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;padding:0;margin:0 7px 7px;background:#41675a;border:2px solid var(--ink);}
+#cover-art {max-width:none;width:200%;height:200%;aspect-ratio:auto;object-fit:fill;border:0;animation:poster-frames 1.75s step-end infinite;}
+@keyframes poster-frames {
+  0%,100% {transform:translate(0,0);}
+  17% {transform:translate(-50%,0);}
+  36% {transform:translate(0,-50%);}
+  62% {transform:translate(-50%,-50%);}
+  82% {transform:translate(-50%,0);}
+}
+#home:is(.paused,[hidden]) :is(#cover-art,.flame-motion) {animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){#cover-art,.flame-motion{animation:none;}}
+#choices,#choices .reply {touch-action:pan-y pinch-zoom;}
+.reply.peek {background:var(--paper);outline:3px solid var(--gold);outline-offset:1px;}
+#verdict-team {display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:3px;background:var(--ink);}
+#verdict-team figure {flex:0 0 clamp(90px,25%,145px);scroll-snap-align:start;margin:0;background:var(--paper);color:var(--ink);position:relative;}
+#verdict-team img {width:100%;aspect-ratio:4/3;object-fit:cover;}
+#verdict-team figcaption {padding:4px 6px;font:700 14px/1.25 var(--body);}
+#verdict-team .out img {filter:grayscale(.9);}
+#verdict-team .out figcaption {color:#893326;}
+@media(orientation:landscape) and (max-height:500px) and (min-width:480px) {
+  #play {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;}
+  .play-header {display:contents;}
+  .game-nav {grid-column:2;grid-row:1 / span 2;align-self:center;}
+  .game-info {grid-column:1;grid-row:1;line-height:1.1;}
+  #meters {grid-column:1;grid-row:2;margin:4px 0 0;}
+  #play > :is(#card-stage,.actions,.play-foot) {grid-column:1/-1;}
+}
+
+</style></head><body>
+<main class="app">
+  <section id="home" class="screen" aria-labelledby="game-name">
+    <div class="home-layout">
+      <div class="cover-poster">
+        <h1 id="game-name" aria-label="Fire Them"><svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 -49 680 182" role="img" aria-labelledby="fire-them-lettering">
+  <title id="fire-them-lettering">Fire Them</title>
+  <defs>
+    <g id="lick-tall">
+      <path fill="#ad3925" d="M0 3C-3-7 4-14 7-23 8-16 12-14 12-11 21-22 12-37 25-49 21-34 33-30 29-18 34-19 37-26 38-31 45-18 42-6 40 2Z"/>
+      <path fill="#f57828" d="M5 3C3-5 12-12 15-18 14-11 18-10 18-7 24-14 20-27 26-32 24-21 34-18 29-8 35-10 36-15 37-18 40-9 35-2 35 3Z"/>
+      <path fill="#ffcd58" d="M12 3C13-4 19-5 22-15 22-8 27-5 25-1 29-3 31-6 32-8L30 3Z"/>
+    </g>
+    <g id="lick-low">
+      <path fill="#b43b24" d="M0 3C5-4 6-14 4-19 12-16 13-11 13-8 24-15 18-29 30-35 27-24 37-21 30-10 37-13 41-14 44-20 45-10 38-2 42 3Z"/>
+      <path fill="#fa8e2f" d="M5 2C9-1 12-8 12-12 16-9 17-6 16-3 25-9 23-17 28-21 29-16 31-13 25-4 30-4 34-8 36-11 35-4 31-1 35 2Z"/>
+    </g>
+    <g id="fire" fill-rule="evenodd">
+      <path id="capital-f" d="M4 21 70 12 65 39 37 40 36 56 61 52 60 76 36 78 37 121 9 125Z"/>
+      <path id="capital-i" d="M76 13 120 14 121 32 112 34 110 98 119 100 117 118 73 120 72 102 81 99 83 34 75 32Z"/>
+      <path id="capital-r" d="M131 14 166 9 190 13 205 29 207 48 201 64 186 74 205 111 182 124 158 78 160 119 133 121ZM157 34 158 59 170 57 179 49 178 39 170 32Z"/>
+      <path id="capital-e-fire" d="M212 16 277 20 275 42 242 40 240 57 267 56 266 77 239 78 239 96 274 90 273 116 211 122Z"/>
+    </g>
+    <g id="them" fill-rule="evenodd">
+      <path id="capital-t" d="M305 15 385 6 383 35 358 38 362 119 331 123 329 41 302 45Z"/>
+      <path id="capital-h" d="M391 17 418 13 421 55 441 51 440 12 469 15 467 122 440 119 441 76 419 78 420 121 391 124Z"/>
+      <path id="capital-e-them" d="M479 11 545 17 541 43 507 36 506 55 533 55 532 76 505 77 505 95 544 91 541 119 475 122Z"/>
+      <path id="capital-m" d="M554 18 581 12 603 55 627 12 654 7 672 116 642 122 634 58 611 99 602 98 579 61 581 118 551 121Z"/>
+    </g>
+  </defs>
+  <g aria-hidden="true">
+    <g transform="translate(12 20) rotate(-6)"><g class="flame-motion" style="--beat:1.22s;--lag:-.52s"><use href="#lick-tall"/></g></g>
+    <g transform="translate(81 15) scale(.73 .86)"><g class="flame-motion drift" style="--beat:1.41s;--lag:-1.2s"><use href="#lick-low"/></g></g>
+    <g transform="translate(145 14) scale(1.12 1.02)"><g class="flame-motion" style="--beat:1.05s;--lag:-.19s"><use href="#lick-tall"/></g></g>
+    <g transform="translate(217 20) scale(1.05 .88)"><g class="flame-motion drift" style="--beat:1.34s;--lag:-.54s"><use href="#lick-low"/></g></g>
+    <g transform="translate(331 14) rotate(-5) scale(.95 1.04)"><g class="flame-motion drift" style="--beat:1.19s;--lag:-.82s"><use href="#lick-tall"/></g></g>
+    <g transform="translate(392 17) scale(.58 .77)"><g class="flame-motion" style="--beat:1.42s;--lag:-.91s"><use href="#lick-low"/></g></g>
+    <g transform="translate(442 16) scale(.62 .73)"><g class="flame-motion drift" style="--beat:1.31s;--lag:-.16s"><use href="#lick-tall"/></g></g>
+    <g transform="translate(485 15) scale(1.01 .9)"><g class="flame-motion" style="--beat:1.13s;--lag:-.67s"><use href="#lick-low"/></g></g>
+    <g transform="translate(554 20) scale(.64 .8)"><g class="flame-motion drift" style="--beat:1.33s;--lag:-.77s"><use href="#lick-low"/></g></g>
+    <g transform="translate(626 16) scale(.8 1.06)"><g class="flame-motion" style="--beat:1.16s;--lag:-.22s"><use href="#lick-tall"/></g></g>
+  </g>
+  <g transform="translate(3.5 4.5)" fill="#cb9255" aria-hidden="true">
+    <use href="#fire"/><use href="#them"/>
+  </g>
+  <use href="#fire" fill="#193e3e"/>
+  <use href="#them" fill="#af402b"/>
+</svg>
+</h1>
+        <div class="cover-picture"><img id="cover-art" alt="" draggable="false"></div>
+      </div>
+      <div class="home-menu">
+        <button id="start-game" class="main-button" type="button">Play</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="intro" class="screen" aria-labelledby="intro-title" hidden>
+    <div class="intro-poster">
+      <img id="intro-art" alt="The boss measures an empty yellow office chair, price tag in hand." draggable="false">
+      <div class="intro-copy">
+        <h2 id="intro-title">Your chair looks expensive.</h2>
+        <p id="intro-story">The boss needs 12 empty desks. Your choices decide if yours is one of them.</p>
+        <button id="get-to-work" class="main-button" type="button" aria-describedby="intro-title intro-story">Get to work</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="play" class="screen" aria-label="Fire Them" hidden>
+    <header class="play-header">
+      <div class="game-info"><strong id="week-label"></strong><span id="score"></span></div>
+      <nav class="game-nav" aria-label="Game controls">
+        <button class="nav-button" id="show-help" type="button" aria-label="Game rules">Rules</button>
+        <button class="nav-button" id="quit" type="button">Menu</button>
+      </nav>
+    </header>
+    <div id="meters" aria-label="Your job"></div>
+    <div id="card-stage">
+      <article id="game-card" aria-labelledby="title">
+        <div class="card-art">
+          <img id="art" alt="" draggable="false">
+          <div id="verdict-team" aria-label="Team after your review" hidden></div>
+          <div id="swipe-preview" aria-hidden="true"></div>
+        </div>
+        <div class="card-copy">
+          <p id="speaker"></p>
+          <h2 id="title" tabindex="-1"></h2>
+          <p id="story"></p>
+          <p id="marks"></p>
+        </div>
+      </article>
+    </div>
+    <div class="actions">
+      <div id="choices">
+        <button class="reply" type="button" id="left-choice"></button>
+        <button class="reply" type="button" id="right-choice"></button>
+      </div>
+      <button id="advance" class="main-button" type="button" hidden></button>
+    </div>
+    <div class="play-foot">
+      <p id="feedback" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <p id="hint"><span class="touch-hint">Swipe or tap a reply.</span><span class="key-hint">Drag the card or use the arrow keys.</span></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">How to play</h2>
+  <p>Swipe, tap a reply, or use the arrow keys. Two bad notes get a coworker fired on Friday.</p>
+  <p>You lose your job if Boss, Team or Work hits zero, or HR risk hits 100.</p>
+  <p>Fire at least 12 of the 24 employees and keep your own job until the final review.</p>
+  <p id="active-policy" hidden></p>
+  <label class="motion-setting"><input id="animate-home" type="checkbox" checked> Animate the title screen</label>
+  <button id="close-help" class="main-button" type="button">Got it</button>
+</dialog>
+<dialog id="exit-dialog" aria-labelledby="exit-title">
+  <h2 id="exit-title">Back to the menu?</h2>
+  <div class="dialog-actions">
+    <button id="exit-stay" class="light-button" type="button">Keep playing</button>
+    <button id="exit-leave" class="main-button" type="button">Save &amp; leave</button>
+  </div>
+</dialog>
+
+<script>
+const ART = {"cover":"art/cover.webp","intro":"art/intro.webp","maya":["art/maya-1.webp","art/maya-2.webp","art/maya-3.webp"],"ben":["art/ben-1.webp","art/ben-2.webp","art/ben-3.webp"],"ruth":["art/ruth-1.webp","art/ruth-2.webp","art/ruth-3.webp"],"irene":["art/irene-1.webp","art/irene-2.webp","art/irene-3.webp"],"luis":["art/luis-1.webp","art/luis-2.webp","art/luis-3.webp"],"nia":["art/nia-1.webp","art/nia-2.webp","art/nia-3.webp"],"omar":["art/omar-1.webp","art/omar-2.webp","art/omar-3.webp"],"tess":["art/tess-1.webp","art/tess-2.webp","art/tess-3.webp"],"finn":["art/finn-1.webp","art/finn-2.webp","art/finn-3.webp"],"ana":["art/ana-1.webp","art/ana-2.webp","art/ana-3.webp"],"dex":["art/dex-1.webp","art/dex-2.webp","art/dex-3.webp"],"mei":["art/mei-1.webp","art/mei-2.webp","art/mei-3.webp"],"sol":["art/sol-1.webp","art/sol-2.webp","art/sol-3.webp"],"zara":["art/zara-1.webp","art/zara-2.webp","art/zara-3.webp"],"hugo":["art/hugo-1.webp","art/hugo-2.webp","art/hugo-3.webp"],"ellis":["art/ellis-1.webp","art/ellis-2.webp","art/ellis-3.webp"],"pilar":["art/pilar-1.webp","art/pilar-2.webp","art/pilar-3.webp"],"gus":["art/gus-1.webp","art/gus-2.webp","art/gus-3.webp"],"bea":["art/bea-1.webp","art/bea-2.webp","art/bea-3.webp"],"theo":["art/theo-1.webp","art/theo-2.webp","art/theo-3.webp"],"eve":["art/eve-1.webp","art/eve-2.webp","art/eve-3.webp"],"ravi":["art/ravi-1.webp","art/ravi-2.webp","art/ravi-3.webp"],"dot":["art/dot-1.webp","art/dot-2.webp","art/dot-3.webp"],"kit":["art/kit-1.webp","art/kit-2.webp","art/kit-3.webp"]};
+const DECK = [
+  {
+    id: 'maya', name: 'Maya', role: 'Engineer',
+    cards: [
+      {
+        title: 'One trophy', body: 'Maya fixed the computer. You told the boss it works again. Whose name goes on the cup?',
+        alt: 'A trophy hangs over the presenter while Maya works at the computer.',
+        left: {text: 'Put my name on it.', delta: [8,-8,-3,5], mark: 'No credit for the repair', echo: 'The boss hands you the cup.'},
+        right: {text: 'Put Maya’s name on it.', delta: [-5,8,5,-4], mark: null, echo: 'Maya clears a spot on her shelf.'}
+      },
+      {
+        title: 'Room for one more', body: 'Maya blocked an hour to fix the demo. The boss wants a meeting, and the chairs are already here.',
+        alt: 'Coworkers carry meeting chairs up to Maya’s desk.',
+        left: {text: 'Carry the chairs back.', delta: [-6,4,9,-2], mark: null, echo: 'Maya gets her hour back.'},
+        right: {text: 'Start the meeting at her desk.', delta: [7,-4,-9,3], mark: 'Demo unfinished', echo: 'The hour goes in the minutes.'}
+      },
+      {
+        title: 'The red stamp', body: 'Maya finds a problem while she tests the computer. The boss holds up a red stamp. “Should I mark her work as failed?”',
+        alt: 'A huge rubber stamp hovers over Maya as she tests the demo.',
+        followup: {
+          title: 'One more minute', body: 'Maya has a warning. The boss wants her test result now. Maya says she needs one more minute.',
+          left: {text: 'Mark the test as failed.', delta: [8,-5,-4,8], mark: 'Failed a test', echo: 'The test passes a minute later.'},
+          right: {text: 'Wait for the result.', delta: [-6,5,7,-5], mark: null, echo: 'HR gets a late report. Maya passes.'}
+        },
+        left: {text: '“She found the problem.”', delta: [-3,5,7,-5], mark: null, echo: 'Maya gets time to fix it.'},
+        right: {text: '“Yes. Stamp it.”', delta: [6,-6,-4,7], mark: 'Failed demo', echo: 'The ink covers the test results.'}
+      }
+    ],
+    gone: 'Maya takes her mug. The little card she taped to the server still says “Call me if it breaks.”',
+    stays: 'Maya is back under the server desk. A minute later, the office Wi-Fi comes back.'
+  },
+  {
+    id: 'ben', name: 'Ben', role: 'Sales rep',
+    cards: [
+      {
+        title: 'Lunch in check', body: 'Ben is playing chess on his lunch break. The boss wants a photo. His sandwich is just inside the frame.',
+        alt: 'A camera points at Ben, his chessboard and his open lunchbox.',
+        left: {text: 'Keep the sandwich in.', delta: [-4,8,2,-6], mark: null, echo: 'HR files it under lunch.'},
+        right: {text: 'Crop it to the chessboard.', delta: [8,-7,-2,8], mark: 'Playing games at work', echo: 'Lunch disappears from the picture.'}
+      },
+      {
+        title: 'The coffee run', body: 'Ben is late to a meeting. He was getting coffee for the boss. Everyone looks at the clock. “Where was Ben?”',
+        alt: 'Ben carries a cup of coffee under a wall clock. Three coworkers stare at him.',
+        followup: {
+          title: 'On the clock', body: 'The boss sent Ben out for coffee. Now HR is checking his hours. Does the coffee run count as work?',
+          left: {text: 'Count the coffee run as work.', delta: [-5,8,4,-5], mark: null, echo: 'Ben gets paid for the trip.'},
+          right: {text: 'Only count time at his desk.', delta: [7,-8,-3,7], mark: 'Short shift', echo: 'The boss drinks the coffee anyway.'}
+        },
+        left: {text: '“Getting coffee for himself.”', delta: [6,-8,-2,7], mark: 'Late arrival', echo: 'The boss still takes the cup.'},
+        right: {text: '“He was getting your coffee.”', delta: [-5,7,3,-5], mark: null, echo: 'The boss thanks Ben.'}
+      },
+      {
+        title: 'Deal of the week', body: 'Ben just made a sale. You helped with one slide. The boss reaches for the gold star. Who gets it?',
+        alt: 'Ben shakes a client’s hand as a third hand reaches for a gold star.',
+        left: {text: '“Give me the star.”', delta: [9,-6,-4,6], mark: 'No sale recorded', echo: 'Your name goes on the sale.'},
+        right: {text: '“Give Ben the star.”', delta: [-7,7,5,-3], mark: null, echo: 'Ben puts it on his desk.'}
+      }
+    ],
+    gone: 'Ben leaves his good chess set in the break room. His note says “White to move.”',
+    stays: 'At lunch, Ben sets up the chessboard again. This time he offers you the white pieces.'
+  },
+  {
+    id: 'ruth', name: 'Ruth', role: 'Payroll clerk',
+    cards: [
+      {
+        title: 'Business lunch', body: 'The boss has a burger, fries and a sundae. Ruth holds up the bill. Who should pay?',
+        alt: 'Ruth holds a long bill beside the boss and a huge tray of food.',
+        followup: {
+          title: 'Signed for', body: 'Ruth’s file is open again. She signed for the boss’s lunch delivery. The boss circles her signature. “So Ruth ordered it?”',
+          left: {text: '“That’s her name, yes.”', delta: [9,-6,-3,9], mark: 'Lunch order without approval', echo: 'Ruth gets the lunch bill.'},
+          right: {text: '“She signed at the door. You ordered.”', delta: [-8,6,4,-7], mark: null, echo: 'The boss folds the receipt.'}
+        },
+        left: {text: 'Charge the boss’s lunch budget.', delta: [-8,5,2,-8], mark: null, echo: 'The dessert gets its own line.'},
+        right: {text: 'Charge Ruth’s payroll budget.', delta: [10,-4,-6,8], mark: 'Payroll over budget', echo: 'Payroll just bought a sundae.'}
+      },
+      {
+        title: 'Quiet shift', body: 'Ruth filled every pay envelope. She wrote nothing in the team chat. The boss wants a line for her daily report.',
+        alt: 'Ruth sorts envelopes at a calculator while two colleagues chat.',
+        left: {text: '“No updates from Ruth.”', delta: [6,-7,-3,5], mark: 'No activity reported', echo: 'Her report is one line long.'},
+        right: {text: '“All pay envelopes ready.”', delta: [-3,6,6,-3], mark: null, echo: 'Everyone gets paid on Friday.'}
+      },
+      {
+        title: 'Payday launch', body: 'Ruth points at payday on the calendar. “Pay everyone today. Start the new project tomorrow.” The boss asks what she said.',
+        alt: 'Ruth points to a coin on a calendar as the boss points to the launch button.',
+        left: {text: '“Pay the staff first.”', delta: [-6,4,9,-4], mark: null, echo: 'Everyone gets paid on time.'},
+        right: {text: '“Ruth is against the launch.”', delta: [8,-5,-9,5], mark: 'Opposed the launch', echo: 'The warning becomes an objection.'}
+      }
+    ],
+    gone: 'On payday, someone asks who fixes a missing payment. Three people type “Ruth” before they remember.',
+    stays: 'Ruth spots a missing zero in your pay. She fixes it before you even see the slip.'
+  },
+  {
+    id: 'irene', name: 'Irene', role: 'Office coordinator',
+    cards: [
+      {
+        title: 'Paper jam', body: 'Irene finds the printer full of old paper. She calls for help. The boss asks who broke it.',
+        alt: 'Irene looks at a jammed printer. Crumpled sheets cover the floor.',
+        left: {text: 'List Irene as the cause.', delta: [7,-5,-4,8], mark: 'Damaged the printer', echo: 'The repair gets filed as damage.'},
+        right: {text: '“Irene just found the jam.”', delta: [-4,7,6,-5], mark: null, echo: 'Someone comes to fix it.'}
+      },
+      {
+        title: 'Through the glass', body: 'Irene has the team invite in her hand. Her name is missing. The meeting starts on the other side of the glass.',
+        alt: 'Irene holds an envelope outside a glass meeting room. The boss is inside.',
+        followup: {
+          title: 'Right of reply', body: 'This meeting is Irene’s chance to answer her warning. Her badge won’t open the glass door. HR asks if she has anything to add.',
+          left: {text: '“No reply from Irene.”', delta: [9,-8,-3,8], mark: 'Declined to answer HR', echo: 'She knocks through the closing remarks.'},
+          right: {text: '“Hold on. I’ll get the door.”', delta: [-4,9,4,-6], mark: null, echo: 'Irene pulls up a chair.'}
+        },
+        left: {text: 'Open the door for her.', delta: [-3,8,5,-4], mark: null, echo: 'Someone pulls up a chair.'},
+        right: {text: 'Mark Irene absent.', delta: [8,-9,-3,7], mark: 'Missed team meeting', echo: 'She can see her empty chair.'}
+      },
+      {
+        title: 'Full hands', body: 'Irene is carrying a heavy box. The boss adds a pile of folders. “Can she file all these by lunch?”',
+        alt: 'The boss holds a tower of folders over Irene and the box in her arms.',
+        left: {text: '“Give her the whole pile.”', delta: [9,-5,-10,4], mark: 'Missed filing deadline', echo: 'A folder hits the floor.'},
+        right: {text: '“Give me half.”', delta: [-6,8,7,-2], mark: null, echo: 'Both piles reach the filing room.'}
+      }
+    ],
+    gone: 'Irene leaves her keys in a labelled envelope. Nobody knows where she kept the spare envelopes.',
+    stays: 'Irene finds your missing parcel behind the copier. She remembers everyone’s desk number.'
+  },
+  {
+    id: 'luis', name: 'Luis', role: 'Support agent',
+    cards: [
+      {
+        title: 'Dead line', body: 'The support phone is dead. Luis shows you the tangled cord. The boss asks why he missed the calls.',
+        alt: 'Luis holds a tangled support phone line at his desk.',
+        left: {text: '“The line is broken.”', delta: [-4,5,9,-4], mark: null, echo: 'A new cable is on order.'},
+        right: {text: '“Luis missed the calls.”', delta: [9,-5,-8,5], mark: 'Unanswered calls', echo: 'The cable goes back under the desk.'}
+      },
+      {
+        title: 'Five stars', body: 'A customer gives Luis a thumbs-up. The boss joins the call late. “Was that for your new script?”',
+        alt: 'A customer gives Luis a thumbs-up while the boss listens through a headset.',
+        followup: {
+          title: 'Customer feedback', body: 'A caller offers a quote for Luis’s review. “I nearly cancelled. Then Luis fixed everything.” The boss has room for one sentence.',
+          left: {text: '“Then Luis fixed everything.”', delta: [-5,6,6,-5], mark: null, echo: 'Luis gets a thank-you on file.'},
+          right: {text: '“I nearly cancelled.”', delta: [8,-7,-5,8], mark: 'Nearly lost a customer', echo: 'The happy caller becomes a complaint.'}
+        },
+        left: {text: '“Luis solved it himself.”', delta: [-6,7,6,-3], mark: null, echo: 'The customer asks for Luis again.'},
+        right: {text: '“Yes. The script did it.”', delta: [8,-7,-4,6], mark: 'No personal contribution', echo: 'The script gets five stars.'}
+      },
+      {
+        title: 'Time per call', body: 'Every note on the wall is a customer waiting for Luis. The timer rings. What goes in his review?',
+        alt: 'Luis raises his hands below a wall of ticket notes and a timer.',
+        left: {text: '“Too slow on calls.”', delta: [7,-6,-8,5], mark: 'Slow response', echo: 'The timer earns a perfect review.'},
+        right: {text: '“We need another pair of hands.”', delta: [-8,8,7,-4], mark: null, echo: 'You take the next call.'}
+      }
+    ],
+    gone: 'A caller asks for Luis. You read the hold message he wrote: “Thanks for waiting. I’m still here.”',
+    stays: 'Luis recognises a caller by her voice. “Yes,” he says, “I kept your old ticket.”'
+  },
+  {
+    id: 'nia', name: 'Nia', role: 'Designer',
+    cards: [
+      {
+        title: 'Side by side', body: 'Nia pins up her chair sketch. There’s a chair ad beside it. “Looks familiar,” says the boss. “What do you think?”',
+        alt: 'Nia pins a pencil sketch of a chair beside a printed ad for a red chair.',
+        left: {text: '“She copied the ad.”', delta: [8,-7,-5,8], mark: 'Copied a design', echo: 'The ad goes in her file.'},
+        right: {text: '“Let her show you her design.”', delta: [-4,6,6,-6], mark: null, echo: 'Nia explains how the seat works.'}
+      },
+      {
+        title: 'A good laugh', body: 'Two people laugh at Nia’s rough sketch. She still has the pen in her hand. The boss asks how the design review went.',
+        alt: 'Colleagues laugh beside a sketch as Nia holds her pen.',
+        followup: {
+          title: 'Show of hands', body: 'Six people get a vote on Nia’s next sketch. Two laugh. Four haven’t spoken. Her file is already open. “Can we call it?”',
+          left: {text: '“Yes. The team said no.”', delta: [7,-9,-6,7], mark: 'Design rejected by the team', echo: 'Two laughs count as six votes.'},
+          right: {text: '“Let’s hear all six votes.”', delta: [-5,8,6,-4], mark: null, echo: 'Four hands go up for Nia.'}
+        },
+        left: {text: '“The room laughed at her idea.”', delta: [6,-9,-6,4], mark: 'Poor design reception', echo: 'Nia puts the cap on her pen.'},
+        right: {text: '“She hasn’t finished showing us.”', delta: [-5,8,6,-4], mark: null, echo: 'Nia turns the page.'}
+      },
+      {
+        title: 'Last slide', body: 'You’re showing the boss a chair Nia designed. Nia has the drawing on her lap. “Love it,” says the boss. “Whose idea was it?”',
+        alt: 'A presenter shows a red chair on screen. Nia holds the matching sketch.',
+        left: {text: '“It was Nia’s idea.”', delta: [-7,8,5,-4], mark: null, echo: 'Nia opens her sketchbook.'},
+        right: {text: '“I’m glad you liked my drawing.”', delta: [11,-8,-2,8], mark: 'No design credit', echo: 'Nia closes her sketchbook.'}
+      }
+    ],
+    gone: 'Nia takes the drawings off her wall. There are four pale rectangles where the sun never touched the paint.',
+    stays: 'Nia pins up a fresh drawing. In the corner, small enough to miss, she signs her name.'
+  }
+];
+
+(() => {
+  const reply = (text, delta, mark, echo) => ({text, delta, mark, echo});
+  const scene = (title, body, alt, left, right, followup) =>
+    ({title, body, alt, left, right, ...(followup ? {followup} : {})});
+
+  DECK.push(
+    {
+      id: 'omar', name: 'Omar', role: 'Mailroom clerk',
+      cards: [
+        scene('Special delivery', 'The parcels lean sideways. One box arrived bent. Omar spots it before he signs. What goes on the damage form?',
+          'Omar stands beside a leaning stack of parcels and a bent box.',
+          reply('“Omar bent the box.”', [8,-6,-3,7], 'Damaged a parcel', 'Omar has to sign for the dent.'),
+          reply('“It came off the truck bent.”', [-4,7,5,-5], null, 'The driver checks the next box.')),
+        scene('Two slots', 'These mail slots look almost the same. Omar asks for new labels. The boss asks why mail keeps going to the wrong floor.',
+          'Omar sorts envelopes beside two matching mail slots.',
+          reply('Show the boss the two slots.', [-4,6,8,-4], null, 'The labels get two different colours.'),
+          reply('“Omar mixes up the floors.”', [7,-7,-6,4], 'Sent mail to the wrong floor', 'The slots keep their matching labels.'),
+          {
+            title:'Return to sender', body:'HR sends Omar a warning. It lands in the wrong slot. You find it after the deadline for a reply. What do you tell HR?',
+            left:reply('“Omar never answered.”', [7,-7,-3,8], 'Ignored HR letter', 'HR files the unopened letter.'),
+            right:reply('“His letter went in this slot.”', [-6,7,5,-6], null, 'Omar gets a day to answer.')
+          }),
+        scene('One last parcel', 'Omar’s cart is full. The boss adds a huge parcel and asks if the rest of the mail can still go out by lunch.',
+          'The boss adds a large parcel to Omar’s loaded cart.',
+          reply('“Easy. Omar can manage.”', [9,-5,-9,4], 'Missed the lunch delivery', 'Lunch comes. The lift doors barely close.'),
+          reply('Take the big parcel yourself.', [-6,8,8,-3], null, 'The cart fits through the door.'))
+      ],
+      gone:'Omar takes his vest off the hook. Your mum’s birthday card still reaches your desk. He sorted it yesterday.',
+      stays:'Omar puts a rubber band around your letters. “Top one looks like a birthday card.”'
+    },
+    {
+      id:'tess', name:'Tess', role:'Facilities worker',
+      cards:[
+        scene('The drip', 'Tess puts a bucket under the leaking ceiling. She reported the roof last week. The boss asks how long she has known.',
+          'Tess stands under a leaking ceiling beside a bucket.',
+          reply('Show last week’s roof report.', [-6,5,8,-5], null, 'A roofer finally gets a call.'),
+          reply('“A week. She brought a bucket.”', [8,-7,-6,6], 'Left a leak for a week', 'A bucket is now her whole repair plan.')),
+        scene('Squeaky seat', 'The chair squeaks again. Tess has her wrench ready. You found a loose screw after the boss tried to fix it. Who gets the repair bill?',
+          'Tess holds a wrench beside a squeaky office chair.',
+          reply('Send it to Tess.', [7,-7,-4,7], 'Broke a desk chair', 'The boss sits very still.'),
+          reply('Tell them who used it last.', [-7,6,6,-6], null, 'Tess gets the right spare screw.')),
+        scene('The bright idea', 'Tess needs her ladder for a high light. The boss takes it for a photo. What do you put on her work order?',
+          'The boss takes a ladder from Tess beneath a high bulb.',
+          reply('“Waiting for the ladder.”', [-5,6,7,-4], null, 'The light stays on the repair list.'),
+          reply('“Tess left the light broken.”', [8,-6,-6,7], 'Left a light broken', 'The photo looks wonderfully bright.'),
+          {
+            title:'Proof of repair', body:'HR wants a photo of Tess at work after her warning. She is waiting under the bulb. The boss is walking away with her ladder.',
+            left:reply('Frame Tess standing around.', [8,-8,-4,8], 'Seen idle on repair duty', 'The ladder is outside the frame.'),
+            right:reply('Include the ladder in the photo.', [-6,6,5,-6], null, 'HR asks for the ladder back.')
+          })
+      ],
+      gone:'Tess turns in the building keys. That night a bucket catches every drip in the dark office.',
+      stays:'Tess oils the hinge on the meeting room door. For the first time, you leave a meeting quietly.'
+    },
+    {
+      id:'finn', name:'Finn', role:'Records clerk',
+      cards:[
+        scene('Original copy', 'Finn finds the stamped original on a dusty shelf. You carry it upstairs. The boss asks who found it.',
+          'Finn holds a stamped folder in front of dusty archive shelves.',
+          reply('“I dug it out.”', [9,-8,-3,5], 'No credit for finding the file', 'You leave a dusty handprint on it.'),
+          reply('“Finn knew which shelf.”', [-4,6,6,-4], null, 'Finn gets asked about the next file.')),
+        scene('Paper teeth', 'The old copier tears Finn’s page. Its repair tag is still hanging from the side. What do you send with the torn sheet?',
+          'A torn page comes out of an old copier beside Finn.',
+          reply('The old repair tag.', [-4,5,8,-6], null, 'The copier gets its own file.'),
+          reply('A note about Finn’s handling.', [7,-6,-6,7], 'Tore a record', 'The machine eats the next page too.')),
+        scene('Checked out', 'Finn is searching for a missing file. You see it on the boss’s desk. The boss asks if the archive is in order.',
+          'A borrowed file lies on the boss’s desk with Finn nearby.',
+          reply('“Finn can’t find a file.”', [8,-6,-7,5], 'Lost an archive file', 'The folder sits under the boss’s elbow.'),
+          reply('Point to the boss’s desk.', [-6,6,7,-5], null, 'Finn puts the folder back.'),
+          {
+            title:'The file audit', body:'With a warning on file, Finn has to count every missing folder. The boss still has one. Does a borrowed file count as lost?',
+            left:reply('Put it under “checked out.”', [-5,6,6,-5], null, 'The boss signs the borrowing slip.'),
+            right:reply('Add it to Finn’s losses.', [8,-7,-5,7], 'Missing file in audit', 'A borrowed file becomes a lost one.')
+          })
+      ],
+      gone:'Finn leaves the archive neat. Under F, the next clerk finds a new folder for Finn’s own dismissal.',
+      stays:'Finn slides a box back onto the shelf. He can find last year’s receipts without turning on the light.'
+    },
+    {
+      id:'ana', name:'Ana', role:'Recruiter',
+      cards:[
+        scene('Which clock?', 'The interview chair is empty. Ana sent the correct time. Your reminder used the other office’s clock. What do you tell the boss?',
+          'Ana waits beside an empty interview chair and two different clocks.',
+          reply('“My reminder gave the wrong time.”', [-7,7,6,-6], null, 'The candidate gets a fresh invite.'),
+          reply('“Ana’s candidate didn’t show.”', [8,-7,-5,7], 'Missed an interview', 'The chair stays empty in her report.')),
+        scene('Top pick', 'Ana found the candidate the boss loves. You clipped a gold star to the folder. Who gets credit for the hire?',
+          'A gold star sits on a pile of candidate folders beside Ana.',
+          reply('“I picked that one.”', [9,-7,-4,6], 'No credit for the hire', 'You get thanked for spotting talent.'),
+          reply('“I just added the star.”', [-4,6,7,-3], null, 'Ana makes the offer call.')),
+        scene('One badge', 'Ana is alone at a packed job fair. There is one staff badge. The boss asks why people are walking past the booth.',
+          'Ana holds one staff badge at a crowded job fair booth.',
+          reply('“She needs a second person.”', [-6,7,8,-4], null, 'You take the other end of the queue.'),
+          reply('“She let good candidates walk away.”', [8,-7,-7,5], 'Lost candidates at the fair', 'The empty badge budget stays balanced.'),
+          {
+            title:'Count the crowd', body:'After Ana’s warning, the boss asks you to count everyone she failed to interview. Some people only stopped to ask for directions.',
+            left:reply('Count everyone who passed the booth.', [8,-6,-4,8], 'Poor interview count', 'Three lost visitors become lost hires.'),
+            right:reply('Count only people seeking interviews.', [-5,6,5,-5], null, 'The directions stay off her review.')
+          })
+      ],
+      gone:'Ana’s last meeting invite goes out on time. It asks her to help hire her own replacement.',
+      stays:'Ana calls the nervous candidate back herself. You hear a laugh from the other end.'
+    },
+    {
+      id:'dex', name:'Dex', role:'Cafeteria cook',
+      cards:[
+        scene('Soup for one', 'The boss takes a second helping. Now the pot is empty and one person is still in line. Why did lunch run short?',
+          'Dex stands by an empty soup pot while the boss has another helping.',
+          reply('“Dex didn’t make enough.”', [8,-7,-5,5], 'Short lunch order', 'The second helping goes down well.'),
+          reply('“Someone went round twice.”', [-6,6,5,-5], null, 'The boss shares the last bowl.')),
+        scene('Lemon season', 'You added a zero to the lemon order. Dex opens the delivery. The boss would like to know whose idea lemon week was.',
+          'Dex looks over a delivery of far too many lemons.',
+          reply('“My order had an extra zero.”', [-8,7,6,-6], null, 'Dex sends some crates back.'),
+          reply('“Dex wanted a new menu.”', [9,-7,-6,7], 'Wasted the food budget', 'The boss requests a cheaper fruit.'),
+          {
+            title:'Lemon special', body:'Dex has a warning. He makes lemonade from the extra lemons. The boss loves your idea for cutting waste. Do you take the credit?',
+            left:reply('“Dex thought of it.”', [-4,8,5,-4], null, 'Dex writes the recipe on a napkin.'),
+            right:reply('“I told Dex what to do.”', [9,-7,-3,6], 'No credit for saving food', 'Your glass comes with extra ice.')
+          }),
+        scene('Soggy lunch slips', 'The boss knocks coffee over the lunch slips. Dex tries to read the wet orders. Why is everyone waiting?',
+          'A tipped coffee cup lies beside wet lunch slips at Dex’s counter.',
+          reply('“Dex lost track of the orders.”', [7,-7,-6,7], 'Lost lunch orders', 'The boss orders another coffee.'),
+          reply('“The boss spilled the coffee.”', [-6,6,7,-6], null, 'People tell Dex what they ordered.'))
+      ],
+      gone:'Dex washes his apron and takes it home. Tomorrow’s lunch menu stays on the board in his handwriting.',
+      stays:'Dex saves you a bowl of soup. “Take it before someone comes back for seconds.”'
+    },
+    {
+      id:'mei', name:'Mei', role:'Shipping clerk',
+      cards:[
+        scene('A heavy nothing', 'The boss presses a hand on Mei’s empty scale. The reading jumps. “I knew our shipping numbers were off.” What do you say?',
+          'The boss pushes a hand onto Mei’s empty scale.',
+          reply('“Lift your hand first.”', [-7,6,8,-6], null, 'The empty scale reads zero.'),
+          reply('“Mei’s numbers are wrong.”', [9,-6,-5,7], 'Wrong parcel weights', 'An empty scale gains a bad note.')),
+        scene('Handle with care', 'A fragile box is under the heavy parcels. Mei spots it before the truck leaves. The boss wants a name for the damage report.',
+          'A fragile box sits under a stack of heavy parcels beside Mei.',
+          reply('Name Mei as the packer.', [8,-7,-5,8], 'Packed a fragile box badly', 'Finding the box makes it hers.'),
+          reply('Name Mei as the person who noticed.', [-5,6,7,-5], null, 'The fragile box rides on top.')),
+        scene('Loading door', 'The courier is at the locked door. You have the key. Mei calls across the room as you head for the boss’s meeting.',
+          'A courier waits at a locked loading door with Mei nearby.',
+          reply('Take the key to Mei.', [-6,7,8,-4], null, 'The truck leaves with the parcel.'),
+          reply('“Mei can catch the next truck.”', [8,-6,-9,5], 'Missed a pickup', 'The parcel gets another night indoors.'),
+          {
+            title:'Time of arrival', body:'HR is checking Mei’s warning. The courier signed in on time and waited at the locked door. Which time goes beside Mei’s pickup?',
+            left:reply('Use the late loading time.', [8,-7,-5,8], 'Late courier handover', 'The locked door disappears from the log.'),
+            right:reply('Log the wait at the door.', [-5,6,6,-5], null, 'The key gets its own hook.')
+          })
+      ],
+      gone:'The courier asks after Mei. She used to set the heavy parcels at waist height for his bad back.',
+      stays:'Mei leaves a clear path to the loading door. The next truck is gone before the kettle boils.'
+    },
+    {
+      id:'sol', name:'Sol', role:'Photographer',
+      cards:[
+        scene('The team photo', 'Sol sent the whole team photo. You cropped it to fit the newsletter. One person is gone. The boss asks who left them out.',
+          'Sol looks at a group photograph cropped through one person.',
+          reply('“Sol took the photo.”', [8,-7,-4,7], 'Left someone out of the photo', 'The crop travels with Sol’s name.'),
+          reply('“I cropped the photo.”', [-6,7,5,-6], null, 'The newsletter gets a wider photo.')),
+        scene('Lens cap', 'The boss borrows Sol’s camera and leaves the cap on. Every picture comes out black. What do you write on the job sheet?',
+          'Sol’s borrowed camera still has its lens cap on.',
+          reply('“Cap stayed on during the loan.”', [-5,6,6,-6], null, 'The boss asks how the cap works.'),
+          reply('“Sol returned a blank set.”', [8,-6,-5,7], 'Blank photos delivered', 'The boss picks a favourite blank.'),
+          {
+            title:'Contact sheet', body:'Sol’s work is under review. HR wants a sample. You have clear photos from Sol and black frames from the boss’s borrowed camera.',
+            left:reply('Send the pictures Sol took.', [-5,7,5,-4], null, 'HR sees an actual photograph.'),
+            right:reply('Send the black frames.', [9,-8,-4,8], 'Poor photo samples', 'Every frame matches the last one.')
+          }),
+        scene('Good light', 'Sol sets the light for the boss’s portrait. You press the camera button. The boss loves the picture. “How did you make me look that good?”',
+          'The boss poses for a flash portrait while Sol holds the light.',
+          reply('“I know your best angle.”', [9,-7,-3,6], 'No credit for the portrait', 'The boss orders a larger print.'),
+          reply('“Sol set up the light.”', [-4,7,5,-4], null, 'Sol adjusts it for the next person.'))
+      ],
+      gone:'Sol leaves the team photo on the wall. When the next person joins, nobody knows where the original is.',
+      stays:'Sol waves you into the group picture. He sets a timer so he can be in it too.'
+    },
+    {
+      id:'zara', name:'Zara', role:'Translator',
+      cards:[
+        scene('Two ways to say it', 'Zara translates the client’s joke. The words change, but the client laughs. The boss asks why the two lines look so different.',
+          'Zara stands between two different speech bubbles.',
+          reply('“Jokes use different words.”', [-4,7,6,-4], null, 'The client tells another one.'),
+          reply('“Zara changed the client’s words.”', [8,-7,-5,7], 'Changed a client’s message', 'The joke goes in a serious file.')),
+        scene('Just one page', 'Zara has a thick binder of notes. The boss wants a one-page summary by lunch. She asks which part matters most.',
+          'A huge binder of notes fills Zara’s small desk.',
+          reply('“All of it. By lunch.”', [9,-6,-9,5], 'Missed the summary deadline', 'Lunch arrives on page twelve.'),
+          reply('Pick the section the boss needs.', [-5,6,8,-4], null, 'The right page reaches the meeting.')),
+        scene('Time to speak', 'The boss uses the whole speaking slot. Zara has a few seconds left to translate. Who should explain the missing half of the speech?',
+          'Zara waits near a podium with a short timer during a long speech.',
+          reply('“The speech used up her time.”', [-7,6,7,-5], null, 'Someone resets the timer.'),
+          reply('“Zara skipped the last half.”', [8,-8,-6,7], 'Skipped part of a speech', 'The timer gets no bad notes.'),
+          {
+            title:'Right to reply', body:'Zara has a warning. The boss lets her explain at the podium, then talks through her turn. When the timer rings, what goes in the minutes?',
+            left:reply('“Zara gave no answer.”', [8,-8,-3,8], 'No reply during review', 'The boss thanks everyone for listening.'),
+            right:reply('“Please give Zara her turn.”', [-6,8,5,-6], null, 'Zara gets her own minute.')
+          })
+      ],
+      gone:'Zara says goodbye in the client’s language. The boss smiles and asks you what she said.',
+      stays:'Zara writes down a word the client taught her. She promises to use it correctly next time.'
+    },
+    {
+      id:'hugo', name:'Hugo', role:'Repair worker',
+      cards:[
+        scene('Spare part', 'Hugo finds a broken gear inside the old printer. The boss sees it in his hand and asks what happened.',
+          'Hugo holds a broken printer gear in his palm.',
+          reply('“It broke in Hugo’s hands.”', [8,-7,-6,7], 'Broke a printer gear', 'The worn teeth go back in the box.'),
+          reply('“He found the broken part.”', [-4,7,8,-5], null, 'The replacement is the right size.')),
+        scene('Borrowed tools', 'The boss borrows Hugo’s toolbox. Then a desk breaks. Hugo has no tools. What should go on the repair list?',
+          'The boss borrows Hugo’s toolbox.',
+          reply('“Get Hugo’s tools back.”', [-6,6,8,-4], null, 'The desk gets its leg back.'),
+          reply('“Hugo came without tools.”', [8,-7,-7,6], 'Unprepared for repair', 'The boss keeps the handy little box.'),
+          {
+            title:'Tool check', body:'After Hugo’s warning, HR asks to see his kit. The boss has borrowed it again. Where do you send the inspector?',
+            left:reply('To Hugo’s empty shelf.', [8,-7,-4,8], 'Missing tools at inspection', 'The inspector photographs the dust.'),
+            right:reply('To the boss with the box.', [-6,7,6,-6], null, 'The inspector counts every tool.')
+          }),
+        scene('Power cut', 'You unplugged the red cord to charge your phone. Hugo spots it under the desk. The boss wants to know why the screen went dark.',
+          'Hugo finds a red cord unplugged under a desk.',
+          reply('“Hugo’s repair didn’t last.”', [9,-7,-5,7], 'Failed screen repair', 'Your phone reaches full charge.'),
+          reply('“I unplugged it. My fault.”', [-7,7,6,-6], null, 'Hugo plugs the screen back in.'))
+      ],
+      gone:'Hugo empties the screws from his pockets. He leaves them in little piles, one for each broken desk.',
+      stays:'Hugo hands you a spare phone charger. It fits the socket by your chair.'
+    }
+  );
+})();
+
+DECK.push(
+  {
+    id: 'ellis', name: 'Ellis', role: 'Data analyst',
+    cards: [
+      {
+        title: 'The last dot',
+        body: 'Sales went up all week. Ellis left Friday blank because the shop is still open. The boss wants the graph now.',
+        alt: 'Ellis stands beside a rising line graph with its last dot missing.',
+        left: {text: 'Label Friday “still open.”', delta: [-4,4,7,-4], mark: null, echo: 'The shop sends its total at six.'},
+        right: {text: 'Report a missing number.', delta: [7,-5,-6,6], mark: 'Left sales report unfinished', echo: 'The warning arrives before the number.'}
+      },
+      {
+        title: 'A slice of travel',
+        body: 'The boss puts a hand over the travel slice on Ellis’s spending chart. “Why didn’t Ellis show my trip?”',
+        alt: 'The boss covers a slice of Ellis’s pie chart with one hand.',
+        left: {text: '“Ellis left it out.”', delta: [9,-8,-3,8], mark: 'Left out travel costs', echo: 'The boss keeps one hand on the chart.'},
+        right: {text: '“It’s under your thumb.”', delta: [-7,5,5,-6], mark: null, echo: 'Paris takes up a quarter of the pie.'}
+      },
+      {
+        title: 'Yesterday on the wall',
+        body: 'The boss loads an old sheet into the projector. Ellis hands you the new one. Which sheet do you use to check his work?',
+        alt: 'An overhead projector shows old figures while Ellis holds a fresh sheet.',
+        followup: {
+          title: 'A slide for HR',
+          body: 'HR asks for a slide to go with Ellis’s warning. The projector still holds last month’s figures. Ellis has today’s sheet in his hand.',
+          left: {text: 'Send today’s sheet.', delta: [-4,6,7,-8], mark: null, echo: 'HR can read the date in the corner.'},
+          right: {text: 'Copy the screen.', delta: [8,-6,-7,9], mark: 'Used old figures', echo: 'Last month goes on file as today.'}
+        },
+        left: {text: 'Use the old sheet.', delta: [6,-4,-9,6], mark: 'Reported wrong totals', echo: 'Yesterday’s numbers fail today’s check.'},
+        right: {text: 'Use the new one.', delta: [-5,4,9,-4], mark: null, echo: 'The numbers match the till.'}
+      }
+    ],
+    gone: 'The boss asks for a graph of staff cuts. Someone gets a ruler and draws one long line down.',
+    stays: 'Ellis adds the last dot at six. Then he calls the shop to say thanks.'
+  },
+  {
+    id: 'pilar', name: 'Pilar', role: 'Event planner',
+    cards: [
+      {
+        title: 'The big hall',
+        body: 'All twenty guests came. The boss booked a hall for two hundred. Which photo goes in Pilar’s report?',
+        alt: 'Rows of empty seats stretch behind Pilar in a large hall.',
+        left: {text: 'Show the empty rows.', delta: [8,-6,-4,6], mark: 'Poor turnout', echo: 'Twenty guests disappear behind a hundred chairs.'},
+        right: {text: 'Show the full guest table.', delta: [-5,6,5,-4], mark: null, echo: 'You can count all twenty faces.'}
+      },
+      {
+        title: 'One extra invite',
+        body: 'Pilar emailed every guest. A paper invitation is still on the printer. The boss points to it. “Did she forget someone?”',
+        alt: 'Pilar finds one invitation left on the office printer.',
+        followup: {
+          title: 'The guest list',
+          body: 'HR finds the invitation beside Pilar’s warning. The guest has already said yes by email. What do you put in her file?',
+          left: {text: 'Add the guest’s reply.', delta: [-4,5,6,-8], mark: null, echo: 'The guest even asked for a window seat.'},
+          right: {text: 'Add the unsent paper invite.', delta: [7,-6,-3,9], mark: 'Guest never invited', echo: 'The guest arrives with a plus-one.'}
+        },
+        left: {text: '“Everyone got the email.”', delta: [-3,5,5,-5], mark: null, echo: 'Pilar folds the spare into a place card.'},
+        right: {text: '“This one never went out.”', delta: [6,-7,-3,7], mark: 'Missed an invitation', echo: 'The spare copy becomes a missing guest.'}
+      },
+      {
+        title: 'The birthday budget',
+        body: 'A huge cake rolls into the budget meeting. The boss ordered it for his birthday. Pilar signed at the door. Who ordered the cake?',
+        alt: 'A tall birthday cake interrupts Pilar’s budget meeting.',
+        left: {text: '“You did, boss.”', delta: [-8,6,4,-5], mark: null, echo: 'He asks for a corner piece.'},
+        right: {text: '“Pilar signed for it.”', delta: [9,-6,-5,8], mark: 'Unplanned party costs', echo: 'Her name is on the bill. His is on the cake.'}
+      }
+    ],
+    gone: 'Pilar leaves a box of place cards. At her goodbye lunch, someone forgets to set a place for her.',
+    stays: 'Pilar books a smaller room next time. Everyone stays for coffee.'
+  },
+  {
+    id: 'gus', name: 'Gus', role: 'Night cleaner',
+    cards: [
+      {
+        title: 'Fresh footprints',
+        body: 'Gus mops the floor and puts out a sign. The boss walks straight past it in muddy shoes. What goes in the morning report?',
+        alt: 'A line of muddy shoeprints crosses the floor beside Gus and his wet-floor sign.',
+        left: {text: '“Someone crossed the wet floor.”', delta: [-5,6,7,-4], mark: null, echo: 'The last print ends at the boss’s desk.'},
+        right: {text: '“Gus left the floor dirty.”', delta: [8,-8,-4,6], mark: 'Dirty floor', echo: 'Gus mops the same shoes off twice.'}
+      },
+      {
+        title: 'The locked room',
+        body: 'You let Gus try every key on his ring. None opens the meeting room. The morning checklist asks why the room wasn’t cleaned.',
+        alt: 'Gus holds a large key ring outside a locked meeting room.',
+        left: {text: '“Gus skipped this room.”', delta: [7,-6,-8,5], mark: 'Skipped meeting room', echo: 'Nobody orders the missing key.'},
+        right: {text: '“He needs the right key.”', delta: [-4,5,9,-4], mark: null, echo: 'A new key appears on the ring.'}
+      },
+      {
+        title: 'Anyone seen Gus?',
+        body: 'Gus works while everyone sleeps. The boss asks the day team, “Has anyone seen him clean?” You saw him last night.',
+        alt: 'Gus cleans the office at night while the daytime staff sleep.',
+        followup: {
+          title: 'Time of the check',
+          body: 'After Gus’s warning, the boss asks you to check his desk. Gus starts at ten tonight. When do you check?',
+          left: {text: 'At his shift start.', delta: [-6,8,6,-6], mark: null, echo: 'At ten, Gus waves through the glass.'},
+          right: {text: 'At ten this morning.', delta: [8,-7,-3,9], mark: 'Missing from shift', echo: 'The report is twelve hours early.'}
+        },
+        left: {text: '“I saw him last night.”', delta: [-4,7,4,-4], mark: null, echo: 'The boss learns when the night shift starts.'},
+        right: {text: '“Nobody here saw him.”', delta: [6,-8,-4,7], mark: 'No work seen', echo: 'Every clean desk agrees in silence.'}
+      }
+    ],
+    gone: 'Gus takes his radio home. By Monday the note beside the full bins says, “Does anyone know who does these?”',
+    stays: 'Gus leaves your lost earring on your keyboard. He found it under the bins.'
+  },
+  {
+    id: 'bea', name: 'Bea', role: 'Costume maker',
+    cards: [
+      {
+        title: 'One loose button',
+        body: 'Bea made the jacket the model is wearing. One button hangs loose. You have room for one photo in the show report.',
+        alt: 'A model shows off Bea’s jacket beside a loose button.',
+        left: {text: 'Show only the button.', delta: [7,-7,-3,6], mark: 'Poor sewing', echo: 'The entire show fits inside one buttonhole.'},
+        right: {text: 'Show the whole jacket.', delta: [-5,6,6,-4], mark: null, echo: 'The loose button still shows.'}
+      },
+      {
+        title: 'The bow',
+        body: 'The designer takes a bow. Bea stands behind the curtain with her needle. The show program has one line left for the sewing credit.',
+        alt: 'The designer bows as Bea holds a needle beside the stage.',
+        left: {text: 'Print Bea’s name.', delta: [-6,8,4,-3], mark: null, echo: 'Bea saves a copy for her mum.'},
+        right: {text: 'Print the designer’s name.', delta: [8,-9,-3,6], mark: 'No sewing credit', echo: 'The designer asks Bea to sew on the award ribbon.'}
+      },
+      {
+        title: 'Left shoe, right shoe',
+        body: 'Two different shoes sit under Bea’s outfit. The designer asked for two choices. The boss says, “One of those is wrong.”',
+        alt: 'Bea’s outfit is laid out with two different shoes.',
+        followup: {
+          title: 'A photo for the file',
+          body: 'HR wants to know if Bea mixed up the shoes. You have the photo and the designer’s note asking for two choices. What do you send?',
+          left: {text: 'Just the photo.', delta: [7,-6,-4,9], mark: 'Mixed up the shoes', echo: 'The two choices become one bad pair.'},
+          right: {text: 'Send the note too.', delta: [-4,6,6,-8], mark: null, echo: 'The designer picks the blue shoe.'}
+        },
+        left: {text: '“We asked for both.”', delta: [-5,5,7,-5], mark: null, echo: 'The boss tries each shoe against the jacket.'},
+        right: {text: '“Bea packed the wrong pair.”', delta: [7,-6,-6,7], mark: 'Packed wrong shoes', echo: 'Bea gets sent to find a third shoe.'}
+      }
+    ],
+    gone: 'The boss catches a sleeve on the door. A dozen people watch the seam come apart. Nobody has a needle.',
+    stays: 'The night before the show, Bea sews a pocket into the jacket. The model finally has somewhere to put her key.'
+  },
+  {
+    id: 'theo', name: 'Theo', role: 'Trainer',
+    cards: [
+      {
+        title: 'One empty chair',
+        body: 'All eight trainees came. Someone set out nine chairs. The boss wants one number from Theo’s class. What do you count?',
+        alt: 'Trainees raise their hands beside one empty chair in Theo’s class.',
+        left: {text: 'Count the raised hands.', delta: [-4,6,7,-3], mark: null, echo: 'Theo takes the questions one by one.'},
+        right: {text: 'Count the empty chair.', delta: [7,-6,-3,6], mark: 'Low class turnout', echo: 'A spare chair fails the class.'}
+      },
+      {
+        title: 'The giant board',
+        body: 'The boss moved Theo into a tiny room. His board hides the practice table. Nobody in the back can see his hands. What do you suggest?',
+        alt: 'Theo’s board fills most of a tiny training room.',
+        left: {text: 'Put Theo on teaching review.', delta: [7,-7,-8,5], mark: 'Hard to follow', echo: 'Next week the board gets the same room.'},
+        right: {text: 'Give him the bigger room.', delta: [-7,5,9,-3], mark: null, echo: 'The back row sees the whole lesson.'}
+      },
+      {
+        title: 'Eyes closed',
+        body: 'The boss catches a nap during Theo’s class. At the end he asks, “Did Theo even cover the last part?” You heard it.',
+        alt: 'The boss sleeps while Theo gives a lesson.',
+        followup: {
+          title: 'The test question',
+          body: 'Theo has a warning. The boss slept through the lesson and got the last answer wrong. Whose mistake goes on the test sheet?',
+          left: {text: 'The boss’s mistake.', delta: [-8,6,6,-6], mark: null, echo: 'The boss quietly asks Theo for the answer.'},
+          right: {text: 'Theo’s teaching mistake.', delta: [9,-7,-6,8], mark: 'Failed to teach the lesson', echo: 'Theo gets homework. The boss gets coffee.'}
+        },
+        left: {text: '“You missed it.”', delta: [-7,5,5,-4], mark: null, echo: 'Theo shows him the last page.'},
+        right: {text: '“He skipped that part.”', delta: [8,-6,-6,7], mark: 'Skipped a lesson', echo: 'The whole class gets to hear it twice.'}
+      }
+    ],
+    gone: 'On the new starter’s first day, someone hands her Theo’s board. “It all used to make sense when he stood next to it.”',
+    stays: 'Theo leaves ten minutes for questions. The boss waits until everyone else has gone to ask his.'
+  },
+  {
+    id: 'eve', name: 'Eve', role: 'Illustrator',
+    cards: [
+      {
+        title: 'Red pencil',
+        body: 'The boss draws a red line across Eve’s poster to show where he wants a change. The client asks who drew the line.',
+        alt: 'A bright red pencil mark cuts across Eve’s poster.',
+        left: {text: '“It came from the boss.”', delta: [-6,6,7,-4], mark: null, echo: 'The client asks for the clean copy.'},
+        right: {text: '“It’s on Eve’s drawing.”', delta: [8,-7,-5,7], mark: 'Sent a messy drawing', echo: 'Eve gets her own poster back with a complaint.'}
+      },
+      {
+        title: 'A name in the corner',
+        body: 'Eve’s drawing is half done. The boss signs the corner and leaves. Who gets the drawing credit in the next team email?',
+        alt: 'The boss adds a signature to Eve’s unfinished drawing.',
+        left: {text: 'Use the boss’s signature.', delta: [10,-8,-4,6], mark: 'No drawing credit', echo: 'The only finished part is his name.'},
+        right: {text: 'Name Eve as the artist.', delta: [-7,8,5,-4], mark: null, echo: 'The team sends its questions to Eve.'}
+      },
+      {
+        title: 'Two kinds of blue',
+        body: 'One customer points to sky blue. The other wants navy. Eve waits for them to agree. The boss asks what’s holding up the poster.',
+        alt: 'Two customers point to different color swatches in front of Eve.',
+        followup: {
+          title: 'Pick a shade',
+          body: 'HR asks why Eve changed the color again. The customers are still pointing at different blues. What goes in her file?',
+          left: {text: '“The customers disagree.”', delta: [-5,6,6,-7], mark: null, echo: 'The customers get one sheet to sign together.'},
+          right: {text: '“Eve keeps changing it.”', delta: [7,-6,-7,8], mark: 'Keeps changing the design', echo: 'Both customers initial different shades.'}
+        },
+        left: {text: '“Eve can’t pick a color.”', delta: [6,-7,-7,6], mark: 'Held up the poster', echo: 'The boss gives Eve a deadline for choosing a customer.'},
+        right: {text: '“We need one answer.”', delta: [-5,5,8,-4], mark: null, echo: 'Eve gives them one pencil to share.'}
+      }
+    ],
+    gone: 'The boss needs a new poster. He can draw his signature perfectly. The rest of the sheet stays white.',
+    stays: 'Eve hangs the finished poster by the door. The two customers take a photo together in front of it.'
+  },
+  {
+    id: 'ravi', name: 'Ravi', role: 'Stock clerk',
+    cards: [
+      {
+        title: 'The sealed crate',
+        body: 'Ravi counts ten boxes on the shelf. Five more are still in a sealed crate. The boss expects fifteen. What do you tell him?',
+        alt: 'Ravi counts a shelf beside an unopened crate.',
+        left: {text: '“Five are in the crate.”', delta: [-3,5,8,-4], mark: null, echo: 'Ravi opens the crate. Fifteen.'},
+        right: {text: '“Ravi is five short.”', delta: [7,-6,-6,7], mark: 'Missing five boxes', echo: 'A hunt for five boxes begins beside five boxes.'}
+      },
+      {
+        title: 'The missing stapler',
+        body: 'The storeroom stapler is missing. Its silver handle sticks out of the boss’s jacket. He asks if Ravi lost it.',
+        alt: 'A missing stapler pokes out of the boss’s jacket near Ravi.',
+        followup: {
+          title: 'Sign for a stapler',
+          body: 'HR wants a name on the missing stapler form. Ravi looks after supplies. The stapler is still in the boss’s jacket. Whose name goes down?',
+          left: {text: 'Write Ravi’s name.', delta: [9,-8,-4,9], mark: 'Lost office supplies', echo: 'The boss staples Ravi’s form shut.'},
+          right: {text: 'Write the boss’s name.', delta: [-8,7,7,-7], mark: null, echo: 'The stapler comes back before lunch.'}
+        },
+        left: {text: '“Check your pocket.”', delta: [-7,6,6,-5], mark: null, echo: 'The boss pats the wrong pocket first.'},
+        right: {text: '“Ravi had it last.”', delta: [8,-7,-4,7], mark: 'Lost the stapler', echo: 'The boss signs the note and staples it.'}
+      },
+      {
+        title: 'The red tag',
+        body: 'Ravi puts a red tag on one cracked jar. The other nineteen are fine. Does your report count the jar or the whole shelf?',
+        alt: 'One red tag hangs on an otherwise full shelf beside Ravi.',
+        left: {text: 'Mark the whole shelf bad.', delta: [7,-5,-10,7], mark: 'A shelf of damaged stock', echo: 'Nineteen good jars get pulled.'},
+        right: {text: 'Mark just the jar.', delta: [-4,5,9,-4], mark: null, echo: 'Nineteen good jars stay on sale.'}
+      }
+    ],
+    gone: 'Someone orders five new boxes. The order arrives just as somebody finally opens the old crate.',
+    stays: 'Ravi labels a spare drawer for the boss’s borrowed things. By Friday it needs a bigger label.'
+  },
+  {
+    id: 'dot', name: 'Dot', role: 'Receptionist',
+    cards: [
+      {
+        title: 'The bell rings',
+        body: 'A visitor rings the desk bell while Dot answers a call. You hear her say, “I’ll be right with you.” What do you tell the boss?',
+        alt: 'A visitor waits near the bell while Dot speaks on the phone.',
+        left: {text: '“Dot ignored the bell.”', delta: [7,-7,-4,7], mark: 'Ignored a visitor', echo: 'The complaint is typed before Dot hangs up.'},
+        right: {text: '“She’s finishing a call.”', delta: [-4,6,6,-4], mark: null, echo: 'Dot hangs up and greets the visitor by name.'}
+      },
+      {
+        title: 'One pair of hands',
+        body: 'Both desk phones ring. Three people wait in line. Dot asks you to take a phone. What do you do?',
+        alt: 'Two phones ring on Dot’s desk while visitors form a queue.',
+        followup: {
+          title: 'The waiting time',
+          body: 'After Dot’s warning, the boss gives you a watch. The phones ring and the line grows. You can answer a phone or time the wait.',
+          left: {text: 'Answer a phone.', delta: [-4,8,9,-4], mark: null, echo: 'One caller thanks you. So does Dot.'},
+          right: {text: 'Report the long wait.', delta: [8,-8,-8,7], mark: 'Long wait at reception', echo: 'The watch works. The other phone keeps ringing.'}
+        },
+        left: {text: 'Take the second phone.', delta: [-5,9,8,-3], mark: null, echo: 'Dot works through the line.'},
+        right: {text: 'Count the missed calls.', delta: [7,-8,-9,5], mark: 'Missed front desk calls', echo: 'You get an exact count. Nobody gets an answer.'}
+      },
+      {
+        title: 'Flowers for the desk',
+        body: 'A visitor sends Dot flowers for finding his lost bag. The boss takes the bouquet. Who gets the thank-you in the office news?',
+        alt: 'The boss picks up a thank-you bouquet from Dot’s desk.',
+        left: {text: '“The boss found the bag.”', delta: [9,-8,-3,6], mark: 'No credit for helping', echo: 'Dot finds a vase for him too.'},
+        right: {text: '“Dot found the bag.”', delta: [-6,8,5,-5], mark: null, echo: 'The visitor calls to thank her again.'}
+      }
+    ],
+    gone: 'The desk bell rings. From three rooms away, everyone waits for Dot to answer it.',
+    stays: 'Dot knows which phone a caller needs before they finish asking. She puts the flowers beside that one.'
+  },
+  {
+    id: 'kit', name: 'Kit', role: 'Courier',
+    cards: [
+      {
+        title: 'The flat tire',
+        body: 'Kit’s front tire is flat. He shows you the urgent envelope. The boss asks why it’s still here.',
+        alt: 'Kit holds an urgent envelope beside a bicycle with a flat tire.',
+        left: {text: '“His bike needs air.”', delta: [-4,6,8,-3], mark: null, echo: 'Someone lends Kit a pump.'},
+        right: {text: '“Kit hasn’t left yet.”', delta: [7,-6,-7,6], mark: 'Late with urgent mail', echo: 'The boss sends a warning. It gets there first.'}
+      },
+      {
+        title: 'Six flights',
+        body: 'The lift is closed. Kit carries the boxes up six flights. The boss checks his time against last week, when the lift worked.',
+        alt: 'Kit carries parcels up the stairs beside a closed elevator.',
+        left: {text: 'Keep last week’s time limit.', delta: [8,-7,-7,7], mark: 'Slow deliveries', echo: 'Every flight adds another minute to the file.'},
+        right: {text: 'Count the stair time.', delta: [-5,7,8,-4], mark: null, echo: 'Kit can put the heavy boxes down between floors.'}
+      },
+      {
+        title: 'Sign here',
+        body: 'Kit brings the parcels to the right desk. The customer takes them but won’t sign. The boss asks if Kit made the delivery.',
+        alt: 'A customer refuses to sign as Kit stands beside a stack of deliveries.',
+        followup: {
+          title: 'An empty line',
+          body: 'HR checks Kit’s delivery sheet. The signature line is empty. You saw the customer take every box. What do you write?',
+          left: {text: '“I saw the boxes arrive.”', delta: [-6,8,7,-8], mark: null, echo: 'Your name fills the witness line.'},
+          right: {text: '“No proof of delivery.”', delta: [8,-7,-6,9], mark: 'Delivery unconfirmed', echo: 'The customer opens the boxes during your call.'}
+        },
+        left: {text: '“No signature. No delivery.”', delta: [7,-7,-8,7], mark: 'Undelivered parcels', echo: 'A second set of boxes goes to the same desk.'},
+        right: {text: '“I saw them arrive.”', delta: [-5,7,7,-5], mark: null, echo: 'The boss crosses the boxes off the list.'}
+      }
+    ],
+    gone: 'Kit turns in his keys. His last envelope waits in the outbox. It holds the paperwork for his own goodbye card.',
+    stays: 'Kit comes back down the stairs with an empty bag. On his way out, he holds the door for the next courier.'
+  }
+);
+
+const Game = (() => {
+  const goal = 12;
+  const legacyWeeks = { quick: 1, season: 6, audit: 3 };
+
+  const policies = [
+    { name: 'Open Door', description: 'A clean report earns 4 extra trust points. A bad report costs 2 more.' },
+    { name: 'Rush Orders', description: 'When work goes up, gain 3 extra boss points. When it falls, lose 3.' },
+    { name: 'Paper Trail', description: 'A bad report adds 3 extra HR points. A clean report removes 3.' }
+  ];
+
+  const jobLoss = [
+    'Your boss stops trusting your reports. The next one is about you.',
+    'Your whole team asks to move. Your boss moves you instead.',
+    'The work is late again. Your boss asks for your keys.',
+    'HR reads the reports. Your name is on every one.'
+  ];
+
+  // Shuffle from the saved seed so loading the game produces the same office.
+  function randomFrom(seed) {
+    let word = 2166136261;
+    for (const letter of seed) word = Math.imul(word ^ letter.charCodeAt(0), 16777619);
+    return () => {
+      word = (word + 0x6D2B79F5) >>> 0;
+      let value = Math.imul(word ^ (word >>> 15), 1 | word);
+      value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(items, random) {
+    for (let n = items.length - 1; n > 0; n--) {
+      const pick = Math.floor(random() * (n + 1));
+      [items[n], items[pick]] = [items[pick], items[n]];
+    }
+    return items;
+  }
+
+  function dealStaff(staff, count, random, previousOpening) {
+    shuffle(staff, random);
+    if (staff.length > 1 && previousOpening.startsWith(DECK[staff[0]].id + ':')) {
+      const alternate = 1 + Math.floor(random() * (staff.length - 1));
+      [staff[0], staff[alternate]] = [staff[alternate], staff[0]];
+    }
+    return staff.slice(0, count).map(personIndex => ({
+      personIndex,
+      cards: shuffle(DECK[personIndex].cards.map((_, i) => i), random)
+    }));
+  }
+
+  function startingStats(random, hr) {
+    return [54, 60, 56, hr].map(n => n + Math.floor(random() * 11) - 5);
+  }
+
+  function deal(state, legacyOnly = false) {
+    const random = randomFrom('campaign:' + state.seed);
+    let weeks = [];
+    let stats;
+    let previousPolicy = -1;
+    // Version one used this exact RNG sequence and only the first six people.
+    if (state.legacyMode) {
+      const oldRandom = randomFrom(state.seed);
+      const staff = [0, 1, 2, 3, 4, 5];
+      weeks = dealStaff(staff, legacyWeeks[state.legacyMode], oldRandom, state.previousOpening);
+      previousPolicy = Math.floor(oldRandom() * policies.length);
+      stats = startingStats(oldRandom, state.legacyMode === 'audit' ? 55 : 20);
+      weeks.forEach(hand => { hand.policyIndex = previousPolicy; });
+    } else {
+      stats = startingStats(random, 20);
+    }
+    const legacyCount = weeks.length;
+    if (!legacyOnly) {
+      const used = new Set(weeks.map(hand => hand.personIndex));
+      const staff = DECK.map((_, i) => i).filter(i => !used.has(i));
+      const more = dealStaff(staff, staff.length, random, legacyCount ? '' : state.previousOpening);
+      let bag = [];
+      more.forEach((hand, i) => {
+        if (i % 4 === 0) {
+          if (bag.length === 0) {
+            bag = shuffle(policies.map((_, j) => j), random);
+            if (bag[0] === previousPolicy) [bag[0], bag[1]] = [bag[1], bag[0]];
+          }
+          previousPolicy = bag.shift();
+        }
+        hand.policyIndex = previousPolicy;
+        weeks.push(hand);
+      });
+    }
+    const first = weeks[0];
+    const opening = DECK[first.personIndex].id + ':' + first.cards[0];
+    return { weeks, opening, stats };
+  }
+
+  function freshSeed() {
+    if (globalThis.crypto?.getRandomValues) {
+      return globalThis.crypto.getRandomValues(new Uint32Array(2)).join('-');
+    }
+    return Date.now() + '-' + Math.random();
+  }
+
+  function create(seed, previousOpening = '') {
+    const state = {
+      version: 2, seed: String(seed ?? freshSeed()),
+      previousOpening: typeof previousOpening === 'string' ? previousOpening : '',
+      actions: []
+    };
+    return { ...state, opening: deal(state).opening };
+  }
+
+  const cap = n => Math.min(100, Math.max(0, n));
+
+  function policyDelta(choice, policy) {
+    const delta = choice.delta.slice();
+    if (policy === 0) delta[1] += choice.mark ? -2 : 4;
+    if (policy === 1) delta[0] += 3 * Math.sign(delta[2]);
+    if (policy === 2) delta[3] += choice.mark ? 3 : -3;
+    return delta;
+  }
+
+  function shownCard(base, marks) {
+    return marks.length > 0 && base.followup ? { ...base, ...base.followup } : base;
+  }
+
+  function replay(state, legacyOnly = false) {
+    const setup = deal(state, legacyOnly);
+    const fired = [];
+    const reviewed = [];
+    let stats = setup.stats;
+    let week = 0;
+    let day = 0;
+    let stage = 'card';
+    let marks = [];
+    let lastChoice = '';
+    let lastEcho = '';
+    let lastCard = null;
+    let reason = '';
+    let win = false;
+
+    for (const action of state.actions) {
+      const hand = setup.weeks[week];
+      const person = DECK[hand.personIndex];
+      if (stage === 'review' && action === 'next') {
+        if (week + 1 === setup.weeks.length) {
+          stage = 'end';
+          win = fired.length >= goal;
+          reason = win ? 'Your boss says, “Great teamwork.” Then you count the empty chairs.'
+            : 'The boss wanted twelve empty chairs. Now she points to yours.';
+        } else {
+          // Later in the campaign the team gets less time to recover between reviews.
+          const nextWeek = week + 2;
+          const recovery = nextWeek <= 8 ? [6, 7, 8, -7]
+            : nextWeek <= 16 ? [4, 5, 6, -5] : [3, 4, 4, -4];
+          stats = stats.map((n, i) => cap(n + recovery[i]));
+          week++;
+          day = 0;
+          marks = [];
+          stage = 'card';
+          reason = '';
+        }
+        continue;
+      }
+      if (stage !== 'card' || (action !== 'left' && action !== 'right')) return null;
+      const card = shownCard(person.cards[hand.cards[day]], marks);
+      const choice = card[action];
+      lastCard = card;
+      const delta = policyDelta(choice, hand.policyIndex);
+      stats = stats.map((n, i) => cap(n + delta[i]));
+      if (choice.mark) marks.push(choice.mark);
+      lastChoice = choice.text;
+      lastEcho = choice.echo || choice.text;
+      const failed = stats.findIndex((n, i) => i === 3 ? n >= 100 : n <= 0);
+      if (failed >= 0) {
+        stage = 'end';
+        reason = jobLoss[failed];
+      } else if (day === hand.cards.length - 1) {
+        const dismissed = marks.length >= 2;
+        if (dismissed) fired.push(person.id);
+        reviewed.push(person.id);
+        stage = 'review';
+        reason = dismissed ? person.gone : person.stays;
+      } else {
+        day++;
+      }
+    }
+    const hand = setup.weeks[week];
+    const person = DECK[hand.personIndex];
+    const cardIndex = hand.cards[day];
+    const card = stage === 'card' ? shownCard(person.cards[cardIndex], marks) : lastCard;
+    return {
+      stage, week: week + 1, weeks: setup.weeks.length,
+      day: day + 1, person, personIndex: hand.personIndex, cardIndex,
+      card: { ...card, index: cardIndex },
+      stats, marks, fired, reviewed, win, reason,
+      policy: policies[hand.policyIndex], goal, opening: setup.opening, lastChoice, lastEcho
+    };
+  }
+
+  function validShape(state, weeks) {
+    return typeof state.seed === 'string' && state.seed.length <= 160 &&
+      typeof state.previousOpening === 'string' && state.previousOpening.length <= 160 &&
+      Array.isArray(state.actions) && state.actions.length <= 4 * weeks;
+  }
+
+  function valid(state) {
+    if (state?.version !== 2 || !validShape(state, DECK.length)) return false;
+    if (state.legacyMode !== undefined && !Object.prototype.hasOwnProperty.call(legacyWeeks, state.legacyMode)) return false;
+    const result = replay(state);
+    return result !== null && state.opening === result.opening;
+  }
+
+  function restore(saved) {
+    if (saved?.version !== 1) return valid(saved) ? saved : null;
+    if (!Object.prototype.hasOwnProperty.call(legacyWeeks, saved.mode) ||
+        !validShape(saved, legacyWeeks[saved.mode])) return null;
+    const state = {
+      version: 2, seed: saved.seed, previousOpening: saved.previousOpening,
+      opening: saved.opening, actions: saved.actions.slice(), legacyMode: saved.mode
+    };
+    const old = replay(state, true);
+    return old && old.opening === state.opening && old.stage !== 'end' ? state : null;
+  }
+
+  function choose(state, side) {
+    if ((side !== 'left' && side !== 'right') || replay(state).stage !== 'card') return state;
+    return { ...state, actions: [...state.actions, side] };
+  }
+
+  function next(state) {
+    if (replay(state).stage !== 'review') return state;
+    return { ...state, actions: [...state.actions, 'next'] };
+  }
+
+  return { create, restore, valid, choose, next, view: replay };
+})();
+
+(() => {
+  'use strict';
+  const id = key => document.getElementById(key);
+  const storeKey = 'fire-them.office.v1';
+  const labels = ['Boss support', 'Team trust', 'Work done', 'HR risk'];
+  const days = ['Monday', 'Wednesday', 'Friday'];
+  const card = id('game-card');
+  const preview = id('swipe-preview');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let record = {};
+  try { record = JSON.parse(localStorage.getItem(storeKey)) || {}; } catch {}
+  if (typeof record !== 'object' || Array.isArray(record)) record = {};
+  let state = Game.restore(record.run);
+  let current = null;
+  let drag = null;
+  let locked = false;
+  let returnTimer = 0;
+  let swallowClick = false;
+  let showingGame = false;
+
+  function save() {
+    record.run = state;
+    record.inGame = showingGame;
+    record.inIntro = !id('intro').hidden;
+    try { localStorage.setItem(storeKey, JSON.stringify(record)); } catch {}
+  }
+
+  const meterNames = ['Boss', 'Team', 'Work', 'HR risk'];
+  const meters = labels.map((label, index) => {
+    const meter = document.createElement('div');
+    meter.className = 'meter';
+    meter.innerHTML = '<span class="label"></span><span class="value"></span><div class="track" role="meter" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>';
+    meter.querySelector('.label').textContent = meterNames[index];
+    meter.querySelector('.track').setAttribute('aria-label', label);
+    id('meters').append(meter);
+    return meter;
+  });
+
+  function showHome() {
+    showingGame = false;
+    id('play').hidden = true;
+    id('intro').hidden = true;
+    id('home').hidden = false;
+    save();
+    window.scrollTo(0, 0);
+  }
+
+  function showIntro() {
+    showingGame = false;
+    id('home').hidden = true;
+    id('play').hidden = true;
+    id('intro').hidden = false;
+    save();
+    window.scrollTo(0, 0);
+    id('get-to-work').focus({preventScroll: true});
+  }
+
+  function showGame() {
+    showingGame = true;
+    id('home').hidden = true;
+    id('intro').hidden = true;
+    id('play').hidden = false;
+    render();
+    save();
+    window.scrollTo(0, 0);
+  }
+
+  function resetCard() {
+    clearTimeout(returnTimer);
+    card.classList.remove('dragging', 'leaving', 'returning');
+    card.style.transform = '';
+    card.style.opacity = '';
+    card.style.transition = '';
+    preview.classList.remove('active');
+    id('left-choice').classList.remove('peek');
+    id('right-choice').classList.remove('peek');
+  }
+
+  function render() {
+    current = Game.view(state);
+    const v = current;
+    const isCard = v.stage === 'card';
+    const isReview = v.stage === 'review';
+    resetCard();
+    id('play').dataset.stage = v.stage;
+    id('week-label').textContent = v.stage === 'end' ? 'Final review' : 'Week ' + v.week + '/' + v.weeks + ' · ' + days[v.day - 1];
+    id('score').textContent = v.stage === 'end' ? '' : v.fired.length < v.goal ? v.fired.length + '/' + v.goal + ' fired' : v.fired.length + ' fired';
+    id('hint').hidden = !isCard || !!record.hasPlayed || state.actions.length > 0;
+    meters.forEach((meter, i) => {
+      meter.querySelector('.value').textContent = v.stats[i];
+      meter.querySelector('.fill').style.width = v.stats[i] + '%';
+      meter.querySelector('.track').setAttribute('aria-valuenow', v.stats[i]);
+    });
+    id('art').src = ART[v.person.id][v.cardIndex];
+    id('art').alt = v.card.alt;
+    id('art').hidden = v.stage === 'end';
+    id('verdict-team').hidden = v.stage !== 'end';
+    id('choices').hidden = !isCard;
+    id('advance').hidden = isCard;
+    id('marks').textContent = '';
+    id('speaker').textContent = '';
+    if (isCard) {
+      id('speaker').textContent = v.person.name;
+      id('title').textContent = v.card.title;
+      id('story').textContent = v.card.body;
+      id('marks').textContent = 'Bad notes ' + v.marks.length + '/2';
+      id('left-choice').textContent = v.card.left.text;
+      id('right-choice').textContent = v.card.right.text;
+    } else if (isReview) {
+      const out = v.fired.includes(v.person.id);
+      id('title').textContent = v.person.name + (out ? ' is fired.' : ' stays.');
+      id('story').textContent = v.reason;
+      id('marks').textContent = v.marks.length ? 'Your notes · ' + v.marks.join(' / ') : 'No bad notes.';
+      id('advance').textContent = v.week === v.weeks ? 'Meet the boss' : 'Next week';
+    } else {
+      id('title').textContent = v.win ? 'You keep your job.' : 'You’re fired.';
+      id('story').textContent = v.reason;
+      const bests = record.bests || (record.bests = {});
+      if (v.win) bests.campaign = Math.max(bests.campaign || 0, v.fired.length);
+      id('marks').textContent = 'People fired · ' + v.fired.length + ' / ' + v.weeks +
+        (bests.campaign ? '   ·   Best win · ' + bests.campaign : '');
+      const team = id('verdict-team');
+      team.replaceChildren();
+      const seen = new Set([...v.reviewed, v.person.id]);
+      for (const key of seen) {
+        const figure = document.createElement('figure');
+        const portrait = document.createElement('img');
+        portrait.src = ART[key][0]; portrait.alt = '';
+        const out = v.fired.includes(key);
+        figure.classList.toggle('out', out);
+        const name = document.createElement('figcaption');
+        name.textContent = DECK.find(p => p.id === key).name + (out ? ' · Fired' : ' · Kept');
+        figure.append(portrait, name);team.append(figure);
+      }
+      id('advance').textContent = 'Play again';
+    }
+    id('feedback').textContent = v.stage === 'end' ? '' : v.lastEcho || '';
+  }
+
+  function enterOffice() {
+    if (!state || Game.view(state).stage === 'end') {
+      state = Game.create(undefined, record.lastOpening || '');
+      record.lastOpening = state.opening;
+    }
+    showGame();
+    id('title').focus({preventScroll: true});
+  }
+  id('start-game').addEventListener('click', showIntro);
+  id('get-to-work').addEventListener('click', enterOffice);
+
+  function peek(side) {
+    preview.textContent = current.card[side].text;
+    preview.dataset.side = side;
+    preview.classList.add('active');
+    id('left-choice').classList.toggle('peek', side === 'left');
+    id('right-choice').classList.toggle('peek', side === 'right');
+  }
+
+  function choose(side) {
+    if (locked || !showingGame || current.stage !== 'card') return;
+    locked = true;
+    clearTimeout(returnTimer);
+    peek(side);
+    state = Game.choose(state, side);
+    record.hasPlayed = true;
+    save();
+    card.classList.remove('dragging', 'returning');
+    card.classList.add('leaving');
+    const sign = side === 'left' ? -1 : 1;
+    const duration = reducedMotion.matches ? 0 : 160;
+    card.style.transition = 'transform ' + duration + 'ms ease-in, opacity ' + duration + 'ms ease-in';
+    card.style.transform = 'translateX(' + (sign * (card.offsetWidth + 64)) + 'px) rotate(' + (sign * 12) + 'deg)';
+    card.style.opacity = '0';
+    setTimeout(() => { render(); locked = false; }, duration);
+  }
+
+  function springBack() {
+    card.classList.remove('dragging');
+    card.classList.add('returning');
+    card.style.transition = reducedMotion.matches ? 'none' : 'transform 165ms ease-out';
+    card.style.transform = '';
+    preview.classList.remove('active');
+    id('left-choice').classList.remove('peek');
+    id('right-choice').classList.remove('peek');
+    clearTimeout(returnTimer);
+    returnTimer = setTimeout(() => { if (!drag && !locked) resetCard(); }, 175);
+  }
+
+  function startDrag(x, y, key) {
+    if (locked || drag || !showingGame || current.stage !== 'card') return;
+    resetCard();
+    swallowClick = false;
+    drag = {x, y, key, active: false, vertical: false};
+  }
+  function moveDrag(x, y, key) {
+    if (!drag || drag.key !== key || drag.vertical) return false;
+    const dx = x - drag.x;
+    const dy = y - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.25) { drag.vertical = true; return false; }
+      if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(dy) * 1.15) return false;
+      drag.active = true;
+      card.classList.add('dragging');
+      card.style.transition = 'none';
+    }
+    const reach = card.offsetWidth * 1.08;
+    const shift = Math.max(-reach, Math.min(reach, dx));
+    card.style.transform = 'translateX(' + shift + 'px) rotate(' + Math.max(-11, Math.min(11, dx / 22)) + 'deg)';
+    if (Math.abs(dx) >= 8) peek(dx < 0 ? 'left' : 'right');
+    else preview.classList.remove('active');
+    return true;
+  }
+  function finishDrag(x, y, key, canceled) {
+    if (!drag || drag.key !== key) return;
+    const {active, vertical, x:startX, y:startY} = drag;
+    drag = null;
+    if (!active) return;
+    const dx = x - startX, dy = y - startY;
+    swallowClick = true;
+    if (!canceled && !vertical && Math.abs(dx) >= Math.min(70, Math.max(38, card.offsetWidth * 0.16)) &&
+        Math.abs(dx) > Math.abs(dy) * 1.05) choose(dx < 0 ? 'left' : 'right');
+    else springBack();
+  }
+
+  const swipeAreas = [card, id('choices')];
+  if ('PointerEvent' in window) {
+    swipeAreas.forEach(area => area.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      startDrag(e.clientX, e.clientY, e.pointerId);
+      // Capture on the original target so an ordinary tap still activates its button.
+      if (drag?.key === e.pointerId) {
+        try { e.target.setPointerCapture(e.pointerId); } catch {}
+      }
+    }));
+    window.addEventListener('pointermove', e => {
+      if (moveDrag(e.clientX, e.clientY, e.pointerId) && e.cancelable) e.preventDefault();
+    }, {passive:false});
+    window.addEventListener('pointerup', e => finishDrag(e.clientX, e.clientY, e.pointerId, false));
+    window.addEventListener('pointercancel', e => finishDrag(e.clientX, e.clientY, e.pointerId, true));
+    window.addEventListener('lostpointercapture', e => finishDrag(e.clientX, e.clientY, e.pointerId, true));
+  } else {
+    swipeAreas.forEach(area => area.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const t = e.changedTouches[0]; startDrag(t.clientX,t.clientY,t.identifier);
+      }
+    }, {passive:true}));
+    window.addEventListener('touchmove', e => {
+      if (!drag) return;
+      const t = Array.from(e.changedTouches).find(t => t.identifier === drag.key);
+      if (t && moveDrag(t.clientX,t.clientY,t.identifier) && e.cancelable) e.preventDefault();
+    }, {passive:false});
+    ['touchend','touchcancel'].forEach(name => window.addEventListener(name, e => {
+      for (const t of e.changedTouches) finishDrag(t.clientX,t.clientY,t.identifier,name === 'touchcancel');
+    }));
+  }
+  card.addEventListener('dragstart', e => e.preventDefault());
+  window.addEventListener('blur', () => { if (drag) finishDrag(drag.x,drag.y,drag.key,true); });
+  ['left','right'].forEach(side => id(side+'-choice').addEventListener('click', e => {
+    if (swallowClick && e.detail !== 0) {swallowClick = false;return}
+    choose(side);
+  }));
+
+  id('advance').addEventListener('click', () => {
+    if (locked || !current) return;
+    if (current.stage === 'end') { showIntro(); return; }
+    if (current.stage === 'review') { state = Game.next(state); render(); save(); }
+  });
+  function openDialog(dialog) {
+    if (dialog === id('help')) {
+      const inRun = showingGame && current?.stage !== 'end';
+      id('active-policy').hidden = !inRun;
+      if (inRun) {
+        id('active-policy').textContent = current.policy.name + ' · ' + current.policy.description;
+      }
+    }
+    if (!locked && !dialog.open) dialog.showModal();
+  }
+  id('show-help').addEventListener('click',()=>openDialog(id('help')));
+  id('close-help').addEventListener('click',()=>id('help').close());
+  id('quit').addEventListener('click',()=>{ if (!locked && current?.stage==='end') showHome(); else openDialog(id('exit-dialog')); });
+  id('exit-stay').addEventListener('click',()=>id('exit-dialog').close());
+  id('exit-leave').addEventListener('click',()=>{id('exit-dialog').close();showHome()});
+  document.addEventListener('keydown',e=>{
+    if (!showingGame || locked || drag || e.repeat || id('help').open || id('exit-dialog').open) return;
+    if (current.stage === 'card' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();choose(e.key === 'ArrowLeft' ? 'left':'right');
+    }
+  });
+
+  id('cover-art').src = ART.cover;
+  id('intro-art').src = ART.intro;
+  id('cover-art').alt = 'As their clothes catch fire, Ben jumps back, Maya winces and Ruth raises her hands.';
+  const motionSetting = id('animate-home');
+  function syncMotion() {
+    const paused = reducedMotion.matches || !!record.posterPaused;
+    id('home').classList.toggle('paused', paused);
+    motionSetting.checked = !paused;
+    motionSetting.disabled = reducedMotion.matches;
+  }
+  motionSetting.addEventListener('change', () => {record.posterPaused = !motionSetting.checked;syncMotion();save()});
+  reducedMotion.addEventListener?.('change',syncMotion);
+  syncMotion();
+  if (record.inIntro) showIntro();
+  else if (state && record.inGame) showGame();
+  else showHome();
+})();
+
+</script></body></html>

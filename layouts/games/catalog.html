@@ -17,7 +17,7 @@
               {{ end }}
             </div>
             <div class="games-catalog__body">
-              <p class="games-catalog__platform">Arcade <span aria-hidden="true">·</span> {{ .Params.catalogPlatform }}</p>
+              <p class="games-catalog__platform">{{ .Params.catalogGenre | default "Arcade" }} <span aria-hidden="true">·</span> {{ .Params.catalogPlatform }}</p>
               <h2>{{ .Title }}</h2>
               <p class="games-catalog__summary">{{ .Params.catalogSummary | default .Description }}</p>
               <span class="games-catalog__action">View game <span aria-hidden="true">→</span></span>
