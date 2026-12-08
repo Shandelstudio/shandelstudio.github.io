@@ -238,18 +238,47 @@ h1, h2, p {margin: 0;}
 #story {grid-area:story;font-size:clamp(17px,3.6vw,20px);font-weight:440;line-height:1.42;margin-top:6px;overflow-wrap:anywhere;}
 #marks {font:650 14px/1.3 var(--body);color:var(--rust);margin-top:8px;}
 #play[data-stage="card"] #marks {grid-area:notes;align-self:center;margin:0;}
+.reply[data-side="left"], #swipe-preview[data-side="left"] {--reply-band:#f1c267;}
+.reply[data-side="right"], #swipe-preview[data-side="right"] {--reply-band:#a9cdba;}
+.reply-arrow {display:block;flex:none;width:clamp(27px,6.4vw,36px);height:auto;aspect-ratio:36/20;}
+[data-side="left"] .reply-arrow {transform:scaleX(-1);}
 #swipe-preview {
-  display: none; position: absolute; inset: auto 10px 12px; z-index: 1; width: fit-content; max-width: calc(100% - 20px);
-  padding: 6px 10px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
-  border-radius: 4px; box-shadow: 2px 3px 0 #172e2d; font-size: clamp(16px,4vw,23px); font-weight: 850;
-  line-height: 1.15; pointer-events: none;
+  display:none; position:absolute; top:12px; left:10px; z-index:1; width:fit-content; max-width:calc(100% - 20px);
+  align-items:center;gap:6px;padding:6px 10px;background:var(--reply-band,var(--gold));color:var(--ink);
+  border:2px solid var(--ink);border-radius:4px;box-shadow:2px 3px 0 #172e2d;
+  font:800 clamp(16px,4vw,21px)/1.16 var(--body);pointer-events:none;
 }
-#swipe-preview.active {display: block;}
+#swipe-preview.active {display:flex;}
+#swipe-preview[data-side="right"] {left:auto;right:10px;flex-direction:row-reverse;}
 .actions {margin: 12px 0 0;}
-#choices {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;}
+#choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2.3vw,12px);}
 .reply {
-  color: var(--ink); background: #ffe5a6; min-height: 45px; padding: 8px 9px;
-  font-weight: 690; font-size: clamp(16px,3.2vw,18px); line-height: 1.22; overflow-wrap: anywhere;
+  display:grid;grid-template-rows:auto 1fr;align-items:stretch;min-width:0;min-height:48px;
+  padding:0;text-align:start;color:var(--ink);background-color:#fff1ce;
+  background-image:radial-gradient(#6c5b3515 .65px,transparent .85px);background-size:3px 3px;
+  border-radius:5px;box-shadow:0 2px 0 #b5a784,1px 4px 0 #122c28;
+}
+.reply-direction {
+  display:flex;align-items:center;gap:6px;min-width:0;padding:3px clamp(6px,1.6vw,10px);
+  color:#213b33;background:var(--reply-band);border-radius:2px 2px 0 0;
+  border-bottom:1px dashed #5d644b;font:850 clamp(14px,3.5vw,16px)/1.1 var(--body);
+  font-stretch:85%;text-transform:uppercase;letter-spacing:.035em;white-space:nowrap;
+}
+.reply[data-side="right"] .reply-direction {flex-direction:row-reverse;}
+.reply-text {
+  align-self:center;display:block;min-width:0;padding:7px clamp(8px,2.3vw,14px) 8px;
+  font:680 clamp(16px,3.3vw,19px)/1.19 var(--body);overflow-wrap:anywhere;
+}
+.reply.peek {
+  outline:2px solid var(--reply-band);outline-offset:2px;
+  box-shadow:inset 0 0 0 2px var(--reply-band),1px 3px 0 #122c28;
+}
+.reply.peek .reply-direction {color:#fff3d7;background:#254439;border-bottom-color:#fff3d7;}
+.reply:active {transform:translateY(1px);}
+.reply:focus-visible {outline:3px solid #fff5d9;outline-offset:3px;}
+@media (max-width:350px), (orientation:landscape) and (max-height:500px) {
+  .reply-direction {padding-block:2px;gap:4px;}
+  .reply-text {padding-block:5px 6px;}
 }
 #advance {width: 100%;}
 #hint {color:var(--mint);font-size:14px;line-height:1.35;margin-top:8px;}
@@ -270,7 +299,8 @@ dialog .main-button {margin-top: 4px;}
 .dialog-actions {display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px;}
 .dialog-actions .main-button {margin: 0;}
 @media (hover:hover) {
-  .reply:hover, .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
+  .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
+  .reply:hover {background-color:#fffae8;box-shadow:0 2px #b5a784,1px 4px #122c28,inset 0 0 0 2px var(--reply-band);}
   .nav-button:hover {background:#ffedbe;border-color:#5e765f;}
   .text-button:hover {color: var(--gold);}
 }
@@ -313,6 +343,8 @@ dialog .main-button {margin-top: 4px;}
   #card-stage {margin-top: 6px;}
   #game-card {display: grid; align-items: stretch; grid-template-columns: minmax(0,.88fr) minmax(0,1fr);}
   #game-card:has(#art[hidden]) {grid-template-columns: 1fr;}
+  #swipe-preview {max-width:calc(46.8% - 15px);left:7px;top:7px;}
+  #swipe-preview[data-side="right"] {left:auto;right:calc(53.2% + 7px);}
   .card-art {padding: 3px;}
   #art {height: 100%; max-height: clamp(115px,38dvh,185px); aspect-ratio: auto;}
   .card-copy {align-self: center; padding: 8px 12px;}
@@ -336,7 +368,6 @@ dialog .main-button {margin-top: 4px;}
 #home:is(.paused,[hidden]) :is(#cover-art,.flame-motion) {animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){#cover-art,.flame-motion{animation:none;}}
 #choices,#choices .reply {touch-action:pan-y pinch-zoom;}
-.reply.peek {background:var(--paper);outline:3px solid var(--gold);outline-offset:1px;}
 #verdict-team {display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:3px;background:var(--ink);}
 #verdict-team figure {flex:0 0 clamp(90px,25%,145px);scroll-snap-align:start;margin:0;background:var(--paper);color:var(--ink);position:relative;}
 #verdict-team img {width:100%;aspect-ratio:4/3;object-fit:cover;}
@@ -436,6 +467,10 @@ dialog .main-button {margin-top: 4px;}
         <path fill="#b17245" d="m14 28 14 1-1 4-12-1z"/>
       </g>
     </symbol>
+    <symbol id="reply-arrow" viewBox="0 0 36 20">
+      <path d="M6 6.5h14.5l-.3-5L34 10l-13.8 8.4.3-5H6z" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M1.3 7h2.1m-2.1 6h2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -530,7 +565,6 @@ dialog .main-button {margin-top: 4px;}
         <div class="card-art">
           <img id="art" alt="" draggable="false">
           <div id="verdict-team" aria-label="Team after your review" hidden></div>
-          <div id="swipe-preview" aria-hidden="true"></div>
         </div>
         <div class="card-copy">
           <p id="speaker"></p>
@@ -539,17 +573,27 @@ dialog .main-button {margin-top: 4px;}
           <p id="marks"></p>
         </div>
       </article>
+      <div id="swipe-preview" aria-hidden="true">
+        <svg class="reply-arrow" viewBox="0 0 36 20"><use href="#reply-arrow"></use></svg>
+        <span id="preview-text"></span>
+      </div>
     </div>
     <div class="actions">
       <div id="choices">
-        <button class="reply" type="button" id="left-choice"></button>
-        <button class="reply" type="button" id="right-choice"></button>
+        <button class="reply" type="button" id="left-choice" aria-keyshortcuts="ArrowLeft" data-side="left">
+          <span class="reply-direction"><svg class="reply-arrow" viewBox="0 0 36 20" aria-hidden="true"><use href="#reply-arrow"></use></svg>Swipe left</span>
+          <span class="reply-text" id="left-answer"></span>
+        </button>
+        <button class="reply" type="button" id="right-choice" aria-keyshortcuts="ArrowRight" data-side="right">
+          <span class="reply-direction"><svg class="reply-arrow" viewBox="0 0 36 20" aria-hidden="true"><use href="#reply-arrow"></use></svg>Swipe right</span>
+          <span class="reply-text" id="right-answer"></span>
+        </button>
       </div>
       <button id="advance" class="main-button" type="button" hidden></button>
     </div>
     <div class="play-foot">
       <p id="feedback" class="sr-only" aria-live="polite" aria-atomic="true"></p>
-      <p id="hint"><span class="touch-hint">Swipe or tap a reply.</span><span class="key-hint">Drag the card or use the arrow keys.</span></p>
+      <p id="hint"><span class="touch-hint">You can also tap a reply.</span><span class="key-hint">Drag the card or use the arrow keys.</span></p>
     </div>
   </section>
 </main>
@@ -1603,9 +1647,7 @@ const Game = (() => {
     card.style.transform = '';
     card.style.opacity = '';
     card.style.transition = '';
-    preview.classList.remove('active');
-    id('left-choice').classList.remove('peek');
-    id('right-choice').classList.remove('peek');
+    peek(null);
   }
 
   function renderDesk(v, previous) {
@@ -1672,8 +1714,8 @@ const Game = (() => {
       id('title').textContent = v.card.title;
       id('story').textContent = v.card.body;
       id('marks').textContent = 'Bad notes ' + v.marks.length + '/2';
-      id('left-choice').textContent = v.card.left.text;
-      id('right-choice').textContent = v.card.right.text;
+      id('left-answer').textContent = v.card.left.text;
+      id('right-answer').textContent = v.card.right.text;
     } else if (isReview) {
       const out = v.fired.includes(v.person.id);
       id('title').textContent = v.person.name + (out ? ' is fired.' : ' stays.');
@@ -1717,9 +1759,11 @@ const Game = (() => {
   id('get-to-work').addEventListener('click', enterOffice);
 
   function peek(side) {
-    preview.textContent = current.card[side].text;
-    preview.dataset.side = side;
-    preview.classList.add('active');
+    if (side) {
+      id('preview-text').textContent = current.card[side].text;
+      preview.dataset.side = side;
+    }
+    preview.classList.toggle('active', !!side);
     id('left-choice').classList.toggle('peek', side === 'left');
     id('right-choice').classList.toggle('peek', side === 'right');
   }
@@ -1747,9 +1791,7 @@ const Game = (() => {
     card.classList.add('returning');
     card.style.transition = reducedMotion.matches ? 'none' : 'transform 165ms ease-out';
     card.style.transform = '';
-    preview.classList.remove('active');
-    id('left-choice').classList.remove('peek');
-    id('right-choice').classList.remove('peek');
+    peek(null);
     clearTimeout(returnTimer);
     returnTimer = setTimeout(() => { if (!drag && !locked) resetCard(); }, 175);
   }
@@ -1774,8 +1816,7 @@ const Game = (() => {
     const reach = card.offsetWidth * 1.08;
     const shift = Math.max(-reach, Math.min(reach, dx));
     card.style.transform = 'translateX(' + shift + 'px) rotate(' + Math.max(-11, Math.min(11, dx / 22)) + 'deg)';
-    if (Math.abs(dx) >= 8) peek(dx < 0 ? 'left' : 'right');
-    else preview.classList.remove('active');
+    peek(Math.abs(dx) < 8 ? null : dx < 0 ? 'left' : 'right');
     return true;
   }
   function finishDrag(x, y, key, canceled) {
