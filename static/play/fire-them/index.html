@@ -410,7 +410,7 @@ dialog .main-button {margin-top: 4px;}
   .lesson-entry dt svg {width:32px;height:32px;}
   .lesson-entry:last-child {border-bottom:0;}
   #lesson-practice:not([hidden]) {
-    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
     grid-template-areas:"intro intro" "card meters" "card choices" "outcome outcome";
     align-items:start;gap:6px 10px;
   }
@@ -426,7 +426,15 @@ dialog .main-button {margin-top: 4px;}
   #practice-meters {grid-area:meters;margin:0;}
   .practice-symbol {width:20px;height:20px;}
   .practice-choices {grid-area:choices;}
+  .practice-choices .reply-direction {gap:3px;padding-inline:5px;font-size:14px;}
+  .practice-choices .reply-arrow {width:24px;}
   #tutorial #practice-outcome {grid-area:outcome;margin:0;}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:525px) {
+  #lesson-practice:not([hidden]) {display:block;}
+  #practice-card {grid-template-columns:60px minmax(0,1fr);grid-template-areas:"art title" "art story";}
+  #practice-meters {margin:7px 0;}
+  #tutorial #practice-outcome {margin-top:7px;}
 }
 @media (hover:hover) {
   .main-button:hover, .light-button:hover {background: #fff5d8; transform: translate(-1px,-1px); box-shadow: 3px 4px 0 #0c2222;}
