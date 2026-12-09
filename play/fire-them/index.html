@@ -187,10 +187,35 @@ h1, h2, p {margin: 0;}
   gap:0 6px;padding:0 clamp(5px,1.8vw,12px);
 }
 .meter + .meter {border-inline-start:1px dashed #a69977;}
-:is(.meter,.practice-meter):last-child {--gauge-ink:#bd5942;}
+.meter.hr-risk, .practice-meter:last-child {--gauge-ink:#bd5942;}
+.meter-trigger {
+  position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;
+  border:0;border-radius:2px;background:transparent;
+}
+.meter-trigger[aria-expanded="true"] {background:#46593b10;box-shadow:inset 0 -2px var(--gauge-ink);}
+.meter-trigger:focus-visible, #close-meter-tip:focus-visible {outline:2px solid var(--ink);outline-offset:-2px;}
+@media (hover:hover) {
+  .meter-trigger:hover {background:#46593b10;}
+}
+#meter-tip {
+  position:absolute;z-index:5;top:calc(100% + 7px);inset-inline:0;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding-left:12px;
+  border:2px solid var(--ink);border-radius:4px;background:#fff2cf;
+  color:var(--ink);box-shadow:2px 3px #233a30;
+}
+#meter-tip::before {
+  content:"";position:absolute;left:var(--tip-anchor);top:-7px;width:10px;height:10px;
+  border-top:2px solid var(--ink);border-left:2px solid var(--ink);background:inherit;
+  transform:translateX(-50%) rotate(45deg);
+}
+#meter-tip-text {position:relative;padding-block:7px;font:650 16px/1.25 var(--body);}
+#close-meter-tip {
+  flex:none;align-self:stretch;width:44px;min-height:44px;padding:0;
+  border:0;border-left:1px dashed #ac9e78;background:transparent;color:var(--ink);font:750 23px/1 var(--body);
+}
 .meter-emblem {grid-area:icon;position:relative;width:clamp(28px,6.1vw,43px);aspect-ratio:1;}
 .meter-emblem svg {display:block;width:100%;height:100%;}
-.meter .label {grid-area:label;font:760 14px/1.02 var(--body);font-stretch:88%;white-space:nowrap;}
+.meter .label {grid-area:label;font:760 14px/1.02 var(--body);font-stretch:88%;white-space:nowrap;text-decoration:underline dotted #897b5a;text-underline-offset:2px;}
 .meter .value {grid-area:value;font:900 clamp(21px,4.4vw,28px)/.96 var(--body);font-stretch:83%;font-variant-numeric:tabular-nums;letter-spacing:-.045em;}
 :is(.meter,.practice-meter) .track {
   grid-area:track;position:relative;margin-top:4px;height:8px;border:1.5px solid #37483c;
@@ -730,7 +755,12 @@ dialog .main-button {margin-top: 4px;}
         <button class="nav-button" id="quit" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#desk-menu"></use></svg>Menu</button>
       </nav>
     </header>
-    <div id="meters" role="group" aria-label="Your job"></div>
+    <div id="meters" role="group" aria-label="Your job">
+      <div id="meter-tip" hidden>
+        <span id="meter-tip-text" role="status"></span>
+        <button type="button" id="close-meter-tip" aria-label="Close explanation">×</button>
+      </div>
+    </div>
     <div id="card-stage">
       <article id="game-card" aria-labelledby="title">
         <div class="card-art">
@@ -1843,6 +1873,14 @@ const Game = (() => {
 
   const meterNames = ['Boss', 'Team', 'Work', 'HR risk'];
   const meterIcons = ['desk-boss', 'desk-team', 'desk-work', 'desk-hr'];
+  const meterHints = [
+    'Higher is better because your boss trusts you more.',
+    'Higher is better because your coworkers trust you more.',
+    'Higher is better because your team gets more work done.',
+    'Higher is worse because Human Resources is watching you more closely.'
+  ];
+  const meterTip = id('meter-tip');
+  let openMeter = null;
   const meters = labels.map((label, index) => {
     const meter = document.createElement('div');
     meter.className = 'meter';
@@ -1851,12 +1889,44 @@ const Game = (() => {
       <span class="meter-change"></span>
     </span>
     <span class="label"></span><strong class="value"></strong>
-    <div class="track" role="meter" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>`;
+    <div class="track" role="meter" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+    <button class="meter-trigger" type="button" aria-expanded="false" aria-controls="meter-tip"></button>`;
     meter.querySelector('.label').textContent = meterNames[index];
     meter.querySelector('.track').setAttribute('aria-label', label);
-    id('meters').append(meter);
+    if (index === 3) meter.classList.add('hr-risk');
+    const trigger = meter.querySelector('.meter-trigger');
+    trigger.addEventListener('click', () => {
+      if (locked || drag || !showingGame) return;
+      const alreadyOpen = openMeter === trigger;
+      closeMeterTip();
+      if (alreadyOpen) return;
+      openMeter = trigger;
+      meterTip.style.setProperty('--tip-anchor', (index + 0.5) * 25 + '%');
+      meterTip.hidden = false;
+      id('meter-tip-text').textContent = meterHints[index];
+      trigger.setAttribute('aria-expanded', 'true');
+      trigger.setAttribute('aria-describedby', 'meter-tip-text');
+    });
+    meterTip.before(meter);
     return meter;
   });
+
+  function closeMeterTip(restoreFocus = false) {
+    if (!openMeter) return;
+    meterTip.hidden = true;
+    openMeter.setAttribute('aria-expanded', 'false');
+    openMeter.removeAttribute('aria-describedby');
+    if (restoreFocus) openMeter.focus({preventScroll:true});
+    openMeter = null;
+  }
+
+  id('close-meter-tip').addEventListener('click', () => closeMeterTip(true));
+  function dismissOutsideMeters(event) {
+    if (openMeter && !id('meters').contains(event.target)) closeMeterTip();
+  }
+  document.addEventListener('pointerdown', dismissOutsideMeters);
+  document.addEventListener('click', dismissOutsideMeters);
+  document.addEventListener('focusin', dismissOutsideMeters);
 
   function hasSavedRun() {
     return !!state && Game.view(state).stage !== 'end';
@@ -1867,6 +1937,7 @@ const Game = (() => {
   }
 
   function showHome() {
+    closeMeterTip();
     const returnFocus = showingGame;
     showingGame = false;
     id('play').hidden = true;
@@ -1881,6 +1952,7 @@ const Game = (() => {
   }
 
   function showIntro() {
+    closeMeterTip();
     showingGame = false;
     id('home').hidden = true;
     id('play').hidden = true;
@@ -1931,6 +2003,7 @@ const Game = (() => {
       const danger = risk ? value >= 80 : value <= 20;
       meter.classList.toggle('in-danger', danger);
       meter.querySelector('.value').textContent = value;
+      meter.querySelector('.meter-trigger').setAttribute('aria-label', 'Explain ' + labels[i] + ', ' + value + ' out of 100');
       meter.querySelector('.fill').style.width = value + '%';
       const track = meter.querySelector('.track');
       track.setAttribute('aria-valuenow', value);
@@ -1952,6 +2025,7 @@ const Game = (() => {
   }
 
   function render(previous = null, v = Game.view(state)) {
+    closeMeterTip();
     current = v;
     const isCard = v.stage === 'card';
     const isReview = v.stage === 'review';
@@ -2252,6 +2326,7 @@ const Game = (() => {
 
   function openDialog(dialog) {
     if (locked || drag || dialog.open) return;
+    closeMeterTip();
     if (dialog === id('help')) {
       const inRun = showingGame && current?.stage !== 'end';
       id('active-policy').hidden = !inRun;
@@ -2276,6 +2351,13 @@ const Game = (() => {
   });
   document.addEventListener('keydown',e=>{
     if (!showingGame || locked || drag || e.repeat || document.querySelector('dialog[open]')) return;
+    if (openMeter) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMeterTip(true);
+      }
+      return;
+    }
     if (current.stage === 'card' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();choose(e.key === 'ArrowLeft' ? 'left':'right');
     }
