@@ -5,7 +5,7 @@ catalogGenre: "Dark comedy"
 catalogImage: "screenshots/fire-them.webp"
 catalogImageAlt: "Ben jumps back, Maya winces and Ruth raises her hands as their clothes catch fire."
 catalogPlatform: "Browser"
-catalogSummary: "Your boss wants twelve empty desks. Decide what goes in each coworker’s report, and try to keep your own chair."
+catalogSummary: "You work in this office. Get 12 coworkers fired to keep your job. The boss wants names."
 showDate: false
 showAuthor: false
 showReadingTime: false
@@ -16,12 +16,12 @@ showTaxonomies: false
 showBreadcrumbs: true
 ---
 
-Ben plays chess on his lunch break. Your boss sees the photo and asks what Ben was doing at work. Your answer goes in his report.
+You’re an office worker trying to get 12 coworkers fired. Ben plays chess at lunch. Show the boss the whole photo, or leave out the sandwich and call it work time.
 
 {{< button href="/play/fire-them/" >}}Play in browser{{< /button >}}
 
 ## How to play
 
-You review 24 coworkers, one each week. Swipe a card left or right to answer, tap one of the replies, or use the left and right arrow keys. Two bad reports get that coworker fired on Friday.
+Each week you report on one coworker. Swipe left or right to pick your reply. You can also tap a reply or use the arrow keys. Two bad notes and the boss fires that person on Friday.
 
-Your boss wants at least 12 empty desks by the end. Keep the boss on your side, the team working and HR off your back long enough to keep your own job.
+Keep your job for 24 weeks and get at least 12 coworkers fired. If Boss, Team or Work drops to 0, or HR risk reaches 100, you’re fired too.
