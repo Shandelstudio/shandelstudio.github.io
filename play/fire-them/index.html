@@ -3,8 +3,8 @@
 @font-face{font-family:"Office Sans";src:url("type/ui.woff2") format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-style:normal;font-display:swap;}
 :root {
   color-scheme: dark;
-  --petrol: #193e3e;
-  --deep: #142e30;
+  --petrol: #142523;
+  --deep: #101c1b;
   --ink: #203231;
   --paper: #fff1ce;
   --paper-line: #c3ae83;
@@ -28,10 +28,11 @@ body {
   min-height: 100dvh;
   margin: 0;
   background-color: var(--petrol);
-  background-image: radial-gradient(ellipse at 47% 28%, #2f5650 0, transparent 71%),
-    repeating-linear-gradient(109deg, transparent 0 4px, #081c1b10 4px 5px),
-    radial-gradient(#dce7b612 .65px, transparent .85px);
-  background-size: auto, auto, 4px 4px;
+  background-image: radial-gradient(ellipse at 46% 42%, #2d4440 0, transparent 64%),
+    repeating-linear-gradient(163deg, transparent 0 54px, #050e0e45 55px 80px, transparent 83px 103px),
+    linear-gradient(125deg, #101c1b 2%, transparent 45%, #49332e 130%),
+    radial-gradient(#dce7b611 .65px, transparent .85px);
+  background-size: auto, auto, auto, 4px 4px;
 }
 body, .app {overflow-x: clip;}
 button {font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;}
@@ -233,6 +234,8 @@ h1, h2, p {margin: 0;}
 }
 #play[data-stage="review"] .card-art {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;}
 #play[data-stage="review"] #art, #dismissal-stamp {grid-area:1 / 1;}
+#game-card:has(#dismissal-stamp:not([hidden])) #art {filter:saturate(.45) contrast(1.08);}
+#game-card:has(#dismissal-stamp:not([hidden])) #title {color:#812d26;}
 #dismissal-stamp {
   z-index:1; align-self:end;justify-self:end;width:clamp(92px,35%,170px);
   margin:0 clamp(12px,3%,20px) clamp(14px,3.6%,22px) 0;
@@ -361,12 +364,12 @@ dialog .main-button {margin-top: 4px;}
   .home-layout {max-width:min(100%,170svh); grid-template-columns:minmax(0,2.1fr) minmax(112px,1fr);align-items:center;gap:clamp(12px,3vw,20px);}
   #start-game {padding-inline:8px;gap:6px;font-size:clamp(20px,4.5vw,28px);}
   #game-name {padding-block:8px 4px;}
-  #play {max-width: min(800px,100%);}
+  #play {max-width:min(800px,100%);--landscape-art:46.8%;}
   #card-stage {margin-top: 6px;}
-  #game-card {display: grid; align-items: stretch; grid-template-columns: minmax(0,.88fr) minmax(0,1fr);}
+  #game-card {display:grid;align-items:stretch;grid-template-columns:var(--landscape-art) minmax(0,1fr);}
   #game-card:has(#art[hidden]) {grid-template-columns: 1fr;}
-  #swipe-preview {max-width:calc(46.8% - 15px);left:7px;top:7px;}
-  #swipe-preview[data-side="right"] {left:auto;right:calc(53.2% + 7px);}
+  #swipe-preview {max-width:calc(var(--landscape-art) - 15px);left:7px;top:7px;}
+  #swipe-preview[data-side="right"] {left:auto;right:calc(100% - var(--landscape-art) + 7px);}
   .card-art {padding: 3px;}
   #art {height: 100%; max-height: clamp(115px,38dvh,185px); aspect-ratio: auto;}
   .card-copy {align-self: center; padding: 8px 12px;}
@@ -374,6 +377,12 @@ dialog .main-button {margin-top: 4px;}
   #story {font-size: 16px;}
   .actions {margin-top: 7px;}
   .play-foot {margin-top: 4px;}
+}
+@media(orientation:landscape) and (max-height:350px) and (min-width:480px) {
+  #play[data-stage="card"] {--landscape-art:36.1%;}
+  #play[data-stage="card"] .card-copy {padding:6px 9px;}
+  #play[data-stage="card"] #title {margin-top:3px;}
+  #play[data-stage="card"] #story {line-height:1.25;}
 }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after {scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important;}
@@ -580,11 +589,11 @@ dialog .main-button {margin-top: 4px;}
 
   <section id="intro" class="screen" aria-labelledby="intro-title" hidden>
     <div class="intro-poster">
-      <img id="intro-art" alt="The boss measures an empty yellow office chair, price tag in hand." draggable="false">
+      <img id="intro-art" alt="You smile as you hand the boss a report. Your coworker sees the red crosses on her photo." draggable="false">
       <div class="intro-copy">
-        <h2 id="intro-title">Swipe each card left or right.</h2>
-        <p id="intro-story">Get 12 coworkers fired, or you’re next.</p>
-        <button id="get-to-work" class="main-button" type="button" aria-describedby="intro-title intro-story">Get to work</button>
+        <h2 id="intro-title">Get 12 coworkers fired.</h2>
+        <p id="intro-story">You’re an office worker. Lie to the boss to keep your job. Swipe left or right to pick your reply. Two bad notes get a coworker fired on Friday.</p>
+        <button id="get-to-work" class="main-button" type="button" aria-describedby="intro-title intro-story">Who’s first?</button>
       </div>
     </div>
   </section>
@@ -651,9 +660,9 @@ dialog .main-button {margin-top: 4px;}
 
 <dialog id="help" aria-labelledby="help-title">
   <h2 id="help-title">How to play</h2>
-  <p>Swipe, tap a reply, or use the arrow keys. Two bad notes get a coworker fired on Friday.</p>
-  <p>You lose your job if Boss, Team or Work hits zero, or HR risk hits 100.</p>
-  <p>Fire at least 12 of the 24 employees and keep your own job until the final review.</p>
+  <p>Get at least 12 coworkers fired in 24 weeks. Each week you tell the boss about one coworker.</p>
+  <p>Swipe or tap to pick a reply. You can also use the arrow keys. Give someone two bad notes and the boss fires them on Friday.</p>
+  <p>You’re fired if Boss, Team or Work drops to 0, or if HR risk reaches 100.</p>
   <p id="active-policy" hidden></p>
   <label class="motion-setting"><input id="animate-home" type="checkbox" checked> Animate the title screen</label>
   <button id="close-help" class="main-button" type="button">Got it</button>
@@ -671,7 +680,7 @@ dialog .main-button {margin-top: 4px;}
 </dialog>
 <dialog id="restart-dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
   <h2 id="restart-title">Start over?</h2>
-  <p id="restart-description">You’ll lose this run’s progress and go back to Week 1.</p>
+  <p id="restart-description">You’ll lose this game and start again in Week 1.</p>
   <div class="dialog-actions">
     <button id="restart-cancel" class="light-button" type="button" autofocus>Cancel</button>
     <button id="restart-confirm" class="main-button" type="button">Start over</button>
@@ -685,91 +694,91 @@ const DECK = [
     id: 'maya', name: 'Maya', role: 'Engineer',
     cards: [
       {
-        title: 'One trophy', body: 'Maya fixed the computer. You told the boss it works again. Whose name goes on the cup?',
+        title: 'One trophy', body: 'Maya fixed the computer. The boss gives you a trophy for the repair. Whose name do you put on it?',
         alt: 'A trophy hangs over the presenter while Maya works at the computer.',
-        left: {text: 'Put my name on it.', delta: [8,-8,-3,5], mark: 'No credit for the repair', echo: 'The boss hands you the cup.'},
+        left: {text: 'Take the trophy for myself.', delta: [8,-8,-3,5], mark: 'Maya got no credit', echo: 'Maya holds the camera for your photo.'},
         right: {text: 'Put Maya’s name on it.', delta: [-5,8,5,-4], mark: null, echo: 'Maya clears a spot on her shelf.'}
       },
       {
-        title: 'Room for one more', body: 'Maya blocked an hour to fix the demo. The boss wants a meeting, and the chairs are already here.',
+        title: 'A meeting at her desk', body: 'Maya needs an hour to fix the computer. The boss wants to hold a meeting at her desk right now.',
         alt: 'Coworkers carry meeting chairs up to Maya’s desk.',
-        left: {text: 'Carry the chairs back.', delta: [-6,4,9,-2], mark: null, echo: 'Maya gets her hour back.'},
-        right: {text: 'Start the meeting at her desk.', delta: [7,-4,-9,3], mark: 'Demo unfinished', echo: 'The hour goes in the minutes.'}
+        left: {text: 'Move the meeting.', delta: [-6,4,9,-2], mark: null, echo: 'Maya gets her hour back.'},
+        right: {text: 'Take her desk for the meeting.', delta: [7,-4,-9,3], mark: 'Work unfinished', echo: 'Maya waits in the hall. The clock keeps going.'}
       },
       {
-        title: 'The red stamp', body: 'Maya finds a problem while she tests the computer. The boss holds up a red stamp. “Should I mark her work as failed?”',
+        title: 'The red stamp', body: 'Maya finds a problem with the computer. The boss hands you a stamp that says “FAILED.”',
         alt: 'A huge rubber stamp hovers over Maya as she tests the demo.',
         followup: {
-          title: 'One more minute', body: 'Maya has a warning. The boss wants her test result now. Maya says she needs one more minute.',
+          title: 'One more minute', body: 'Maya already has a warning. She needs one more minute to finish the test. The boss wants your answer now.',
           left: {text: 'Mark the test as failed.', delta: [8,-5,-4,8], mark: 'Failed a test', echo: 'The test passes a minute later.'},
-          right: {text: 'Wait for the result.', delta: [-6,5,7,-5], mark: null, echo: 'HR gets a late report. Maya passes.'}
+          right: {text: 'Give her one minute.', delta: [-6,5,7,-5], mark: null, echo: 'Maya passes. Your report is a minute late.'}
         },
         left: {text: '“She found the problem.”', delta: [-3,5,7,-5], mark: null, echo: 'Maya gets time to fix it.'},
-        right: {text: '“Yes. Stamp it.”', delta: [6,-6,-4,7], mark: 'Failed demo', echo: 'The ink covers the test results.'}
+        right: {text: 'Stamp her work “FAILED.”', delta: [6,-6,-4,7], mark: 'Failed the test', echo: 'The red ink covers her name.'}
       }
     ],
-    gone: 'Maya takes her mug. The little card she taped to the server still says “Call me if it breaks.”',
-    stays: 'Maya is back under the server desk. A minute later, the office Wi-Fi comes back.'
+    gone: 'Maya takes her mug. Her note stays on the computer. “Call me if it breaks.”',
+    stays: 'Maya crawls under the desk. A minute later, the Wi-Fi works again.'
   },
   {
     id: 'ben', name: 'Ben', role: 'Sales rep',
     cards: [
       {
-        title: 'Lunch in check', body: 'Ben is playing chess on his lunch break. The boss wants a photo. His sandwich is just inside the frame.',
+        title: 'Lunch break', body: 'Ben plays chess on his lunch break. His sandwich is in your photo. Which part do you show the boss?',
         alt: 'A camera points at Ben, his chessboard and his open lunchbox.',
-        left: {text: 'Keep the sandwich in.', delta: [-4,8,2,-6], mark: null, echo: 'HR files it under lunch.'},
-        right: {text: 'Crop it to the chessboard.', delta: [8,-7,-2,8], mark: 'Playing games at work', echo: 'Lunch disappears from the picture.'}
+        left: {text: 'Show the whole photo.', delta: [-4,8,2,-6], mark: null, echo: 'The boss sees Ben eating lunch.'},
+        right: {text: 'Show only the chessboard.', delta: [8,-7,-2,8], mark: 'Played games at work', echo: 'Your photo goes in Ben’s file. His lunch stays out.'}
       },
       {
-        title: 'The coffee run', body: 'Ben is late to a meeting. He was getting coffee for the boss. Everyone looks at the clock. “Where was Ben?”',
+        title: 'The boss’s coffee', body: 'Ben is late because the boss sent him for coffee. The boss takes the cup. “Why is Ben late?”',
         alt: 'Ben carries a cup of coffee under a wall clock. Three coworkers stare at him.',
         followup: {
-          title: 'On the clock', body: 'The boss sent Ben out for coffee. Now HR is checking his hours. Does the coffee run count as work?',
-          left: {text: 'Count the coffee run as work.', delta: [-5,8,4,-5], mark: null, echo: 'Ben gets paid for the trip.'},
-          right: {text: 'Only count time at his desk.', delta: [7,-8,-3,7], mark: 'Short shift', echo: 'The boss drinks the coffee anyway.'}
+          title: 'Paid time', body: 'Ben got coffee for the boss. HR asks you if that time counts as work.',
+          left: {text: 'Count it as work.', delta: [-5,8,4,-5], mark: null, echo: 'Ben gets paid for the trip.'},
+          right: {text: 'Call it Ben’s break.', delta: [7,-8,-3,7], mark: 'Took a long break', echo: 'The boss drinks the coffee anyway.'}
         },
-        left: {text: '“Getting coffee for himself.”', delta: [6,-8,-2,7], mark: 'Late arrival', echo: 'The boss still takes the cup.'},
+        left: {text: '“He wanted a coffee break.”', delta: [6,-8,-2,7], mark: 'Late to the meeting', echo: 'The boss takes a sip and writes that down.'},
         right: {text: '“He was getting your coffee.”', delta: [-5,7,3,-5], mark: null, echo: 'The boss thanks Ben.'}
       },
       {
-        title: 'Deal of the week', body: 'Ben just made a sale. You helped with one slide. The boss reaches for the gold star. Who gets it?',
+        title: 'One gold star', body: 'Ben just made a sale. You helped with one slide. The boss asks who should get the gold star.',
         alt: 'Ben shakes a client’s hand as a third hand reaches for a gold star.',
-        left: {text: '“Give me the star.”', delta: [9,-6,-4,6], mark: 'No sale recorded', echo: 'Your name goes on the sale.'},
+        left: {text: '“I made the sale.”', delta: [9,-6,-4,6], mark: 'No sale under Ben’s name', echo: 'Your name goes on the sale.'},
         right: {text: '“Give Ben the star.”', delta: [-7,7,5,-3], mark: null, echo: 'Ben puts it on his desk.'}
       }
     ],
-    gone: 'Ben leaves his good chess set in the break room. His note says “White to move.”',
+    gone: 'Ben leaves his chess set in the break room. The next day, his chair is still empty.',
     stays: 'At lunch, Ben sets up the chessboard again. This time he offers you the white pieces.'
   },
   {
     id: 'ruth', name: 'Ruth', role: 'Payroll clerk',
     cards: [
       {
-        title: 'Business lunch', body: 'The boss has a burger, fries and a sundae. Ruth holds up the bill. Who should pay?',
+        title: 'The lunch bill', body: 'The boss had a burger, fries and ice cream. Ruth hands you the bill. Whose team should pay?',
         alt: 'Ruth holds a long bill beside the boss and a huge tray of food.',
         followup: {
-          title: 'Signed for', body: 'Ruth’s file is open again. She signed for the boss’s lunch delivery. The boss circles her signature. “So Ruth ordered it?”',
-          left: {text: '“That’s her name, yes.”', delta: [9,-6,-3,9], mark: 'Lunch order without approval', echo: 'Ruth gets the lunch bill.'},
-          right: {text: '“She signed at the door. You ordered.”', delta: [-8,6,4,-7], mark: null, echo: 'The boss folds the receipt.'}
+          title: 'Ruth’s name', body: 'Ruth signed for the boss’s food at the door. Her name is on the bill. The boss asks you who ordered it.',
+          left: {text: '“Ruth did. Look at the name.”', delta: [9,-6,-3,9], mark: 'Bought lunch without asking', echo: 'Ruth gets the lunch bill.'},
+          right: {text: '“You did. Ruth opened the door.”', delta: [-8,6,4,-7], mark: null, echo: 'The boss folds the bill.'}
         },
-        left: {text: 'Charge the boss’s lunch budget.', delta: [-8,5,2,-8], mark: null, echo: 'The dessert gets its own line.'},
-        right: {text: 'Charge Ruth’s payroll budget.', delta: [10,-4,-6,8], mark: 'Payroll over budget', echo: 'Payroll just bought a sundae.'}
+        left: {text: 'Send it to the boss’s team.', delta: [-8,5,2,-8], mark: null, echo: 'The boss pays for lunch.'},
+        right: {text: 'Make Ruth’s team pay.', delta: [10,-4,-6,8], mark: 'Spent too much', echo: 'Ruth’s team paid for ice cream. Nobody got a spoon.'}
       },
       {
-        title: 'Quiet shift', body: 'Ruth filled every pay envelope. She wrote nothing in the team chat. The boss wants a line for her daily report.',
+        title: 'A quiet day', body: 'Ruth got everyone’s pay ready. She didn’t post in the team chat. The boss asks you what she did today.',
         alt: 'Ruth sorts envelopes at a calculator while two colleagues chat.',
-        left: {text: '“No updates from Ruth.”', delta: [6,-7,-3,5], mark: 'No activity reported', echo: 'Her report is one line long.'},
-        right: {text: '“All pay envelopes ready.”', delta: [-3,6,6,-3], mark: null, echo: 'Everyone gets paid on Friday.'}
+        left: {text: '“I saw no work from Ruth.”', delta: [6,-7,-3,5], mark: 'No work today', echo: 'Your own pay is on top of the pile.'},
+        right: {text: '“She got our pay ready.”', delta: [-3,6,6,-3], mark: null, echo: 'Everyone gets paid on Friday.'}
       },
       {
-        title: 'Payday launch', body: 'Ruth points at payday on the calendar. “Pay everyone today. Start the new project tomorrow.” The boss asks what she said.',
+        title: 'Payday', body: 'Ruth says, “Pay everyone today. Start the new project tomorrow.” The boss asks you what Ruth said.',
         alt: 'Ruth points to a coin on a calendar as the boss points to the launch button.',
         left: {text: '“Pay the staff first.”', delta: [-6,4,9,-4], mark: null, echo: 'Everyone gets paid on time.'},
-        right: {text: '“Ruth is against the launch.”', delta: [8,-5,-9,5], mark: 'Opposed the launch', echo: 'The warning becomes an objection.'}
+        right: {text: '“She wants to stop your project.”', delta: [8,-5,-9,5], mark: 'Tried to stop the project', echo: 'The boss puts a red line under Ruth’s name.'}
       }
     ],
-    gone: 'On payday, someone asks who fixes a missing payment. Three people type “Ruth” before they remember.',
-    stays: 'Ruth spots a missing zero in your pay. She fixes it before you even see the slip.'
+    gone: 'There’s an empty pay envelope on your desk. You call Ruth. Her phone rings at the empty desk beside you.',
+    stays: 'Ruth sees a zero missing from your pay. She fixes it before you open the envelope.'
   },
   {
     id: 'irene', name: 'Irene', role: 'Office coordinator',
@@ -777,89 +786,89 @@ const DECK = [
       {
         title: 'Paper jam', body: 'Irene finds the printer full of old paper. She calls for help. The boss asks who broke it.',
         alt: 'Irene looks at a jammed printer. Crumpled sheets cover the floor.',
-        left: {text: 'List Irene as the cause.', delta: [7,-5,-4,8], mark: 'Damaged the printer', echo: 'The repair gets filed as damage.'},
-        right: {text: '“Irene just found the jam.”', delta: [-4,7,6,-5], mark: null, echo: 'Someone comes to fix it.'}
+        left: {text: '“Irene broke it.”', delta: [7,-5,-4,8], mark: 'Broke the printer', echo: 'The boss writes Irene’s name on the repair bill.'},
+        right: {text: '“It was broken when she got here.”', delta: [-4,7,6,-5], mark: null, echo: 'Someone comes to fix it.'}
       },
       {
-        title: 'Through the glass', body: 'Irene has the team invite in her hand. Her name is missing. The meeting starts on the other side of the glass.',
+        title: 'The glass door', body: 'Irene’s name is missing from the meeting list. From your seat, you can see her waiting at the glass door.',
         alt: 'Irene holds an envelope outside a glass meeting room. The boss is inside.',
         followup: {
-          title: 'Right of reply', body: 'This meeting is Irene’s chance to answer her warning. Her badge won’t open the glass door. HR asks if she has anything to add.',
-          left: {text: '“No reply from Irene.”', delta: [9,-8,-3,8], mark: 'Declined to answer HR', echo: 'She knocks through the closing remarks.'},
+          title: 'Still outside', body: 'HR wants to hear Irene’s side. Her badge won’t open the glass door. You hear her knock.',
+          left: {text: '“She has nothing to say.”', delta: [9,-8,-3,8], mark: 'Wouldn’t answer HR', echo: 'She is still knocking when the meeting ends.'},
           right: {text: '“Hold on. I’ll get the door.”', delta: [-4,9,4,-6], mark: null, echo: 'Irene pulls up a chair.'}
         },
         left: {text: 'Open the door for her.', delta: [-3,8,5,-4], mark: null, echo: 'Someone pulls up a chair.'},
-        right: {text: 'Mark Irene absent.', delta: [8,-9,-3,7], mark: 'Missed team meeting', echo: 'She can see her empty chair.'}
+        right: {text: 'Write “Irene didn’t come.”', delta: [8,-9,-3,7], mark: 'Missed the meeting', echo: 'She can see her empty chair.'}
       },
       {
-        title: 'Full hands', body: 'Irene is carrying a heavy box. The boss adds a pile of folders. “Can she file all these by lunch?”',
+        title: 'One more box', body: 'Irene has a heavy box in her arms. The boss wants you to give her a pile of folders to sort by lunch.',
         alt: 'The boss holds a tower of folders over Irene and the box in her arms.',
-        left: {text: '“Give her the whole pile.”', delta: [9,-5,-10,4], mark: 'Missed filing deadline', echo: 'A folder hits the floor.'},
-        right: {text: '“Give me half.”', delta: [-6,8,7,-2], mark: null, echo: 'Both piles reach the filing room.'}
+        left: {text: 'Put them all on her box.', delta: [9,-5,-10,4], mark: 'Finished too late', echo: 'A folder hits the floor.'},
+        right: {text: 'Take half the folders.', delta: [-6,8,7,-2], mark: null, echo: 'You both finish by lunch.'}
       }
     ],
-    gone: 'Irene leaves her keys in a labelled envelope. Nobody knows where she kept the spare envelopes.',
-    stays: 'Irene finds your missing parcel behind the copier. She remembers everyone’s desk number.'
+    gone: 'Irene leaves her keys on her desk. The next morning, you can see them through the locked glass door.',
+    stays: 'Irene finds your missing box behind the printer. She remembers everyone’s desk number.'
   },
   {
     id: 'luis', name: 'Luis', role: 'Support agent',
     cards: [
       {
-        title: 'Dead line', body: 'The support phone is dead. Luis shows you the tangled cord. The boss asks why he missed the calls.',
+        title: 'A broken phone', body: 'Luis shows you his broken phone. The boss asks you why Luis didn’t answer any calls.',
         alt: 'Luis holds a tangled support phone line at his desk.',
-        left: {text: '“The line is broken.”', delta: [-4,5,9,-4], mark: null, echo: 'A new cable is on order.'},
-        right: {text: '“Luis missed the calls.”', delta: [9,-5,-8,5], mark: 'Unanswered calls', echo: 'The cable goes back under the desk.'}
+        left: {text: 'Show the boss the broken phone.', delta: [-4,5,9,-4], mark: null, echo: 'The boss orders a new cable.'},
+        right: {text: '“Luis let it ring.”', delta: [9,-5,-8,5], mark: 'Ignored calls', echo: 'The boss puts Luis’s name on the list. The phone is still broken.'}
       },
       {
-        title: 'Five stars', body: 'A customer gives Luis a thumbs-up. The boss joins the call late. “Was that for your new script?”',
+        title: 'Five stars', body: 'Luis fixes a customer’s problem. You wrote the phone script. The boss asks, “Who should I thank?”',
         alt: 'A customer gives Luis a thumbs-up while the boss listens through a headset.',
         followup: {
-          title: 'Customer feedback', body: 'A caller offers a quote for Luis’s review. “I nearly cancelled. Then Luis fixed everything.” The boss has room for one sentence.',
+          title: 'One sentence', body: 'A customer says, “I almost closed my account. Then Luis fixed everything.” The boss asks you to write down one sentence.',
           left: {text: '“Then Luis fixed everything.”', delta: [-5,6,6,-5], mark: null, echo: 'Luis gets a thank-you on file.'},
-          right: {text: '“I nearly cancelled.”', delta: [8,-7,-5,8], mark: 'Nearly lost a customer', echo: 'The happy caller becomes a complaint.'}
+          right: {text: '“I almost closed my account.”', delta: [8,-7,-5,8], mark: 'Nearly lost a customer', echo: 'The boss thanks you for reporting a problem.'}
         },
         left: {text: '“Luis solved it himself.”', delta: [-6,7,6,-3], mark: null, echo: 'The customer asks for Luis again.'},
-        right: {text: '“Yes. The script did it.”', delta: [8,-7,-4,6], mark: 'No personal contribution', echo: 'The script gets five stars.'}
+        right: {text: '“Thank me. I wrote his lines.”', delta: [8,-7,-4,6], mark: 'Just read the script', echo: 'Your script gets five stars.'}
       },
       {
-        title: 'Time per call', body: 'Every note on the wall is a customer waiting for Luis. The timer rings. What goes in his review?',
+        title: 'Too many calls', body: 'Luis is the only one on the phones. Every note on the wall is a waiting customer. The boss asks you why they’re still waiting.',
         alt: 'Luis raises his hands below a wall of ticket notes and a timer.',
         left: {text: '“Too slow on calls.”', delta: [7,-6,-8,5], mark: 'Slow response', echo: 'The timer earns a perfect review.'},
-        right: {text: '“We need another pair of hands.”', delta: [-8,8,7,-4], mark: null, echo: 'You take the next call.'}
+        right: {text: '“He needs help. I’ll take a call.”', delta: [-8,8,7,-4], mark: null, echo: 'One note comes off the wall.'}
       }
     ],
-    gone: 'A caller asks for Luis. You read the hold message he wrote: “Thanks for waiting. I’m still here.”',
-    stays: 'Luis recognises a caller by her voice. “Yes,” he says, “I kept your old ticket.”'
+    gone: 'Luis leaves his headset on the desk. You put it on. “Can I speak to Luis?” asks the first caller.',
+    stays: 'Luis knows the caller’s voice. He already has her notes in his hand.'
   },
   {
     id: 'nia', name: 'Nia', role: 'Designer',
     cards: [
       {
-        title: 'Side by side', body: 'Nia pins up her chair sketch. There’s a chair ad beside it. “Looks familiar,” says the boss. “What do you think?”',
+        title: 'Two chairs', body: 'Nia shows you her chair drawing. There’s a chair like it in an ad. The boss asks you if Nia copied it.',
         alt: 'Nia pins a pencil sketch of a chair beside a printed ad for a red chair.',
         left: {text: '“She copied the ad.”', delta: [8,-7,-5,8], mark: 'Copied a design', echo: 'The ad goes in her file.'},
-        right: {text: '“Let her show you her design.”', delta: [-4,6,6,-6], mark: null, echo: 'Nia explains how the seat works.'}
+        right: {text: '“Ask Nia about her drawing.”', delta: [-4,6,6,-6], mark: null, echo: 'Nia shows the boss how the seat works.'}
       },
       {
-        title: 'A good laugh', body: 'Two people laugh at Nia’s rough sketch. She still has the pen in her hand. The boss asks how the design review went.',
+        title: 'Two people laugh', body: 'Two people laugh while Nia is still drawing. Later, the boss asks you what the team thought.',
         alt: 'Colleagues laugh beside a sketch as Nia holds her pen.',
         followup: {
-          title: 'Show of hands', body: 'Six people get a vote on Nia’s next sketch. Two laugh. Four haven’t spoken. Her file is already open. “Can we call it?”',
-          left: {text: '“Yes. The team said no.”', delta: [7,-9,-6,7], mark: 'Design rejected by the team', echo: 'Two laughs count as six votes.'},
+          title: 'Six votes', body: 'Six people get to vote on Nia’s drawing. Two laugh. Four haven’t voted yet. The boss asks you for the result.',
+          left: {text: '“All six said no.”', delta: [7,-9,-6,7], mark: 'Team voted no', echo: 'Two laughs count as six votes.'},
           right: {text: '“Let’s hear all six votes.”', delta: [-5,8,6,-4], mark: null, echo: 'Four hands go up for Nia.'}
         },
-        left: {text: '“The room laughed at her idea.”', delta: [6,-9,-6,4], mark: 'Poor design reception', echo: 'Nia puts the cap on her pen.'},
-        right: {text: '“She hasn’t finished showing us.”', delta: [-5,8,6,-4], mark: null, echo: 'Nia turns the page.'}
+        left: {text: '“Everyone laughed at her idea.”', delta: [6,-9,-6,4], mark: 'Team laughed at the idea', echo: 'Nia puts the cap on her pen.'},
+        right: {text: '“Let her finish the drawing.”', delta: [-5,8,6,-4], mark: null, echo: 'Nia picks up her pen again.'}
       },
       {
-        title: 'Last slide', body: 'You’re showing the boss a chair Nia designed. Nia has the drawing on her lap. “Love it,” says the boss. “Whose idea was it?”',
+        title: 'Whose idea?', body: 'You show the boss a chair Nia designed. “I love it. Whose idea was it?” Nia is sitting right there.',
         alt: 'A presenter shows a red chair on screen. Nia holds the matching sketch.',
         left: {text: '“It was Nia’s idea.”', delta: [-7,8,5,-4], mark: null, echo: 'Nia opens her sketchbook.'},
-        right: {text: '“I’m glad you liked my drawing.”', delta: [11,-8,-2,8], mark: 'No design credit', echo: 'Nia closes her sketchbook.'}
+        right: {text: '“Mine. I drew it.”', delta: [11,-8,-2,8], mark: 'No credit for the chair', echo: 'Nia closes her sketchbook.'}
       }
     ],
-    gone: 'Nia takes the drawings off her wall. There are four pale rectangles where the sun never touched the paint.',
-    stays: 'Nia pins up a fresh drawing. In the corner, small enough to miss, she signs her name.'
+    gone: 'Nia takes her drawings down. Her last chair design stays on the wall. Someone has cut off her name.',
+    stays: 'Nia puts up a new drawing. This time, she signs her name in pen.'
   }
 ];
 
@@ -872,218 +881,218 @@ const DECK = [
     {
       id: 'omar', name: 'Omar', role: 'Mailroom clerk',
       cards: [
-        scene('Special delivery', 'The parcels lean sideways. One box arrived bent. Omar spots it before he signs. What goes on the damage form?',
+        scene('The bent box', 'A box arrives bent. Omar sees it before he signs. Who do you blame in your report?',
           'Omar stands beside a leaning stack of parcels and a bent box.',
-          reply('“Omar bent the box.”', [8,-6,-3,7], 'Damaged a parcel', 'Omar has to sign for the dent.'),
-          reply('“It came off the truck bent.”', [-4,7,5,-5], null, 'The driver checks the next box.')),
-        scene('Two slots', 'These mail slots look almost the same. Omar asks for new labels. The boss asks why mail keeps going to the wrong floor.',
+          reply('“Omar bent the box.”', [8,-6,-3,7], 'Damaged a box', 'Omar signs for the box. Your boss signs your report.'),
+          reply('“It was bent when it arrived.”', [-4,7,5,-5], null, 'The driver checks the next box.')),
+        scene('Wrong floor', 'Two mail slots have the same label. Omar asks for new ones. The boss asks you why the mail goes to the wrong floor.',
           'Omar sorts envelopes beside two matching mail slots.',
-          reply('Show the boss the two slots.', [-4,6,8,-4], null, 'The labels get two different colours.'),
-          reply('“Omar mixes up the floors.”', [7,-7,-6,4], 'Sent mail to the wrong floor', 'The slots keep their matching labels.'),
+          reply('Show the boss the labels.', [-4,6,8,-4], null, 'Omar gets new labels.'),
+          reply('“Omar keeps getting it wrong.”', [7,-7,-6,4], 'Sent mail to the wrong floor', 'The boss keeps the labels and your note about Omar.'),
           {
-            title:'Return to sender', body:'HR sends Omar a warning. It lands in the wrong slot. You find it after the deadline for a reply. What do you tell HR?',
-            left:reply('“Omar never answered.”', [7,-7,-3,8], 'Ignored HR letter', 'HR files the unopened letter.'),
-            right:reply('“His letter went in this slot.”', [-6,7,5,-6], null, 'Omar gets a day to answer.')
+            title:'Omar’s warning', body:'HR put Omar’s warning in the wrong slot. You find it too late. HR asks why he never wrote back.',
+            left:reply('“He ignored your letter.”', [7,-7,-3,8], 'Ignored a warning', 'HR files your note with the letter Omar never saw.'),
+            right:reply('“His letter was in the wrong slot.”', [-6,7,5,-6], null, 'Omar gets a day to answer.')
           }),
-        scene('One last parcel', 'Omar’s cart is full. The boss adds a huge parcel and asks if the rest of the mail can still go out by lunch.',
+        scene('One more box', 'Omar’s cart is full. The boss adds a box as wide as the door. Can Omar still deliver everything by lunch?',
           'The boss adds a large parcel to Omar’s loaded cart.',
-          reply('“Easy. Omar can manage.”', [9,-5,-9,4], 'Missed the lunch delivery', 'Lunch comes. The lift doors barely close.'),
-          reply('Take the big parcel yourself.', [-6,8,8,-3], null, 'The cart fits through the door.'))
+          reply('“Sure. Put his name on it.”', [9,-5,-9,4], 'Missed a delivery', 'At lunch the boss checks the time. Omar is still at the door.'),
+          reply('Carry the big box yourself.', [-6,8,8,-3], null, 'Omar gets the cart through the door.'))
       ],
-      gone:'Omar takes his vest off the hook. Your mum’s birthday card still reaches your desk. He sorted it yesterday.',
-      stays:'Omar puts a rubber band around your letters. “Top one looks like a birthday card.”'
+      gone:'Omar hangs up his vest. The last letter he sorted lands on your desk. It’s a birthday card from your mom.',
+      stays:'Omar hands you the top letter. “Looks like a birthday card.”'
     },
     {
       id:'tess', name:'Tess', role:'Facilities worker',
       cards:[
-        scene('The drip', 'Tess puts a bucket under the leaking ceiling. She reported the roof last week. The boss asks how long she has known.',
+        scene('The leak', 'Tess told the boss about the roof last week. It still leaks. Now she puts a bucket under it. What do you tell the boss?',
           'Tess stands under a leaking ceiling beside a bucket.',
-          reply('Show last week’s roof report.', [-6,5,8,-5], null, 'A roofer finally gets a call.'),
-          reply('“A week. She brought a bucket.”', [8,-7,-6,6], 'Left a leak for a week', 'A bucket is now her whole repair plan.')),
-        scene('Squeaky seat', 'The chair squeaks again. Tess has her wrench ready. You found a loose screw after the boss tried to fix it. Who gets the repair bill?',
+          reply('Show the report Tess sent last week.', [-6,5,8,-5], null, 'The boss finally calls someone to fix the roof.'),
+          reply('“All she did was get a bucket.”', [8,-7,-6,6], 'Left the roof leaking', 'The boss reads your note. Water drips into the bucket.')),
+        scene('The broken chair', 'The boss tried to fix a chair. Now a screw is loose. Tess comes to fix it. Who should pay?',
           'Tess holds a wrench beside a squeaky office chair.',
-          reply('Send it to Tess.', [7,-7,-4,7], 'Broke a desk chair', 'The boss sits very still.'),
-          reply('Tell them who used it last.', [-7,6,6,-6], null, 'Tess gets the right spare screw.')),
-        scene('The bright idea', 'Tess needs her ladder for a high light. The boss takes it for a photo. What do you put on her work order?',
+          reply('Give Tess the bill.', [7,-7,-4,7], 'Broke a chair', 'The boss sits very still.'),
+          reply('Say the boss tried to fix it.', [-7,6,6,-6], null, 'Tess gets a new screw.')),
+        scene('Her ladder', 'Tess needs a ladder to fix a light. The boss takes it for a photo. What do you write about Tess?',
           'The boss takes a ladder from Tess beneath a high bulb.',
-          reply('“Waiting for the ladder.”', [-5,6,7,-4], null, 'The light stays on the repair list.'),
-          reply('“Tess left the light broken.”', [8,-6,-6,7], 'Left a light broken', 'The photo looks wonderfully bright.'),
+          reply('“She needs her ladder back.”', [-5,6,7,-4], null, 'The light stays on Tess’s list.'),
+          reply('“She left the light broken.”', [8,-6,-6,7], 'Left a light broken', 'The boss looks great in the photo.'),
           {
-            title:'Proof of repair', body:'HR wants a photo of Tess at work after her warning. She is waiting under the bulb. The boss is walking away with her ladder.',
-            left:reply('Frame Tess standing around.', [8,-8,-4,8], 'Seen idle on repair duty', 'The ladder is outside the frame.'),
-            right:reply('Include the ladder in the photo.', [-6,6,5,-6], null, 'HR asks for the ladder back.')
+            title:'The photo', body:'HR wants a photo of Tess at work. She waits under the light. The boss is walking off with her ladder. What do you show HR?',
+            left:reply('Show only Tess waiting.', [8,-8,-4,8], 'Stood around at work', 'In your photo, Tess has both hands free.'),
+            right:reply('Show who has the ladder.', [-6,6,5,-6], null, 'HR asks the boss to give it back.')
           })
       ],
-      gone:'Tess turns in the building keys. That night a bucket catches every drip in the dark office.',
-      stays:'Tess oils the hinge on the meeting room door. For the first time, you leave a meeting quietly.'
+      gone:'Tess hands in her keys. In the empty office, the bucket fills up.',
+      stays:'Tess fixes the noisy meeting room door. Now you can slip out quietly.'
     },
     {
       id:'finn', name:'Finn', role:'Records clerk',
       cards:[
-        scene('Original copy', 'Finn finds the stamped original on a dusty shelf. You carry it upstairs. The boss asks who found it.',
+        scene('Who found the file?', 'Finn finds the missing file on a dusty shelf. You take it to the boss. “Who found this?”',
           'Finn holds a stamped folder in front of dusty archive shelves.',
-          reply('“I dug it out.”', [9,-8,-3,5], 'No credit for finding the file', 'You leave a dusty handprint on it.'),
-          reply('“Finn knew which shelf.”', [-4,6,6,-4], null, 'Finn gets asked about the next file.')),
-        scene('Paper teeth', 'The old copier tears Finn’s page. Its repair tag is still hanging from the side. What do you send with the torn sheet?',
+          reply('“I found it.”', [9,-8,-3,5], 'Didn’t find the file', 'The boss learns your name. Finn washes the dust off his hands.'),
+          reply('“Finn found it.”', [-4,6,6,-4], null, 'Next time a file goes missing, the boss asks Finn.')),
+        scene('The torn page', 'The copier tears Finn’s page. You can see the old note on the machine. It says “Needs repair.” What do you send the boss?',
           'A torn page comes out of an old copier beside Finn.',
-          reply('The old repair tag.', [-4,5,8,-6], null, 'The copier gets its own file.'),
-          reply('A note about Finn’s handling.', [7,-6,-6,7], 'Tore a record', 'The machine eats the next page too.')),
-        scene('Checked out', 'Finn is searching for a missing file. You see it on the boss’s desk. The boss asks if the archive is in order.',
+          reply('Send the repair note.', [-4,5,8,-6], null, 'The boss opens a file on the copier.'),
+          reply('Send a note blaming Finn.', [7,-6,-6,7], 'Tore a file', 'The copier eats the next page too.')),
+        scene('On the boss’s desk', 'Finn is looking for a missing folder. You see it under the boss’s arm. The boss asks if Finn lost anything.',
           'A borrowed file lies on the boss’s desk with Finn nearby.',
-          reply('“Finn can’t find a file.”', [8,-6,-7,5], 'Lost an archive file', 'The folder sits under the boss’s elbow.'),
-          reply('Point to the boss’s desk.', [-6,6,7,-5], null, 'Finn puts the folder back.'),
+          reply('“Finn lost a folder.”', [8,-6,-7,5], 'Lost a folder', 'The boss signs your report on top of the folder.'),
+          reply('Point to the folder.', [-6,6,7,-5], null, 'Finn puts it back on the shelf.'),
           {
-            title:'The file audit', body:'With a warning on file, Finn has to count every missing folder. The boss still has one. Does a borrowed file count as lost?',
-            left:reply('Put it under “checked out.”', [-5,6,6,-5], null, 'The boss signs the borrowing slip.'),
-            right:reply('Add it to Finn’s losses.', [8,-7,-5,7], 'Missing file in audit', 'A borrowed file becomes a lost one.')
+            title:'The missing list', body:'Finn has a warning. You have to list his missing files. The boss still has one. How do you list it?',
+            left:reply('“Borrowed by the boss.”', [-5,6,6,-5], null, 'The boss signs for the folder.'),
+            right:reply('“Lost by Finn.”', [8,-7,-5,7], 'Lost a file', 'The folder is now missing on paper.')
           })
       ],
-      gone:'Finn leaves the archive neat. Under F, the next clerk finds a new folder for Finn’s own dismissal.',
-      stays:'Finn slides a box back onto the shelf. He can find last year’s receipts without turning on the light.'
+      gone:'Finn leaves one last folder under F. Inside is the letter that got him fired.',
+      stays:'Finn puts the box back. He knows these shelves so well he can find things in the dark.'
     },
     {
       id:'ana', name:'Ana', role:'Recruiter',
       cards:[
-        scene('Which clock?', 'The interview chair is empty. Ana sent the correct time. Your reminder used the other office’s clock. What do you tell the boss?',
+        scene('Wrong time', 'No one comes to the job interview. Ana sent the right time. You sent a reminder with the wrong time. What do you tell the boss?',
           'Ana waits beside an empty interview chair and two different clocks.',
-          reply('“My reminder gave the wrong time.”', [-7,7,6,-6], null, 'The candidate gets a fresh invite.'),
-          reply('“Ana’s candidate didn’t show.”', [8,-7,-5,7], 'Missed an interview', 'The chair stays empty in her report.')),
-        scene('Top pick', 'Ana found the candidate the boss loves. You clipped a gold star to the folder. Who gets credit for the hire?',
+          reply('“I gave them the wrong time.”', [-7,7,6,-6], null, 'Ana sets a new time.'),
+          reply('“Nobody came to Ana’s interview.”', [8,-7,-5,7], 'Missed an interview', 'The boss writes down Ana’s name. Yours stays off the page.')),
+        scene('The gold star', 'Ana found someone the boss wants to hire. All you did was put a gold star on the file. Who found the new hire?',
           'A gold star sits on a pile of candidate folders beside Ana.',
-          reply('“I picked that one.”', [9,-7,-4,6], 'No credit for the hire', 'You get thanked for spotting talent.'),
-          reply('“I just added the star.”', [-4,6,7,-3], null, 'Ana makes the offer call.')),
-        scene('One badge', 'Ana is alone at a packed job fair. There is one staff badge. The boss asks why people are walking past the booth.',
+          reply('“I picked them.”', [9,-7,-4,6], 'Didn’t find the new hire', 'The boss thanks you. Ana gets her folder back.'),
+          reply('“Ana did. I added the star.”', [-4,6,7,-3], null, 'Ana calls to offer them the job.')),
+        scene('One badge', 'Ana is alone at a busy job fair. Some people walk past her table. The boss asks why.',
           'Ana holds one staff badge at a crowded job fair booth.',
-          reply('“She needs a second person.”', [-6,7,8,-4], null, 'You take the other end of the queue.'),
-          reply('“She let good candidates walk away.”', [8,-7,-7,5], 'Lost candidates at the fair', 'The empty badge budget stays balanced.'),
+          reply('“She needs help.”', [-6,7,8,-4], null, 'You help Ana with the line.'),
+          reply('“Ana let them walk away.”', [8,-7,-7,5], 'Lost people at the job fair', 'The boss asks Ana to do better. She still has one badge.'),
           {
-            title:'Count the crowd', body:'After Ana’s warning, the boss asks you to count everyone she failed to interview. Some people only stopped to ask for directions.',
-            left:reply('Count everyone who passed the booth.', [8,-6,-4,8], 'Poor interview count', 'Three lost visitors become lost hires.'),
-            right:reply('Count only people seeking interviews.', [-5,6,5,-5], null, 'The directions stay off her review.')
+            title:'Count them', body:'The boss wants to know how many interviews Ana missed. Some people at her table just wanted directions. Who do you count?',
+            left:reply('Count everyone who walked past.', [8,-6,-4,8], 'Missed job interviews', 'Three people looking for the door go in Ana’s report.'),
+            right:reply('Count only people who wanted a job.', [-5,6,5,-5], null, 'The people asking for directions stay off the list.')
           })
       ],
-      gone:'Ana’s last meeting invite goes out on time. It asks her to help hire her own replacement.',
-      stays:'Ana calls the nervous candidate back herself. You hear a laugh from the other end.'
+      gone:'Ana gets one last meeting invite. The boss wants her to help hire the person who gets her job.',
+      stays:'Ana calls the nervous job seeker back. You hear them both laugh.'
     },
     {
       id:'dex', name:'Dex', role:'Cafeteria cook',
       cards:[
-        scene('Soup for one', 'The boss takes a second helping. Now the pot is empty and one person is still in line. Why did lunch run short?',
+        scene('The last bowl', 'The boss takes two bowls of soup. Now the pot is empty and someone is still in line. Who do you blame?',
           'Dex stands by an empty soup pot while the boss has another helping.',
-          reply('“Dex didn’t make enough.”', [8,-7,-5,5], 'Short lunch order', 'The second helping goes down well.'),
-          reply('“Someone went round twice.”', [-6,6,5,-5], null, 'The boss shares the last bowl.')),
-        scene('Lemon season', 'You added a zero to the lemon order. Dex opens the delivery. The boss would like to know whose idea lemon week was.',
+          reply('“Dex made too little.”', [8,-7,-5,5], 'Ran out of soup', 'The boss eats both bowls. Dex gets your note.'),
+          reply('“The boss took two bowls.”', [-6,6,5,-5], null, 'The boss shares the last bowl.')),
+        scene('Too many lemons', 'You added a zero to the order. Now Dex has ten times the lemons he needs. The boss asks whose idea it was.',
           'Dex looks over a delivery of far too many lemons.',
-          reply('“My order had an extra zero.”', [-8,7,6,-6], null, 'Dex sends some crates back.'),
-          reply('“Dex wanted a new menu.”', [9,-7,-6,7], 'Wasted the food budget', 'The boss requests a cheaper fruit.'),
+          reply('“I wrote the wrong number.”', [-8,7,6,-6], null, 'Dex sends some boxes back.'),
+          reply('“Dex wanted a new menu.”', [9,-7,-6,7], 'Spent too much on food', 'The boss tells Dex to buy cheaper fruit.'),
           {
-            title:'Lemon special', body:'Dex has a warning. He makes lemonade from the extra lemons. The boss loves your idea for cutting waste. Do you take the credit?',
-            left:reply('“Dex thought of it.”', [-4,8,5,-4], null, 'Dex writes the recipe on a napkin.'),
-            right:reply('“I told Dex what to do.”', [9,-7,-3,6], 'No credit for saving food', 'Your glass comes with extra ice.')
+            title:'Lemonade', body:'Dex makes lemonade with the extra lemons. The boss takes a sip. “Good idea. Was it yours?”',
+            left:reply('“It was Dex’s idea.”', [-4,8,5,-4], null, 'Dex writes the recipe on a napkin.'),
+            right:reply('“Yes. I told him to make it.”', [9,-7,-3,6], 'Got no credit for saving food', 'The boss raises a glass to you. Dex washes it.')
           }),
-        scene('Soggy lunch slips', 'The boss knocks coffee over the lunch slips. Dex tries to read the wet orders. Why is everyone waiting?',
+        scene('Wet lunch orders', 'The boss spills coffee on the lunch orders. Dex can’t read them. Everyone is waiting. What do you say?',
           'A tipped coffee cup lies beside wet lunch slips at Dex’s counter.',
-          reply('“Dex lost track of the orders.”', [7,-7,-6,7], 'Lost lunch orders', 'The boss orders another coffee.'),
-          reply('“The boss spilled the coffee.”', [-6,6,7,-6], null, 'People tell Dex what they ordered.'))
+          reply('“Dex lost the orders.”', [7,-7,-6,7], 'Lost the lunch orders', 'The boss orders another coffee.'),
+          reply('“The boss spilled coffee on them.”', [-6,6,7,-6], null, 'People tell Dex what they ordered.'))
       ],
-      gone:'Dex washes his apron and takes it home. Tomorrow’s lunch menu stays on the board in his handwriting.',
-      stays:'Dex saves you a bowl of soup. “Take it before someone comes back for seconds.”'
+      gone:'Dex takes his apron home. Tomorrow’s menu is still on the board. He wrote it this morning.',
+      stays:'Dex saves you some soup. “Quick. The boss might want another bowl.”'
     },
     {
       id:'mei', name:'Mei', role:'Shipping clerk',
       cards:[
-        scene('A heavy nothing', 'The boss presses a hand on Mei’s empty scale. The reading jumps. “I knew our shipping numbers were off.” What do you say?',
+        scene('The empty scale', 'The boss puts a hand on Mei’s empty scale. The number goes up. “See? Mei gets the weight wrong.” What do you say?',
           'The boss pushes a hand onto Mei’s empty scale.',
-          reply('“Lift your hand first.”', [-7,6,8,-6], null, 'The empty scale reads zero.'),
-          reply('“Mei’s numbers are wrong.”', [9,-6,-5,7], 'Wrong parcel weights', 'An empty scale gains a bad note.')),
-        scene('Handle with care', 'A fragile box is under the heavy parcels. Mei spots it before the truck leaves. The boss wants a name for the damage report.',
+          reply('“Take your hand off first.”', [-7,6,8,-6], null, 'The scale goes back to zero.'),
+          reply('“Yes. Mei got it wrong.”', [9,-6,-5,7], 'Wrong box weights', 'The boss lifts a hand to sign your report.')),
+        scene('The crushed box', 'Heavy boxes sit on a box marked “Handle with care.” Mei spots it before the truck leaves. What name goes on your report?',
           'A fragile box sits under a stack of heavy parcels beside Mei.',
-          reply('Name Mei as the packer.', [8,-7,-5,8], 'Packed a fragile box badly', 'Finding the box makes it hers.'),
-          reply('Name Mei as the person who noticed.', [-5,6,7,-5], null, 'The fragile box rides on top.')),
-        scene('Loading door', 'The courier is at the locked door. You have the key. Mei calls across the room as you head for the boss’s meeting.',
+          reply('“Mei packed it.”', [8,-7,-5,8], 'Packed the box badly', 'Mei finds the damage. Your report says she caused it.'),
+          reply('“Mei spotted it.”', [-5,6,7,-5], null, 'The box goes on top.')),
+        scene('The locked door', 'The truck is here but the door is locked. You have the key. Mei calls for it. Your meeting with the boss is about to start.',
           'A courier waits at a locked loading door with Mei nearby.',
-          reply('Take the key to Mei.', [-6,7,8,-4], null, 'The truck leaves with the parcel.'),
-          reply('“Mei can catch the next truck.”', [8,-6,-9,5], 'Missed a pickup', 'The parcel gets another night indoors.'),
+          reply('Give Mei the key.', [-6,7,8,-4], null, 'Mei gets the box on the truck.'),
+          reply('Keep the key. Go to the meeting.', [8,-6,-9,5], 'Missed the truck', 'You make your meeting. Mei misses her truck.'),
           {
-            title:'Time of arrival', body:'HR is checking Mei’s warning. The courier signed in on time and waited at the locked door. Which time goes beside Mei’s pickup?',
-            left:reply('Use the late loading time.', [8,-7,-5,8], 'Late courier handover', 'The locked door disappears from the log.'),
-            right:reply('Log the wait at the door.', [-5,6,6,-5], null, 'The key gets its own hook.')
+            title:'The late pickup', body:'HR asks why Mei was late. The driver came on time and had to wait for the door to open. What goes in your report?',
+            left:reply('Write only when Mei loaded the truck.', [8,-7,-5,8], 'Loaded the truck late', 'The truck looks late. The key stays out of your report.'),
+            right:reply('Write how long the door was locked.', [-5,6,6,-5], null, 'The boss puts up a hook for the key.')
           })
       ],
-      gone:'The courier asks after Mei. She used to set the heavy parcels at waist height for his bad back.',
-      stays:'Mei leaves a clear path to the loading door. The next truck is gone before the kettle boils.'
+      gone:'The driver asks where Mei is. She used to put the heavy boxes on a table to save his back.',
+      stays:'Mei clears the way to the door. The next truck is gone before the tea is ready.'
     },
     {
       id:'sol', name:'Sol', role:'Photographer',
       cards:[
-        scene('The team photo', 'Sol sent the whole team photo. You cropped it to fit the newsletter. One person is gone. The boss asks who left them out.',
+        scene('The team photo', 'Sol took a photo of the whole team. You cut one person out to make it fit on the page. The boss asks who left them out.',
           'Sol looks at a group photograph cropped through one person.',
-          reply('“Sol took the photo.”', [8,-7,-4,7], 'Left someone out of the photo', 'The crop travels with Sol’s name.'),
-          reply('“I cropped the photo.”', [-6,7,5,-6], null, 'The newsletter gets a wider photo.')),
-        scene('Lens cap', 'The boss borrows Sol’s camera and leaves the cap on. Every picture comes out black. What do you write on the job sheet?',
+          reply('“It was Sol’s photo.”', [8,-7,-4,7], 'Left someone out of the photo', 'The boss calls Sol in. You get to keep your scissors.'),
+          reply('“I cut the photo to fit.”', [-6,7,5,-6], null, 'You get more room for the photo.')),
+        scene('Black photos', 'The boss borrows Sol’s camera and leaves the cover on the lens. All the photos come out black. What do you write?',
           'Sol’s borrowed camera still has its lens cap on.',
-          reply('“Cap stayed on during the loan.”', [-5,6,6,-6], null, 'The boss asks how the cap works.'),
-          reply('“Sol returned a blank set.”', [8,-6,-5,7], 'Blank photos delivered', 'The boss picks a favourite blank.'),
+          reply('“The boss left the cover on.”', [-5,6,6,-6], null, 'The boss asks how to take the cover off.'),
+          reply('“Sol gave us black photos.”', [8,-6,-5,7], 'Handed in black photos', 'The boss picks a favorite. It’s black.'),
           {
-            title:'Contact sheet', body:'Sol’s work is under review. HR wants a sample. You have clear photos from Sol and black frames from the boss’s borrowed camera.',
-            left:reply('Send the pictures Sol took.', [-5,7,5,-4], null, 'HR sees an actual photograph.'),
-            right:reply('Send the black frames.', [9,-8,-4,8], 'Poor photo samples', 'Every frame matches the last one.')
+            title:'Pick a photo', body:'HR wants to see Sol’s work. You have Sol’s clear photos and the black ones the boss took. Which do you send?',
+            left:reply('Send Sol’s clear photos.', [-5,7,5,-4], null, 'HR sees the photos Sol took.'),
+            right:reply('Send the boss’s black photos.', [9,-8,-4,8], 'Sent bad photos', 'All the photos in Sol’s file look the same.')
           }),
-        scene('Good light', 'Sol sets the light for the boss’s portrait. You press the camera button. The boss loves the picture. “How did you make me look that good?”',
+        scene('Good light', 'Sol sets up the light. You take a photo of the boss. The boss loves it. “How did you make me look so good?”',
           'The boss poses for a flash portrait while Sol holds the light.',
-          reply('“I know your best angle.”', [9,-7,-3,6], 'No credit for the portrait', 'The boss orders a larger print.'),
-          reply('“Sol set up the light.”', [-4,7,5,-4], null, 'Sol adjusts it for the next person.'))
+          reply('“I know how to make you look good.”', [9,-7,-3,6], 'Got no credit for the photo', 'The boss orders a bigger copy.'),
+          reply('“Sol set up the light.”', [-4,7,5,-4], null, 'Sol moves the light for the next person.'))
       ],
-      gone:'Sol leaves the team photo on the wall. When the next person joins, nobody knows where the original is.',
-      stays:'Sol waves you into the group picture. He sets a timer so he can be in it too.'
+      gone:'Sol leaves the team photo on the wall. The next time you need the full picture, his desk is empty.',
+      stays:'Sol sets a timer and runs into the team photo. This time he’s in it too.'
     },
     {
       id:'zara', name:'Zara', role:'Translator',
       cards:[
-        scene('Two ways to say it', 'Zara translates the client’s joke. The words change, but the client laughs. The boss asks why the two lines look so different.',
+        scene('The joke', 'Zara tells a client’s joke in another language. She changes the words so it’s still funny. The boss asks what she changed.',
           'Zara stands between two different speech bubbles.',
-          reply('“Jokes use different words.”', [-4,7,6,-4], null, 'The client tells another one.'),
-          reply('“Zara changed the client’s words.”', [8,-7,-5,7], 'Changed a client’s message', 'The joke goes in a serious file.')),
-        scene('Just one page', 'Zara has a thick binder of notes. The boss wants a one-page summary by lunch. She asks which part matters most.',
+          reply('“She made the joke work.”', [-4,7,6,-4], null, 'The client tells another joke.'),
+          reply('“She changed what the client said.”', [8,-7,-5,7], 'Changed a client’s message', 'The boss files a report about the joke. Nobody laughs.')),
+        scene('One page', 'The boss wants one page of notes by lunch. Zara has a whole book of them. She asks you which part to write about.',
           'A huge binder of notes fills Zara’s small desk.',
-          reply('“All of it. By lunch.”', [9,-6,-9,5], 'Missed the summary deadline', 'Lunch arrives on page twelve.'),
-          reply('Pick the section the boss needs.', [-5,6,8,-4], null, 'The right page reaches the meeting.')),
-        scene('Time to speak', 'The boss uses the whole speaking slot. Zara has a few seconds left to translate. Who should explain the missing half of the speech?',
+          reply('“All of it. By lunch.”', [9,-6,-9,5], 'Missed the deadline', 'It’s lunchtime. Zara is still reading.'),
+          reply('Show her the part the boss needs.', [-5,6,8,-4], null, 'The boss gets the page in time.')),
+        scene('Time to speak', 'The boss talks for too long. Zara only has time to translate half the speech. What do you tell the boss?',
           'Zara waits near a podium with a short timer during a long speech.',
-          reply('“The speech used up her time.”', [-7,6,7,-5], null, 'Someone resets the timer.'),
-          reply('“Zara skipped the last half.”', [8,-8,-6,7], 'Skipped part of a speech', 'The timer gets no bad notes.'),
+          reply('“You used up her time.”', [-7,6,7,-5], null, 'Someone resets the timer.'),
+          reply('“Zara left out half the speech.”', [8,-8,-6,7], 'Left out half a speech', 'Zara gets a bad note. The clock keeps its job.'),
           {
-            title:'Right to reply', body:'Zara has a warning. The boss lets her explain at the podium, then talks through her turn. When the timer rings, what goes in the minutes?',
-            left:reply('“Zara gave no answer.”', [8,-8,-3,8], 'No reply during review', 'The boss thanks everyone for listening.'),
-            right:reply('“Please give Zara her turn.”', [-6,8,5,-6], null, 'Zara gets her own minute.')
+            title:'Zara’s turn', body:'The boss asks Zara to explain her warning, then talks until the timer rings. What do you put in your notes?',
+            left:reply('“Zara didn’t answer.”', [8,-8,-3,8], 'Didn’t answer a warning', 'The boss thanks everyone for listening.'),
+            right:reply('“Zara still needs a turn.”', [-6,8,5,-6], null, 'Zara gets a minute to speak.')
           })
       ],
       gone:'Zara says goodbye in the client’s language. The boss smiles and asks you what she said.',
-      stays:'Zara writes down a word the client taught her. She promises to use it correctly next time.'
+      stays:'Zara writes down a new word the client taught her. She’ll try it next time.'
     },
     {
       id:'hugo', name:'Hugo', role:'Repair worker',
       cards:[
-        scene('Spare part', 'Hugo finds a broken gear inside the old printer. The boss sees it in his hand and asks what happened.',
+        scene('The broken part', 'Hugo finds a broken part inside the printer. The boss sees it in his hand. “What happened?”',
           'Hugo holds a broken printer gear in his palm.',
-          reply('“It broke in Hugo’s hands.”', [8,-7,-6,7], 'Broke a printer gear', 'The worn teeth go back in the box.'),
-          reply('“He found the broken part.”', [-4,7,8,-5], null, 'The replacement is the right size.')),
-        scene('Borrowed tools', 'The boss borrows Hugo’s toolbox. Then a desk breaks. Hugo has no tools. What should go on the repair list?',
+          reply('“Hugo broke it.”', [8,-7,-6,7], 'Broke a printer part', 'The boss looks at Hugo’s hands. The printer stays broken.'),
+          reply('“It was broken when he found it.”', [-4,7,8,-5], null, 'Hugo finds a new part that fits.')),
+        scene('Whose tools?', 'The boss borrows Hugo’s tools. Now a desk is broken and Hugo can’t fix it. What do you write?',
           'The boss borrows Hugo’s toolbox.',
-          reply('“Get Hugo’s tools back.”', [-6,6,8,-4], null, 'The desk gets its leg back.'),
-          reply('“Hugo came without tools.”', [8,-7,-7,6], 'Unprepared for repair', 'The boss keeps the handy little box.'),
+          reply('“Give Hugo his tools back.”', [-6,6,8,-4], null, 'Hugo fixes the desk leg.'),
+          reply('“Hugo came to work without tools.”', [8,-7,-7,6], 'Came without tools', 'The boss likes the box. It fits under the desk.'),
           {
-            title:'Tool check', body:'After Hugo’s warning, HR asks to see his kit. The boss has borrowed it again. Where do you send the inspector?',
-            left:reply('To Hugo’s empty shelf.', [8,-7,-4,8], 'Missing tools at inspection', 'The inspector photographs the dust.'),
-            right:reply('To the boss with the box.', [-6,7,6,-6], null, 'The inspector counts every tool.')
+            title:'Tool check', body:'HR comes to check Hugo’s tools. The boss has them again. Where do you tell HR to look?',
+            left:reply('Show HR Hugo’s empty shelf.', [8,-7,-4,8], 'Tools missing', 'HR takes a photo of the dust.'),
+            right:reply('Show HR who has Hugo’s tools.', [-6,7,6,-6], null, 'HR finds every tool.')
           }),
-        scene('Power cut', 'You unplugged the red cord to charge your phone. Hugo spots it under the desk. The boss wants to know why the screen went dark.',
+        scene('Who unplugged it?', 'You unplugged the screen to charge your phone. Hugo sees the cord under the desk. The boss asks why the screen went black.',
           'Hugo finds a red cord unplugged under a desk.',
-          reply('“Hugo’s repair didn’t last.”', [9,-7,-5,7], 'Failed screen repair', 'Your phone reaches full charge.'),
-          reply('“I unplugged it. My fault.”', [-7,7,6,-6], null, 'Hugo plugs the screen back in.'))
+          reply('“Hugo never fixed it.”', [9,-7,-5,7], 'Left the screen broken', 'Your phone is fully charged.'),
+          reply('“I unplugged it.”', [-7,7,6,-6], null, 'Hugo plugs the screen back in.'))
       ],
-      gone:'Hugo empties the screws from his pockets. He leaves them in little piles, one for each broken desk.',
-      stays:'Hugo hands you a spare phone charger. It fits the socket by your chair.'
+      gone:'Hugo empties the screws from his pockets. He leaves a little pile on each broken desk.',
+      stays:'Hugo gives you a spare phone charger. It fits by your chair.'
     }
   );
 })();
@@ -1094,306 +1103,306 @@ DECK.push(
     cards: [
       {
         title: 'The last dot',
-        body: 'Sales went up all week. Ellis left Friday blank because the shop is still open. The boss wants the graph now.',
+        body: 'The shop is still open. Ellis needs its last sale to finish his chart. Your boss wants it now.',
         alt: 'Ellis stands beside a rising line graph with its last dot missing.',
-        left: {text: 'Label Friday “still open.”', delta: [-4,4,7,-4], mark: null, echo: 'The shop sends its total at six.'},
-        right: {text: 'Report a missing number.', delta: [7,-5,-6,6], mark: 'Left sales report unfinished', echo: 'The warning arrives before the number.'}
+        left: {text: 'Write “shop still open.”', delta: [-4,4,7,-4], mark: null, echo: 'Ellis adds the last sale at six.'},
+        right: {text: 'Tell the boss Ellis is late.', delta: [7,-5,-6,6], mark: 'Late report', echo: 'Your report beats the last sale by a minute.'}
       },
       {
-        title: 'A slice of travel',
-        body: 'The boss puts a hand over the travel slice on Ellis’s spending chart. “Why didn’t Ellis show my trip?”',
+        title: 'Under your thumb',
+        body: 'Your boss points at Ellis’s chart. “Where’s my trip?” His thumb covers the cost.',
         alt: 'The boss covers a slice of Ellis’s pie chart with one hand.',
-        left: {text: '“Ellis left it out.”', delta: [9,-8,-3,8], mark: 'Left out travel costs', echo: 'The boss keeps one hand on the chart.'},
-        right: {text: '“It’s under your thumb.”', delta: [-7,5,5,-6], mark: null, echo: 'Paris takes up a quarter of the pie.'}
+        left: {text: '“Ellis hid the cost.”', delta: [9,-8,-3,8], mark: 'Hid travel costs', echo: 'The boss tells you to keep an eye on Ellis.'},
+        right: {text: '“Lift your thumb.”', delta: [-7,5,5,-6], mark: null, echo: 'There it is. Paris was expensive.'}
       },
       {
-        title: 'Yesterday on the wall',
-        body: 'The boss loads an old sheet into the projector. Ellis hands you the new one. Which sheet do you use to check his work?',
-        alt: 'An overhead projector shows old figures while Ellis holds a fresh sheet.',
+        title: 'Old numbers',
+        body: 'The boss puts yesterday’s numbers on the wall. Ellis gives you today’s sheet. Which one do you show?',
+        alt: 'The projector shows old numbers. Ellis holds the new sheet.',
         followup: {
-          title: 'A slide for HR',
-          body: 'HR asks for a slide to go with Ellis’s warning. The projector still holds last month’s figures. Ellis has today’s sheet in his hand.',
-          left: {text: 'Send today’s sheet.', delta: [-4,6,7,-8], mark: null, echo: 'HR can read the date in the corner.'},
-          right: {text: 'Copy the screen.', delta: [8,-6,-7,9], mark: 'Used old figures', echo: 'Last month goes on file as today.'}
+          title: 'Which sheet?',
+          body: 'HR wants to see Ellis’s work. Last month’s numbers are on the wall. You have his new sheet.',
+          left: {text: 'Send his new sheet.', delta: [-4,6,7,-8], mark: null, echo: 'HR checks the date and thanks Ellis.'},
+          right: {text: 'Send the old one as his work.', delta: [8,-6,-7,9], mark: 'Used old numbers', echo: 'You file the old sheet under today’s date.'}
         },
-        left: {text: 'Use the old sheet.', delta: [6,-4,-9,6], mark: 'Reported wrong totals', echo: 'Yesterday’s numbers fail today’s check.'},
-        right: {text: 'Use the new one.', delta: [-5,4,9,-4], mark: null, echo: 'The numbers match the till.'}
+        left: {text: 'Use the old sheet. Blame Ellis.', delta: [6,-4,-9,6], mark: 'Gave the wrong numbers', echo: 'Ellis sees the date. The boss sees your smile.'},
+        right: {text: 'Show today’s numbers.', delta: [-5,4,9,-4], mark: null, echo: 'The shop calls. Ellis got it right.'}
       }
     ],
-    gone: 'The boss asks for a graph of staff cuts. Someone gets a ruler and draws one long line down.',
-    stays: 'Ellis adds the last dot at six. Then he calls the shop to say thanks.'
+    gone: 'Ellis leaves his last chart on the wall. Your boss asks you to add one more job cut.',
+    stays: 'At six, Ellis adds the last dot. He calls the shop to thank them.'
   },
   {
     id: 'pilar', name: 'Pilar', role: 'Event planner',
     cards: [
       {
-        title: 'The big hall',
-        body: 'All twenty guests came. The boss booked a hall for two hundred. Which photo goes in Pilar’s report?',
+        title: 'Empty seats',
+        body: 'All 20 guests came. Your boss booked 200 seats. Which photo do you put in Pilar’s report?',
         alt: 'Rows of empty seats stretch behind Pilar in a large hall.',
-        left: {text: 'Show the empty rows.', delta: [8,-6,-4,6], mark: 'Poor turnout', echo: 'Twenty guests disappear behind a hundred chairs.'},
-        right: {text: 'Show the full guest table.', delta: [-5,6,5,-4], mark: null, echo: 'You can count all twenty faces.'}
+        left: {text: 'Show only the empty seats.', delta: [8,-6,-4,6], mark: 'Too few guests', echo: 'The boss thanks you for showing him the “real” crowd.'},
+        right: {text: 'Show all 20 guests.', delta: [-5,6,5,-4], mark: null, echo: 'One guest waves from the back.'}
       },
       {
-        title: 'One extra invite',
-        body: 'Pilar emailed every guest. A paper invitation is still on the printer. The boss points to it. “Did she forget someone?”',
+        title: 'One spare invite',
+        body: 'Pilar invited everyone by email. You find a spare paper invite. The boss asks if she forgot someone.',
         alt: 'Pilar finds one invitation left on the office printer.',
         followup: {
-          title: 'The guest list',
-          body: 'HR finds the invitation beside Pilar’s warning. The guest has already said yes by email. What do you put in her file?',
-          left: {text: 'Add the guest’s reply.', delta: [-4,5,6,-8], mark: null, echo: 'The guest even asked for a window seat.'},
-          right: {text: 'Add the unsent paper invite.', delta: [7,-6,-3,9], mark: 'Guest never invited', echo: 'The guest arrives with a plus-one.'}
+          title: 'One guest said yes',
+          body: 'HR has Pilar’s spare invite. You have the guest’s email. It says “See you there!” What do you send?',
+          left: {text: 'Send the guest’s email.', delta: [-4,5,6,-8], mark: null, echo: 'The guest even asked for a seat by the window.'},
+          right: {text: 'Send just the spare invite.', delta: [7,-6,-3,9], mark: 'Left a guest out', echo: 'The guest walks in while HR writes the warning.'}
         },
-        left: {text: '“Everyone got the email.”', delta: [-3,5,5,-5], mark: null, echo: 'Pilar folds the spare into a place card.'},
-        right: {text: '“This one never went out.”', delta: [6,-7,-3,7], mark: 'Missed an invitation', echo: 'The spare copy becomes a missing guest.'}
+        left: {text: '“Everyone got an email.”', delta: [-3,5,5,-5], mark: null, echo: 'Pilar folds the spare invite into a paper bird.'},
+        right: {text: '“She forgot a guest.”', delta: [6,-7,-3,7], mark: 'Forgot a guest', echo: 'The boss tells Pilar to call a guest who is already here.'}
       },
       {
-        title: 'The birthday budget',
-        body: 'A huge cake rolls into the budget meeting. The boss ordered it for his birthday. Pilar signed at the door. Who ordered the cake?',
+        title: 'Who bought the cake?',
+        body: 'Your boss ordered a huge birthday cake. Pilar signed for it at the door. The bill comes to your desk.',
         alt: 'A tall birthday cake interrupts Pilar’s budget meeting.',
-        left: {text: '“You did, boss.”', delta: [-8,6,4,-5], mark: null, echo: 'He asks for a corner piece.'},
-        right: {text: '“Pilar signed for it.”', delta: [9,-6,-5,8], mark: 'Unplanned party costs', echo: 'Her name is on the bill. His is on the cake.'}
+        left: {text: 'Give the bill to the boss.', delta: [-8,6,4,-5], mark: null, echo: 'He asks for a corner piece.'},
+        right: {text: 'Put the bill in Pilar’s file.', delta: [9,-6,-5,8], mark: 'Bought a party cake', echo: 'Her name is on the bill. His name is on the cake.'}
       }
     ],
-    gone: 'Pilar leaves a box of place cards. At her goodbye lunch, someone forgets to set a place for her.',
+    gone: 'At Pilar’s goodbye lunch, you pass out the name cards. She has to stand.',
     stays: 'Pilar books a smaller room next time. Everyone stays for coffee.'
   },
   {
     id: 'gus', name: 'Gus', role: 'Night cleaner',
     cards: [
       {
-        title: 'Fresh footprints',
-        body: 'Gus mops the floor and puts out a sign. The boss walks straight past it in muddy shoes. What goes in the morning report?',
+        title: 'Muddy shoes',
+        body: 'Gus mops the floor. Your boss walks over it in muddy shoes. He asks you why it’s dirty.',
         alt: 'A line of muddy shoeprints crosses the floor beside Gus and his wet-floor sign.',
-        left: {text: '“Someone crossed the wet floor.”', delta: [-5,6,7,-4], mark: null, echo: 'The last print ends at the boss’s desk.'},
-        right: {text: '“Gus left the floor dirty.”', delta: [8,-8,-4,6], mark: 'Dirty floor', echo: 'Gus mops the same shoes off twice.'}
+        left: {text: '“Those are your footprints.”', delta: [-5,6,7,-4], mark: null, echo: 'The last print stops at the boss’s desk.'},
+        right: {text: '“Gus never cleaned it.”', delta: [8,-8,-4,6], mark: 'Left a dirty floor', echo: 'Gus gets back on his knees. You step around him.'}
       },
       {
-        title: 'The locked room',
-        body: 'You let Gus try every key on his ring. None opens the meeting room. The morning checklist asks why the room wasn’t cleaned.',
+        title: 'Behind the door',
+        body: 'The meeting room is locked. You watch Gus try every key. What do you write in your report?',
         alt: 'Gus holds a large key ring outside a locked meeting room.',
-        left: {text: '“Gus skipped this room.”', delta: [7,-6,-8,5], mark: 'Skipped meeting room', echo: 'Nobody orders the missing key.'},
-        right: {text: '“He needs the right key.”', delta: [-4,5,9,-4], mark: null, echo: 'A new key appears on the ring.'}
+        left: {text: '“Gus skipped the room.”', delta: [7,-6,-8,5], mark: 'Skipped a room', echo: 'You hand in the report. Gus keeps trying the keys.'},
+        right: {text: '“He needs a new key.”', delta: [-4,5,9,-4], mark: null, echo: 'Gus gets a key that fits.'}
       },
       {
-        title: 'Anyone seen Gus?',
-        body: 'Gus works while everyone sleeps. The boss asks the day team, “Has anyone seen him clean?” You saw him last night.',
+        title: 'The night shift',
+        body: 'Gus cleans at night. You saw him yesterday. The boss asks if you’ve ever seen Gus work.',
         alt: 'Gus cleans the office at night while the daytime staff sleep.',
         followup: {
-          title: 'Time of the check',
-          body: 'After Gus’s warning, the boss asks you to check his desk. Gus starts at ten tonight. When do you check?',
-          left: {text: 'At his shift start.', delta: [-6,8,6,-6], mark: null, echo: 'At ten, Gus waves through the glass.'},
-          right: {text: 'At ten this morning.', delta: [8,-7,-3,9], mark: 'Missing from shift', echo: 'The report is twelve hours early.'}
+          title: 'Ten at night',
+          body: 'Gus starts at ten tonight. The boss asks you to check if Gus is at work. When do you look?',
+          left: {text: 'At ten tonight.', delta: [-6,8,6,-6], mark: null, echo: 'Gus waves at you through the glass.'},
+          right: {text: 'At ten this morning.', delta: [8,-7,-3,9], mark: 'Missed his shift', echo: 'You mark him late. He starts in twelve hours.'}
         },
-        left: {text: '“I saw him last night.”', delta: [-4,7,4,-4], mark: null, echo: 'The boss learns when the night shift starts.'},
-        right: {text: '“Nobody here saw him.”', delta: [6,-8,-4,7], mark: 'No work seen', echo: 'Every clean desk agrees in silence.'}
+        left: {text: '“I saw him last night.”', delta: [-4,7,4,-4], mark: null, echo: 'The boss looks at the hours on Gus’s badge.'},
+        right: {text: '“I’ve never seen him work.”', delta: [6,-8,-4,7], mark: 'No work seen', echo: 'Gus cleaned your desk last night. You sign the report on it.'}
       }
     ],
-    gone: 'Gus takes his radio home. By Monday the note beside the full bins says, “Does anyone know who does these?”',
-    stays: 'Gus leaves your lost earring on your keyboard. He found it under the bins.'
+    gone: 'Gus takes his little radio home. That night the office is quiet. By Monday the bins are full.',
+    stays: 'Gus leaves your lost earring on your desk. He found it under a bin.'
   },
   {
     id: 'bea', name: 'Bea', role: 'Costume maker',
     cards: [
       {
-        title: 'One loose button',
-        body: 'Bea made the jacket the model is wearing. One button hangs loose. You have room for one photo in the show report.',
+        title: 'The loose button',
+        body: 'Bea made the model’s jacket. One button is loose. You can put one photo in the report.',
         alt: 'A model shows off Bea’s jacket beside a loose button.',
-        left: {text: 'Show only the button.', delta: [7,-7,-3,6], mark: 'Poor sewing', echo: 'The entire show fits inside one buttonhole.'},
-        right: {text: 'Show the whole jacket.', delta: [-5,6,6,-4], mark: null, echo: 'The loose button still shows.'}
+        left: {text: 'Take a photo of just the button.', delta: [7,-7,-3,6], mark: 'Bad sewing', echo: 'A whole week of sewing. You send one button.'},
+        right: {text: 'Show the whole jacket.', delta: [-5,6,6,-4], mark: null, echo: 'You can still see the button. You can see her work too.'}
       },
       {
-        title: 'The bow',
-        body: 'The designer takes a bow. Bea stands behind the curtain with her needle. The show program has one line left for the sewing credit.',
-        alt: 'The designer bows as Bea holds a needle beside the stage.',
-        left: {text: 'Print Bea’s name.', delta: [-6,8,4,-3], mark: null, echo: 'Bea saves a copy for her mum.'},
-        right: {text: 'Print the designer’s name.', delta: [8,-9,-3,6], mark: 'No sewing credit', echo: 'The designer asks Bea to sew on the award ribbon.'}
+        title: 'Who made it?',
+        body: 'The designer takes a bow. Bea is behind the curtain with her needle. Whose name do you print for the sewing?',
+        alt: 'The designer bows. Bea holds a needle beside the stage.',
+        left: {text: 'Print Bea’s name.', delta: [-6,8,4,-3], mark: null, echo: 'Bea keeps a copy for her mother.'},
+        right: {text: 'Give the designer Bea’s credit.', delta: [8,-9,-3,6], mark: 'No sewing credit', echo: 'He hands Bea his award ribbon. “Can you sew this on?”'}
       },
       {
-        title: 'Left shoe, right shoe',
-        body: 'Two different shoes sit under Bea’s outfit. The designer asked for two choices. The boss says, “One of those is wrong.”',
+        title: 'Two shoes',
+        body: 'The designer asked Bea to bring two shoes to choose from. Your boss sees them and asks why they don’t match.',
         alt: 'Bea’s outfit is laid out with two different shoes.',
         followup: {
-          title: 'A photo for the file',
-          body: 'HR wants to know if Bea mixed up the shoes. You have the photo and the designer’s note asking for two choices. What do you send?',
-          left: {text: 'Just the photo.', delta: [7,-6,-4,9], mark: 'Mixed up the shoes', echo: 'The two choices become one bad pair.'},
-          right: {text: 'Send the note too.', delta: [-4,6,6,-8], mark: null, echo: 'The designer picks the blue shoe.'}
+          title: 'The shoe photo',
+          body: 'HR asks if Bea got the shoes wrong. You have a photo. The designer’s note says, “Bring both shoes.”',
+          left: {text: 'Hide the note. Send the photo.', delta: [7,-6,-4,9], mark: 'Mixed up the shoes', echo: 'HR keeps the photo. The note stays in your pocket.'},
+          right: {text: 'Send the photo and the note.', delta: [-4,6,6,-8], mark: null, echo: 'The designer picks the blue shoe.'}
         },
-        left: {text: '“We asked for both.”', delta: [-5,5,7,-5], mark: null, echo: 'The boss tries each shoe against the jacket.'},
-        right: {text: '“Bea packed the wrong pair.”', delta: [7,-6,-6,7], mark: 'Packed wrong shoes', echo: 'Bea gets sent to find a third shoe.'}
+        left: {text: '“The designer asked for both.”', delta: [-5,5,7,-5], mark: null, echo: 'The boss tries each shoe with the jacket.'},
+        right: {text: '“Bea packed the wrong shoes.”', delta: [7,-6,-6,7], mark: 'Packed the wrong shoes', echo: 'Bea is sent back for a third shoe.'}
       }
     ],
-    gone: 'The boss catches a sleeve on the door. A dozen people watch the seam come apart. Nobody has a needle.',
-    stays: 'The night before the show, Bea sews a pocket into the jacket. The model finally has somewhere to put her key.'
+    gone: 'Bea takes her needles home. The boss tears his sleeve on the door. He still calls her name.',
+    stays: 'Bea sews a pocket into the jacket. The model slips her key inside.'
   },
   {
     id: 'theo', name: 'Theo', role: 'Trainer',
     cards: [
       {
-        title: 'One empty chair',
-        body: 'All eight trainees came. Someone set out nine chairs. The boss wants one number from Theo’s class. What do you count?',
+        title: 'The spare chair',
+        body: 'Theo invited eight people to class. All eight came. You see one spare chair. What do you report?',
         alt: 'Trainees raise their hands beside one empty chair in Theo’s class.',
-        left: {text: 'Count the raised hands.', delta: [-4,6,7,-3], mark: null, echo: 'Theo takes the questions one by one.'},
-        right: {text: 'Count the empty chair.', delta: [7,-6,-3,6], mark: 'Low class turnout', echo: 'A spare chair fails the class.'}
+        left: {text: '“All eight came.”', delta: [-4,6,7,-3], mark: null, echo: 'Eight people stay to ask Theo questions.'},
+        right: {text: '“Look at that empty seat.”', delta: [7,-6,-3,6], mark: 'People missed class', echo: 'One empty chair goes in his file. Eight people don’t.'}
       },
       {
-        title: 'The giant board',
-        body: 'The boss moved Theo into a tiny room. His board hides the practice table. Nobody in the back can see his hands. What do you suggest?',
+        title: 'The small room',
+        body: 'Your boss puts Theo in a tiny room. His board blocks the view from the back. What do you tell the boss?',
         alt: 'Theo’s board fills most of a tiny training room.',
-        left: {text: 'Put Theo on teaching review.', delta: [7,-7,-8,5], mark: 'Hard to follow', echo: 'Next week the board gets the same room.'},
-        right: {text: 'Give him the bigger room.', delta: [-7,5,9,-3], mark: null, echo: 'The back row sees the whole lesson.'}
+        left: {text: '“Theo is a bad teacher.”', delta: [7,-7,-8,5], mark: 'Bad teaching', echo: 'The boss asks you to check Theo again. Same room. Same board.'},
+        right: {text: '“He needs a bigger room.”', delta: [-7,5,9,-3], mark: null, echo: 'This time the back row can see.'}
       },
       {
-        title: 'Eyes closed',
-        body: 'The boss catches a nap during Theo’s class. At the end he asks, “Did Theo even cover the last part?” You heard it.',
+        title: 'The boss fell asleep',
+        body: 'Your boss slept through the end of Theo’s class. “Did he skip the last part?” You heard every word.',
         alt: 'The boss sleeps while Theo gives a lesson.',
         followup: {
-          title: 'The test question',
-          body: 'Theo has a warning. The boss slept through the lesson and got the last answer wrong. Whose mistake goes on the test sheet?',
-          left: {text: 'The boss’s mistake.', delta: [-8,6,6,-6], mark: null, echo: 'The boss quietly asks Theo for the answer.'},
-          right: {text: 'Theo’s teaching mistake.', delta: [9,-7,-6,8], mark: 'Failed to teach the lesson', echo: 'Theo gets homework. The boss gets coffee.'}
+          title: 'One wrong answer',
+          body: 'The boss slept in class and got the last question wrong. Whose name do you put next to the mistake?',
+          left: {text: 'Write the boss’s name.', delta: [-8,6,6,-6], mark: null, echo: 'The boss waits for everyone to leave. Then he asks Theo for help.'},
+          right: {text: 'Put the boss’s mistake on Theo.', delta: [9,-7,-6,8], mark: 'Taught the wrong answer', echo: 'Theo gets homework. The boss gets coffee.'}
         },
-        left: {text: '“You missed it.”', delta: [-7,5,5,-4], mark: null, echo: 'Theo shows him the last page.'},
-        right: {text: '“He skipped that part.”', delta: [8,-6,-6,7], mark: 'Skipped a lesson', echo: 'The whole class gets to hear it twice.'}
+        left: {text: '“You slept through it.”', delta: [-7,5,5,-4], mark: null, echo: 'Theo opens the book for him.'},
+        right: {text: '“Yes. Theo skipped it.”', delta: [8,-6,-6,7], mark: 'Skipped part of class', echo: 'Theo has to teach it again. The boss asks for coffee.'}
       }
     ],
-    gone: 'On the new starter’s first day, someone hands her Theo’s board. “It all used to make sense when he stood next to it.”',
-    stays: 'Theo leaves ten minutes for questions. The boss waits until everyone else has gone to ask his.'
+    gone: 'Theo takes his name off the classroom door. On Monday a new worker sits there with a notebook, waiting.',
+    stays: 'Theo stays late. The boss has one question he was too proud to ask in class.'
   },
   {
     id: 'eve', name: 'Eve', role: 'Illustrator',
     cards: [
       {
-        title: 'Red pencil',
-        body: 'The boss draws a red line across Eve’s poster to show where he wants a change. The client asks who drew the line.',
+        title: 'The red line',
+        body: 'Your boss draws a red line on Eve’s poster to show a change. The customer asks who drew it.',
         alt: 'A bright red pencil mark cuts across Eve’s poster.',
-        left: {text: '“It came from the boss.”', delta: [-6,6,7,-4], mark: null, echo: 'The client asks for the clean copy.'},
-        right: {text: '“It’s on Eve’s drawing.”', delta: [8,-7,-5,7], mark: 'Sent a messy drawing', echo: 'Eve gets her own poster back with a complaint.'}
+        left: {text: '“The boss drew it.”', delta: [-6,6,7,-4], mark: null, echo: 'The customer asks for a clean copy.'},
+        right: {text: '“Eve did it.”', delta: [8,-7,-5,7], mark: 'Sent a messy drawing', echo: 'Eve has to say sorry. Your boss keeps the pencil.'}
       },
       {
-        title: 'A name in the corner',
-        body: 'Eve’s drawing is half done. The boss signs the corner and leaves. Who gets the drawing credit in the next team email?',
+        title: 'His name, her work',
+        body: 'Eve draws the picture. Your boss walks past and signs it. You write the team email. Who gets the credit?',
         alt: 'The boss adds a signature to Eve’s unfinished drawing.',
-        left: {text: 'Use the boss’s signature.', delta: [10,-8,-4,6], mark: 'No drawing credit', echo: 'The only finished part is his name.'},
-        right: {text: 'Name Eve as the artist.', delta: [-7,8,5,-4], mark: null, echo: 'The team sends its questions to Eve.'}
+        left: {text: 'Call it the boss’s work.', delta: [10,-8,-4,6], mark: 'No credit for the drawing', echo: 'He thanks you. Eve still has to finish it.'},
+        right: {text: 'Call Eve the artist.', delta: [-7,8,5,-4], mark: null, echo: 'The team sends its questions to Eve.'}
       },
       {
-        title: 'Two kinds of blue',
-        body: 'One customer points to sky blue. The other wants navy. Eve waits for them to agree. The boss asks what’s holding up the poster.',
-        alt: 'Two customers point to different color swatches in front of Eve.',
+        title: 'Which blue?',
+        body: 'One customer wants light blue. One wants dark blue. Eve waits for them to agree. Your boss asks why she’s late.',
+        alt: 'Two customers point to different colors in front of Eve.',
         followup: {
-          title: 'Pick a shade',
-          body: 'HR asks why Eve changed the color again. The customers are still pointing at different blues. What goes in her file?',
-          left: {text: '“The customers disagree.”', delta: [-5,6,6,-7], mark: null, echo: 'The customers get one sheet to sign together.'},
-          right: {text: '“Eve keeps changing it.”', delta: [7,-6,-7,8], mark: 'Keeps changing the design', echo: 'Both customers initial different shades.'}
+          title: 'Blue again',
+          body: 'Eve changed the blue again. The two customers keep asking for different colors. HR asks you why.',
+          left: {text: '“The customers changed it.”', delta: [-5,6,6,-7], mark: null, echo: 'HR asks both customers to sign one sheet.'},
+          right: {text: '“Eve keeps getting it wrong.”', delta: [7,-6,-7,8], mark: 'Used the wrong color', echo: 'Two customers pick two blues. One artist gets the blame.'}
         },
-        left: {text: '“Eve can’t pick a color.”', delta: [6,-7,-7,6], mark: 'Held up the poster', echo: 'The boss gives Eve a deadline for choosing a customer.'},
-        right: {text: '“We need one answer.”', delta: [-5,5,8,-4], mark: null, echo: 'Eve gives them one pencil to share.'}
+        left: {text: '“Eve can’t pick a color.”', delta: [6,-7,-7,6], mark: 'Late poster', echo: 'The customers keep arguing. Eve gets the warning.'},
+        right: {text: '“The customers can’t agree.”', delta: [-5,5,8,-4], mark: null, echo: 'Eve puts one blue pencil in front of each customer.'}
       }
     ],
-    gone: 'The boss needs a new poster. He can draw his signature perfectly. The rest of the sheet stays white.',
-    stays: 'Eve hangs the finished poster by the door. The two customers take a photo together in front of it.'
+    gone: 'Eve leaves her pencils on her desk. The boss signs a clean sheet. He waits for the rest of the poster.',
+    stays: 'Eve hangs her poster by the door. Both customers stand in front of it for a photo.'
   },
   {
     id: 'ravi', name: 'Ravi', role: 'Stock clerk',
     cards: [
       {
-        title: 'The sealed crate',
-        body: 'Ravi counts ten boxes on the shelf. Five more are still in a sealed crate. The boss expects fifteen. What do you tell him?',
+        title: 'Five more boxes',
+        body: 'Ravi counts ten boxes on the shelf. You see five more in a crate. Your boss wants all fifteen.',
         alt: 'Ravi counts a shelf beside an unopened crate.',
-        left: {text: '“Five are in the crate.”', delta: [-3,5,8,-4], mark: null, echo: 'Ravi opens the crate. Fifteen.'},
-        right: {text: '“Ravi is five short.”', delta: [7,-6,-6,7], mark: 'Missing five boxes', echo: 'A hunt for five boxes begins beside five boxes.'}
+        left: {text: '“Five are in the crate.”', delta: [-3,5,8,-4], mark: null, echo: 'Ravi opens it and counts to fifteen.'},
+        right: {text: '“Ravi lost five boxes.”', delta: [7,-6,-6,7], mark: 'Lost five boxes', echo: 'You let Ravi search while you stand beside the crate.'}
       },
       {
         title: 'The missing stapler',
-        body: 'The storeroom stapler is missing. Its silver handle sticks out of the boss’s jacket. He asks if Ravi lost it.',
-        alt: 'A missing stapler pokes out of the boss’s jacket near Ravi.',
+        body: 'You see the office stapler in your boss’s pocket. He looks at Ravi. “Did he lose it?”',
+        alt: 'Ravi sees a stapler sticking out of the boss’s jacket.',
         followup: {
-          title: 'Sign for a stapler',
-          body: 'HR wants a name on the missing stapler form. Ravi looks after supplies. The stapler is still in the boss’s jacket. Whose name goes down?',
-          left: {text: 'Write Ravi’s name.', delta: [9,-8,-4,9], mark: 'Lost office supplies', echo: 'The boss staples Ravi’s form shut.'},
-          right: {text: 'Write the boss’s name.', delta: [-8,7,7,-7], mark: null, echo: 'The stapler comes back before lunch.'}
+          title: 'A name on the form',
+          body: 'HR wants a name for the missing stapler. You can still see it in your boss’s pocket. Who lost it?',
+          left: {text: 'Put Ravi’s name on it.', delta: [9,-8,-4,9], mark: 'Lost office supplies', echo: 'The boss uses the stapler on Ravi’s form.'},
+          right: {text: 'Put the boss’s name on it.', delta: [-8,7,7,-7], mark: null, echo: 'The stapler comes back before lunch.'}
         },
-        left: {text: '“Check your pocket.”', delta: [-7,6,6,-5], mark: null, echo: 'The boss pats the wrong pocket first.'},
-        right: {text: '“Ravi had it last.”', delta: [8,-7,-4,7], mark: 'Lost the stapler', echo: 'The boss signs the note and staples it.'}
+        left: {text: '“Check your pocket.”', delta: [-7,6,6,-5], mark: null, echo: 'The boss checks the wrong pocket first.'},
+        right: {text: '“Yes. Ravi had it last.”', delta: [8,-7,-4,7], mark: 'Lost the stapler', echo: 'Your boss writes Ravi a warning and staples it shut.'}
       },
       {
-        title: 'The red tag',
-        body: 'Ravi puts a red tag on one cracked jar. The other nineteen are fine. Does your report count the jar or the whole shelf?',
+        title: 'One cracked jar',
+        body: 'Ravi finds one cracked jar and marks it red. The other nineteen are fine. How many do you report?',
         alt: 'One red tag hangs on an otherwise full shelf beside Ravi.',
-        left: {text: 'Mark the whole shelf bad.', delta: [7,-5,-10,7], mark: 'A shelf of damaged stock', echo: 'Nineteen good jars get pulled.'},
-        right: {text: 'Mark just the jar.', delta: [-4,5,9,-4], mark: null, echo: 'Nineteen good jars stay on sale.'}
+        left: {text: '“The whole shelf is broken.”', delta: [7,-5,-10,7], mark: 'Broke a shelf of jars', echo: 'You watch Ravi pull nineteen good jars off the shelf.'},
+        right: {text: '“One jar is cracked.”', delta: [-4,5,9,-4], mark: null, echo: 'The other nineteen stay on sale.'}
       }
     ],
-    gone: 'Someone orders five new boxes. The order arrives just as somebody finally opens the old crate.',
-    stays: 'Ravi labels a spare drawer for the boss’s borrowed things. By Friday it needs a bigger label.'
+    gone: 'Ravi empties his locker. The boss opens the crate. All five boxes are there.',
+    stays: 'Ravi sets aside a drawer for things the boss borrows. By Friday it’s full.'
   },
   {
     id: 'dot', name: 'Dot', role: 'Receptionist',
     cards: [
       {
-        title: 'The bell rings',
-        body: 'A visitor rings the desk bell while Dot answers a call. You hear her say, “I’ll be right with you.” What do you tell the boss?',
+        title: 'The front desk',
+        body: 'Dot is on the phone when a visitor rings the bell. “I’ll be right with you,” she says. What do you tell the boss?',
         alt: 'A visitor waits near the bell while Dot speaks on the phone.',
-        left: {text: '“Dot ignored the bell.”', delta: [7,-7,-4,7], mark: 'Ignored a visitor', echo: 'The complaint is typed before Dot hangs up.'},
-        right: {text: '“She’s finishing a call.”', delta: [-4,6,6,-4], mark: null, echo: 'Dot hangs up and greets the visitor by name.'}
+        left: {text: '“Dot ignored the visitor.”', delta: [7,-7,-4,7], mark: 'Ignored a visitor', echo: 'You finish your complaint before Dot finishes her call.'},
+        right: {text: '“She’s helping someone else.”', delta: [-4,6,6,-4], mark: null, echo: 'Dot hangs up and greets the visitor by name.'}
       },
       {
-        title: 'One pair of hands',
-        body: 'Both desk phones ring. Three people wait in line. Dot asks you to take a phone. What do you do?',
-        alt: 'Two phones ring on Dot’s desk while visitors form a queue.',
+        title: 'Two phones',
+        body: 'Both phones ring. Three people are waiting. Dot asks you to take one call. What do you do?',
+        alt: 'Two phones ring on Dot’s desk. Visitors wait in line.',
         followup: {
-          title: 'The waiting time',
-          body: 'After Dot’s warning, the boss gives you a watch. The phones ring and the line grows. You can answer a phone or time the wait.',
-          left: {text: 'Answer a phone.', delta: [-4,8,9,-4], mark: null, echo: 'One caller thanks you. So does Dot.'},
-          right: {text: 'Report the long wait.', delta: [8,-8,-8,7], mark: 'Long wait at reception', echo: 'The watch works. The other phone keeps ringing.'}
+          title: 'The long wait',
+          body: 'Dot has a warning. The boss gives you a watch. Both phones ring. Dot asks you for help.',
+          left: {text: 'Answer the other phone.', delta: [-4,8,9,-4], mark: null, echo: 'One caller thanks you. So does Dot.'},
+          right: {text: 'Let them wait. Report Dot.', delta: [8,-8,-8,7], mark: 'Kept people waiting', echo: 'You stop the watch. The phone keeps ringing.'}
         },
-        left: {text: 'Take the second phone.', delta: [-5,9,8,-3], mark: null, echo: 'Dot works through the line.'},
-        right: {text: 'Count the missed calls.', delta: [7,-8,-9,5], mark: 'Missed front desk calls', echo: 'You get an exact count. Nobody gets an answer.'}
+        left: {text: 'Pick up a phone.', delta: [-5,9,8,-3], mark: null, echo: 'Dot helps the next person in line.'},
+        right: {text: 'Let it ring. Blame Dot.', delta: [7,-8,-9,5], mark: 'Missed calls', echo: 'Dot misses a call. You finally have something to write.'}
       },
       {
-        title: 'Flowers for the desk',
-        body: 'A visitor sends Dot flowers for finding his lost bag. The boss takes the bouquet. Who gets the thank-you in the office news?',
-        alt: 'The boss picks up a thank-you bouquet from Dot’s desk.',
-        left: {text: '“The boss found the bag.”', delta: [9,-8,-3,6], mark: 'No credit for helping', echo: 'Dot finds a vase for him too.'},
-        right: {text: '“Dot found the bag.”', delta: [-6,8,5,-5], mark: null, echo: 'The visitor calls to thank her again.'}
+        title: 'Flowers for Dot',
+        body: 'Dot found a visitor’s bag. He sends flowers to thank her. The boss picks them up. Who do you thank in the team email?',
+        alt: 'The boss picks up flowers from Dot’s desk.',
+        left: {text: 'Thank the boss for finding it.', delta: [9,-8,-3,6], mark: 'No credit for helping', echo: 'The boss asks Dot to find him a vase too.'},
+        right: {text: 'Thank Dot for finding it.', delta: [-6,8,5,-5], mark: null, echo: 'The visitor calls Dot to thank her himself.'}
       }
     ],
-    gone: 'The desk bell rings. From three rooms away, everyone waits for Dot to answer it.',
-    stays: 'Dot knows which phone a caller needs before they finish asking. She puts the flowers beside that one.'
+    gone: 'Dot leaves her name tag on the desk. The boss rings the bell for her one more time.',
+    stays: 'Dot puts her flowers between the two phones. The next caller knows her name.'
   },
   {
     id: 'kit', name: 'Kit', role: 'Courier',
     cards: [
       {
         title: 'The flat tire',
-        body: 'Kit’s front tire is flat. He shows you the urgent envelope. The boss asks why it’s still here.',
-        alt: 'Kit holds an urgent envelope beside a bicycle with a flat tire.',
-        left: {text: '“His bike needs air.”', delta: [-4,6,8,-3], mark: null, echo: 'Someone lends Kit a pump.'},
-        right: {text: '“Kit hasn’t left yet.”', delta: [7,-6,-7,6], mark: 'Late with urgent mail', echo: 'The boss sends a warning. It gets there first.'}
+        body: 'Kit has a flat tire and an urgent letter. You saw the tire. Your boss asks why the letter is still here.',
+        alt: 'Kit holds a letter next to his bike. The front tire is flat.',
+        left: {text: '“Kit needs a bike pump.”', delta: [-4,6,8,-3], mark: null, echo: 'Someone lends Kit a pump.'},
+        right: {text: '“Kit is wasting time.”', delta: [7,-6,-7,6], mark: 'Late with a letter', echo: 'The boss sends Kit a warning. It gets there first.'}
       },
       {
-        title: 'Six flights',
-        body: 'The lift is closed. Kit carries the boxes up six flights. The boss checks his time against last week, when the lift worked.',
+        title: 'Six floors',
+        body: 'The elevator is broken. Kit carries boxes up six floors. The boss asks why he took longer than last week.',
         alt: 'Kit carries parcels up the stairs beside a closed elevator.',
-        left: {text: 'Keep last week’s time limit.', delta: [8,-7,-7,7], mark: 'Slow deliveries', echo: 'Every flight adds another minute to the file.'},
-        right: {text: 'Count the stair time.', delta: [-5,7,8,-4], mark: null, echo: 'Kit can put the heavy boxes down between floors.'}
+        left: {text: '“Kit is getting slow.”', delta: [8,-7,-7,7], mark: 'Slow deliveries', echo: 'You mark him late while he catches his breath.'},
+        right: {text: '“He had to take the stairs.”', delta: [-5,7,8,-4], mark: null, echo: 'Kit gets time to put the boxes down.'}
       },
       {
         title: 'Sign here',
-        body: 'Kit brings the parcels to the right desk. The customer takes them but won’t sign. The boss asks if Kit made the delivery.',
+        body: 'You see a customer take Kit’s boxes. The customer won’t sign for them. Your boss asks if they came.',
         alt: 'A customer refuses to sign as Kit stands beside a stack of deliveries.',
         followup: {
-          title: 'An empty line',
-          body: 'HR checks Kit’s delivery sheet. The signature line is empty. You saw the customer take every box. What do you write?',
-          left: {text: '“I saw the boxes arrive.”', delta: [-6,8,7,-8], mark: null, echo: 'Your name fills the witness line.'},
-          right: {text: '“No proof of delivery.”', delta: [8,-7,-6,9], mark: 'Delivery unconfirmed', echo: 'The customer opens the boxes during your call.'}
+          title: 'No signature',
+          body: 'The customer took every box. Kit’s form still has no signature. HR asks what you saw.',
+          left: {text: '“I saw Kit deliver them.”', delta: [-6,8,7,-8], mark: null, echo: 'You sign your name under Kit’s.'},
+          right: {text: '“I saw nothing.”', delta: [8,-7,-6,9], mark: 'No proof of delivery', echo: 'You hang up. The customer opens the first box.'}
         },
-        left: {text: '“No signature. No delivery.”', delta: [7,-7,-8,7], mark: 'Undelivered parcels', echo: 'A second set of boxes goes to the same desk.'},
-        right: {text: '“I saw them arrive.”', delta: [-5,7,7,-5], mark: null, echo: 'The boss crosses the boxes off the list.'}
+        left: {text: '“Kit never delivered them.”', delta: [7,-7,-8,7], mark: 'Didn’t deliver the boxes', echo: 'The boss sends him back with a second load.'},
+        right: {text: '“I saw the customer take them.”', delta: [-5,7,7,-5], mark: null, echo: 'The boss crosses the boxes off his list.'}
       }
     ],
-    gone: 'Kit turns in his keys. His last envelope waits in the outbox. It holds the paperwork for his own goodbye card.',
-    stays: 'Kit comes back down the stairs with an empty bag. On his way out, he holds the door for the next courier.'
+    gone: 'Kit hands in his keys. The boss gives him one last letter to deliver. It has Kit’s name on it.',
+    stays: 'Kit comes back with an empty bag. He holds the door for the next driver.'
   }
 );
 
@@ -1402,9 +1411,9 @@ const Game = (() => {
   const legacyWeeks = { quick: 1, season: 6, audit: 3 };
 
   const policies = [
-    { name: 'Open Door', description: 'A clean report earns 4 extra trust points. A bad report costs 2 more.' },
-    { name: 'Rush Orders', description: 'When work goes up, gain 3 extra boss points. When it falls, lose 3.' },
-    { name: 'Paper Trail', description: 'A bad report adds 3 extra HR points. A clean report removes 3.' }
+    { name: 'Team rule', description: 'A bad note costs 2 extra Team points. A clean report adds 4.' },
+    { name: 'Boss rule', description: 'When Work goes up, Boss gains 3 extra points. When Work goes down, Boss loses 3.' },
+    { name: 'HR rule', description: 'A bad note adds 3 extra HR risk points. A clean report takes 3 off.' }
   ];
 
   const jobLoss = [
@@ -1541,8 +1550,8 @@ const Game = (() => {
         if (week + 1 === setup.weeks.length) {
           stage = 'end';
           win = fired.length >= goal;
-          reason = win ? 'Your boss says, “Great teamwork.” Then you count the empty chairs.'
-            : 'The boss wanted twelve empty chairs. Now she points to yours.';
+          reason = win ? 'You take the best chair from the empty desks. The boss calls it your bonus.'
+            : 'The boss counts the names on your list. “Too few.” Then the boss writes yours.';
         } else {
           // Later in the campaign the team gets less time to recover between reviews.
           const nextWeek = week + 2;
@@ -1789,7 +1798,7 @@ const Game = (() => {
       id('left-answer').textContent = v.card.left.text;
       id('right-answer').textContent = v.card.right.text;
     } else if (isReview) {
-      id('title').textContent = v.person.name + (dismissed ? ' is fired.' : ' stays.');
+      id('title').textContent = dismissed ? 'You got ' + v.person.name + ' fired.' : v.person.name + ' stays.';
       id('story').textContent = v.reason;
       id('marks').textContent = v.marks.length ? 'Your notes · ' + v.marks.join(' / ') : 'No bad notes.';
       id('advance').textContent = v.week === v.weeks ? 'Meet the boss' : 'Next week';
@@ -1798,8 +1807,8 @@ const Game = (() => {
       id('story').textContent = v.reason;
       const bests = record.bests || (record.bests = {});
       if (v.win) bests.campaign = Math.max(bests.campaign || 0, v.fired.length);
-      id('marks').textContent = 'People fired · ' + v.fired.length + ' / ' + v.weeks +
-        (bests.campaign ? '   ·   Best win · ' + bests.campaign : '');
+      id('marks').textContent = v.fired.length + ' of ' + v.weeks + ' coworkers fired' +
+        (bests.campaign ? '   ·   Best ' + bests.campaign : '');
       const team = id('verdict-team');
       team.replaceChildren();
       const seen = new Set([...v.reviewed, v.person.id]);
