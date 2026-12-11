@@ -1947,14 +1947,26 @@ const Game = (() => {
 (() => {
   'use strict';
   const id = key => document.getElementById(key);
-  const storeKey = 'fire-them.office.v1';
+  const storeKey = 'fire-them.office.v2';
+  const previousStoreKey = 'fire-them.office.v1';
   const labels = ['Boss support', 'Team trust', 'Work done', 'HR risk'];
   const days = ['Monday', 'Wednesday', 'Friday'];
   const card = id('game-card');
   const preview = id('swipe-preview');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let record = {};
-  try { record = JSON.parse(localStorage.getItem(storeKey)) || {}; } catch {}
+  try {
+    // The new campaign starts fresh. Older tabs can only write to the retired key.
+    const saved = localStorage.getItem(storeKey);
+    const previous = localStorage.getItem(previousStoreKey);
+    if (previous !== null) localStorage.removeItem(previousStoreKey);
+    if (saved !== null) {
+      record = JSON.parse(saved) || {};
+    } else if (previous && JSON.parse(previous)?.posterPaused === true) {
+      record = { posterPaused: true };
+      localStorage.setItem(storeKey, JSON.stringify(record));
+    }
+  } catch {}
   if (typeof record !== 'object' || Array.isArray(record)) record = {};
   let state = Game.restore(record.run);
   let current = null;
