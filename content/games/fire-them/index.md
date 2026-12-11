@@ -22,6 +22,6 @@ You’re an office worker trying to get 12 coworkers fired. Ben plays chess at l
 
 ## How to play
 
-Each week you report on one coworker. Swipe left or right to pick your reply. You can also tap a reply or use the arrow keys. Two bad notes and the boss fires that person on Friday.
+Swipe left or right, tap a reply or use the arrow keys. Each coworker comes up three times, with other people in between. After their third card, the boss fires them if they have at least two bad notes.
 
 Keep your job for 24 weeks and get at least 12 coworkers fired. If Boss, Team or Work drops to 0, or HR risk reaches 100, you’re fired too.
