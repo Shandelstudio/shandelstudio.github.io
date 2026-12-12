@@ -28,11 +28,7 @@ button:hover{filter:brightness(1.075)}
 .tool{display:grid;place-items:center;background:var(--paper);height:46px;min-width:46px;padding:0 5px;border:2.5px solid var(--ink);border-radius:60%;box-shadow:2px 3px var(--ink)}
 .tool svg,.symbol{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 #language{border-radius:28px;min-width:73px;font-size:17px;font-weight:850;padding-inline:13px}
-#target{position:absolute;width:58px;height:62px;transform:translate(-50%,-56%);animation:bounce 1.4s infinite ease-in-out;pointer-events:none}
-#target svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 3px 0 #162e30)}
-#target.outside .arrow path{d:path("M26 51 40 88 54 51")}
-#target .arrow{transform-origin:40px 40px}
-@keyframes bounce{50%{margin-top:-6px}}
+
 #brief{position:absolute;bottom:calc(var(--safe) + 9px);width:min(900px,88vw);left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);box-shadow:5px 6px var(--ink);min-height:101px;display:flex;gap:20px;align-items:center;padding:15px 19px 15px 0;border-radius:8px 20px 8px 20px;pointer-events:none}
 #brief:lang(fa){padding:15px 0 15px 19px}
 #portrait{position:relative;margin-inline-start:14px;display:block;flex:none;width:100px;height:78px}
@@ -86,7 +82,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 @media(max-width:680px){
   #logo{width:45vw;max-width:245px}
   #tools{gap:6px}.tool{min-width:40px;height:40px}#language{font-size:14px;min-width:54px;padding-inline:7px}
-  .tool svg{width:22px;height:22px}#target{width:53px;height:57px}
+  .tool svg{width:22px;height:22px}
   #brief,#brief:lang(fa){bottom:var(--safe);width:calc(100% - 30px);padding:15px 12px 12px;display:grid;grid-template-columns:70px 1fr;gap:10px 13px}
   #portrait{margin:0;width:65px;height:59px}
   #speaker{font-size:12px;padding-inline:7px}
@@ -110,14 +106,14 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
   #brief,#brief:lang(fa){width:90vw;min-height:58px;bottom:12px;gap:10px;display:flex;padding:5px 9px}
   #portrait{width:50px;height:48px;margin:0}#speaker{display:none}
   #dialogue,#job{font-size:14px}
-  #target{width:52px;height:55px}
+
   #act{font-size:14px;min-height:40px;padding:7px 10px 9px}
   #tools{gap:5px}#language{min-width:50px;font-size:14px}
   h1{font-size:22px}#panel{padding:14px 12px 13px}#sub,#note{font-size:14px;margin:4px}
   #actions{margin-top:8px}#actions button{min-height:34px;padding:6px 10px 8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#game.home :is(#roster,#logo,#menu,#brief,#target,#act,#hint),#game:not(.home) #homeActions{display:none}
+#game.home :is(#roster,#logo,#menu,#brief,#act,#hint),#game:not(.home) #homeActions{display:none}
 #game.home #office{cursor:default}
 #game.home #tools{top:max(13px,env(safe-area-inset-top));right:max(13px,env(safe-area-inset-right))}
 #homeActions{position:absolute;width:100%;display:flex;align-items:center;justify-content:center;gap:18px;bottom:max(5.5vh,env(safe-area-inset-bottom));direction:ltr}
@@ -168,9 +164,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 #board :disabled,#actions :disabled{cursor:default;opacity:.68}
 #panel[data-kind=staff]{max-width:510px}
 #panel[data-kind=staff] #sub{margin:6px auto;font-size:16px}
-#panel[data-kind=lift] #actions,#panel[data-kind=tray] #actions{display:grid;gap:9px}
-#panel[data-kind=lift] #actions button{font-size:17px;min-height:40px;padding:8px 10px}
-#panel[data-kind=lift] #art{max-width:370px;margin:auto}
+#panel[data-kind=tray] #actions{display:grid;gap:9px}
 #panel[data-kind=incident] #art{cursor:pointer}
 #panel[data-kind=interview] #actions{display:grid;gap:10px;width:100%}
 #panel[data-kind=interview] #actions button{font-size:clamp(16px,1.7vw,19px);text-align:start;text-wrap:pretty;padding:10px 14px;border-inline-start:9px solid var(--red)}
@@ -178,7 +172,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 #panel[data-kind=interview] #art{cursor:default;max-width:465px;margin:auto}
 #panel[data-kind=interview] #sub{font-weight:840}
 #panel[data-kind=duty] #art{cursor:pointer}
-#panel[data-kind=rules] #art,#panel[data-kind=loss] #art,#panel[data-kind=lift] #art{cursor:default}
+#panel[data-kind=rules] #art,#panel[data-kind=loss] #art{cursor:default}
 #warningNote{padding:6px 9px;background:#ffe0ae;border:2px solid var(--rust);border-radius:6px;color:#802819;font-size:16px;font-weight:900;margin:10px auto 2px}
 #panel[data-kind=loss]{background:#f9ddad}
 #panel[data-kind=tray] #sub,#panel[data-kind=rules] #sub{white-space:pre-line}
@@ -201,6 +195,18 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
   #statusBar .symbol{width:14px;height:14px}
 }
 @media(max-height:440px) and (max-width:655px){#statusBar{top:calc(var(--top) + 45px);right:var(--gap)}}
+#panel[data-kind=map] #art{cursor:default}
+#panel[data-kind=map] #actions button[aria-pressed=true]{background:var(--sun)}
+#panel[data-kind=dismissed]{background:#ffdfa6}
+#panel[data-kind=dismissed] #note{font-size:clamp(22px,4vw,32px);font-weight:960}
+#panel[data-kind=tape] #actions,#panel[data-kind=duty] #actions{display:grid;gap:8px}
+#panel[data-kind=tape] #actions button,#panel[data-kind=duty] #actions button{font-size:clamp(15px,1.5vw,18px);padding-block:8px 10px}
+#panel[data-kind=duty] #art{max-width:495px;margin:auto}
+#panel[data-kind=tape] #art,#panel[data-kind=rejected] #art{max-width:428px;margin:auto}
+#game:not(.home) #logo{width:clamp(119px,18vw,246px)}
+#game:not(.home) #hint{display:none}
+#panel[data-kind=tour] #sub{font-size:clamp(18px,1.75vw,22px);font-weight:830}
+@media(max-width:420px){#game:not(.home) #logo{width:36vw}}
 </style>
 </head>
 <body>
@@ -209,7 +215,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <img id="logo" alt="Fire Them!" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDkzIiBoZWlnaHQ9IjE2OCIgdmlld0JveD0iMCAwIDQ5MyAxNjgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRmlyZSBUaGVtISIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbC1ydWxlPSJldmVub2RkIj4KICA8ZGVmcz4KICAgIDxwYXRoIGlkPSJib3dsIiBkPSJNNDQgNjkgTDQ4IDc2IFEzMiA5OSAxMSA5MSBDLTggODIgMCA0NSAyNCA0MCBDNTAgMzMgNTIgNjggMTcgNzIgUTIyIDg5IDQ0IDY5WiIvPgogICAgPHBhdGggaWQ9ImNvdW50ZXIiIGQ9Ik0xNiA2NCBDMTYgNTYgMjEgNDcgMjcgNDcgQzM2IDQ3IDMwIDU5IDE2IDY0WiIvPgogICAgPGcgaWQ9ImxldHRlcnMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwIDQyKSByb3RhdGUoLTQuOCkgc2tld1goLTEwKSBzY2FsZSguODk5IDEpIj4KICAgICAgPCEtLSBGaXJlIC0tPgogICAgICA8cGF0aCBkPSJNMCAzMCBDNSAxMSAxMSA2IDI3IDYgUTY0IDQgODIgMSBRNzggMTcgNjQgMTkgTDQ3IDIzIEw0NSA0MyBMNTUgNDAgUTUzIDU2IDQzIDU3IEwzOSA4OCBRMzcgOTcgMTcgOTkgTDIwIDYwIEw2IDYxIFE5IDQ3IDIxIDQ2IEwyMyAyNiBRMTEgMjYgMCAzMFoiLz4KICAgICAgPHBhdGggZD0iTTY2IDUyIFE3NiA1MSA4NSA0OCBMODIgNzcgUTgxIDg0IDg4IDc3IEw4NyA4NyBDNzYgMTAyIDU4IDk4IDYyIDc4WiBNNjggMzQgQzcwIDIxIDkyIDIwIDg4IDM0IEM4NSA0NiA2NSA0OSA2OCAzNFoiLz4KICAgICAgPHBhdGggZD0iTTk0IDk0IEw5OCA0NiBRMTA2IDQ2IDExNSA0MCBMMTE0IDUzIFExMjYgMzMgMTMyIDQxIEMxMzYgNDUgMTMwIDU3IDEyNyA2MSBRMTI1IDU1IDEyMiA1NyBRMTE4IDU4IDExNSA3MCBMMTEzIDkyIFExMDUgOTEgOTQgOTRaIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2Jvd2wiIHg9IjEzNyIvPgogICAgICA8IS0tIFRoZW0hIC0tPgogICAgICA8cGF0aCBkPSJNMTk5IDM1IEMyMDEgMTYgMjExIDEwIDIzMyAxMCBRMjcwIDEwIDMwNSA0IFEyOTkgMjIgMjg3IDIzIEwyNTUgMjcgTDI1MSA4NSBRMjQ4IDk1IDIyOSA5NiBMMjMwIDI5IFEyMDkgMjkgMTk5IDM1WiIvPgogICAgICA8cGF0aCBkPSJNMjYxIDk0IEwyNjYgMzUgUTI3NSAzNSAyODYgMzEgTDI4MyA1MiBRMjkxIDM4IDMwNiA0MCBDMzI2IDQxIDMwNCA4MSAzMTQgNzggTDMxOSA3NSBMMzE4IDg1IEMzMTIgOTQgMzAyIDk3IDI5NSA5MCBRMjg5IDg1IDI5NiA2MCBDMjk4IDQ5IDI4MyA2NSAyODIgNzIgTDI4MCA5MSBRMjcyIDkxIDI2MSA5NFoiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjYm93bCIgeD0iMzI1Ii8+CiAgICAgIDxwYXRoIGQ9Ik0zODAgOTQgTDM4MyA0NSBRMzkxIDQ1IDQwMSA0MCBMNDAwIDUzIEM0MDcgMzkgNDI3IDMzIDQyOSA1MSBDNDM5IDM1IDQ2MiAzNSA0NTggNTIgUTQ1MSA4NiA0NTcgNzggTDQ2NCA3MSBMNDYzIDgyIEM0NjAgOTQgNDM5IDEwMCA0MzYgODYgUTQzNCA4MiA0MzggNjIgQzQ0MyA0NSA0MjcgNjEgNDI3IDcyIEw0MjUgOTEgUTQxMyA5MSA0MDYgOTQgTDQwOSA2MSBDNDExIDQ2IDQwMCA2MiA0MDAgNzMgTDM5OSA5MSBRMzkwIDkxIDM4MCA5NFoiLz4KICAgICAgPHBhdGggZD0iTTQ3NiA2NCBMNDgyIDkgTDUxMiA1IEw0OTIgNjAgWiBNNDcyIDg1IEM0NzMgNjkgNTAwIDY1IDQ5NSA4NCBDNDkyIDk1IDQ3MSAxMDAgNDcyIDg1WiIvPgogICAgICA8cGF0aCBkPSJNNDIgMTE0IFE2NyA5OSAxMzcgMTAxIFEzMzkgMTA3IDQ3MyAxMDAgUTM5MyAxMTggMTkwIDExNyBRODIgMTE1IDQyIDExNFoiLz4KICAgIDwvZz4KICA8L2RlZnM+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgeD0iMiIgeT0iNSIgZmlsbD0iIzE2MmUzMCIgc3Ryb2tlPSIjMTYyZTMwIiBzdHJva2Utd2lkdGg9IjE0Ii8+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgZmlsbD0iIzE2MmUzMCIgc3Ryb2tlPSIjMTYyZTMwIiBzdHJva2Utd2lkdGg9IjEzIi8+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgZmlsbD0iI2ZmZWRjNCIgc3Ryb2tlPSIjZmZlZGM0IiBzdHJva2Utd2lkdGg9IjgiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNsZXR0ZXJzIiBmaWxsPSIjY2Q0MDJhIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgNDIpIHJvdGF0ZSgtNC44KSBza2V3WCgtMTApIHNjYWxlKC44OTkgMSkiPgogICAgPHVzZSB4bGluazpocmVmPSIjY291bnRlciIgeD0iMTM3IiBmaWxsPSIjZmZlZGM0Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNjb3VudGVyIiB4PSIzMjUiIGZpbGw9IiNmZmVkYzQiLz4KICAgIDxwYXRoIGZpbGw9IiMxNjJlMzAiIHN0cm9rZT0iIzE2MmUzMCIgc3Ryb2tlLXdpZHRoPSIxLjQiIGQ9Ik0xMzQgMTggUTE1NCAxNyAxNTUgLTkgUTE1NiAxNiAxNzUgMTYgUTE1NSAxNyAxNTUgMzIgUTE1NCAxOCAxMzQgMThaIi8+CiAgICA8cGF0aCBmaWxsPSIjZWRhOTM1IiBzdHJva2U9IiNlZGE5MzUiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTk5IDIwIFExMTIgMTkgMTEzIDYgUTExNSAxOCAxMjYgMTggUTExNCAyMCAxMTQgMzIgUTExMiAyMCA5OSAyMFoiLz4KICAgIDxwYXRoIGZpbGw9IiNlZGE5MzUiIHN0cm9rZT0iI2VkYTkzNSIgc3Ryb2tlLXdpZHRoPSIxLjMiIGQ9Ik0zMzIgMTcgUTM1MSAxNSAzNTcgLTQgUTM1NCAxNSAzNzUgMTQgUTM1NSAxNyAzNTIgMzEgUTM1MSAxNSAzMzIgMTdaIi8+CiAgICA8cGF0aCBmaWxsPSIjMTYyZTMwIiBzdHJva2U9IiMxNjJlMzAiIHN0cm9rZS13aWR0aD0iMS4yIiBkPSJNNTAzIDk3IFE1MTYgOTUgNTE5IDc5IFE1MTkgOTIgNTM1IDk0IFE1MTggOTYgNTE4IDExMiBRNTE2IDk3IDUwMyA5N1oiLz4KICAgIDxwYXRoIGZpbGw9IiNlZGE5MzUiIGQ9Ik0xNjQgMTEzIFEzNDkgMTEyIDQ0MSAxMDQgUTM4MyAxMTYgMTY0IDExM1oiLz4KICAgIDxwYXRoIGZpbGw9IiNmZmQyOGMiIGQ9Ik04IDIxIFExNCAxMSAyNyAxMCBMNjIgNyBRMTQgMTIgOCAyMVogTTIwOSAyMyBRMjEyIDE1IDIzNiAxNCBMMjc3IDEyIFEyMjYgMTUgMjA5IDIzWiBNNDg1IDEzIEw0ODggMTIgTDQ4MSA1MloiLz4KICA8L2c+Cjwvc3ZnPgo=">
 <div id="homeActions"><button class="primary" id="play">Play</button><button class="secondary" id="over" hidden>Start over</button></div>
 <nav id="statusBar" hidden>
-<button id="floorBtn"><svg class="symbol" viewBox="0 0 24 24"><path d="m3 10 6-6 6 6m-6-5v14m0-5 6 6 6-6m-6-9v14"/></svg><span id="floorName"></span></button>
+<button id="floorBtn"><svg class="symbol" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg><span id="floorName"></span></button>
 <button id="roster"><svg viewBox="0 0 26 24" class="symbol"><path d="M2 4h22v17H2Z M6 16q3-6 6 0 M15 10h5M15 14h5"/><circle cx="9" cy="10" r="2"/></svg><span id="count"></span></button>
 <button id="backlog"><svg class="symbol" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5v8H3zM5 13V6h12v7M9 3h11v10M8 10h6"/></svg><span id="load"></span></button>
 <button id="cautions"><svg class="symbol" viewBox="0 0 24 24"><path d="M12 2 1 21h22ZM12 9v5m0 3v.5"/></svg><span id="flags"></span></button>
@@ -219,7 +225,6 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <button class="tool" id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="soundWave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
 <button class="tool" id="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </div>
-<div id="target" aria-hidden="true" hidden><svg viewBox="0 0 80 80"><g class="arrow"><path d="M29 55 40 79 51 55" fill="#162e30"/></g><path fill="#c53422" stroke="#162e30" stroke-width="3" d="m40 3 7 10 12-6 1 14 14 1-6 12 10 7-11 7 6 12-14-1-1 12-12-6-7 10-7-10-12 6-1-13-13 1 6-12-10-7 11-7-6-12 13-1 2-13 12 6Z"/><path fill="#ffefbe" d="m35 19 14 1-6 25-8-1Zm-2 29h10l-1 10H32Z"/></svg></div>
 <button class="primary" id="act" hidden></button>
 <section id="brief">
 <div id="portrait"><canvas id="face" width="260" height="260"></canvas><span id="speaker"></span></div>
@@ -1734,7 +1739,13 @@ function pattern(c,x,y,w,h,col,step=5,dot=1.3){
     c.beginPath();c.arc(x+b,y+a,dot,0,PI*2);c.fill();
   }
 }
-const size=780,wall=272;
+const size=780,wall=272,officeWidth=size*2;
+// Pairs of adjoining bays share a wide, unobstructed tiled aisle.
+function zoneOf(p){return (p.u>=size?1:0)+(p.v>=size?2:0)}
+function zonePoint(index,u,v){return {u:u+size*(index&1),v:v+size*(index>>1)}}
+function bayPoint(zone,u,v){return zone===2?zonePoint(zone,v,u):zonePoint(zone,u,v)}
+function officeExit(zone){return bayPoint(zone,352,25)}
+function clockPoint(zone){return bayPoint(zone,524,0)}
 const officePaint=[
   {left:'#96baa1',right:'#edd293',lower:'#50796a',wood:'#a2623f',moulding:'#b8703a',light:sky,far:'#6a9991',near:'#4e7d77',blind:'#cfad67',sign:'#ad3527'},
   {left:'#e5c4b8',right:'#efceb5',lower:'#685364',wood:'#6e4159',moulding:'#97464d',light:'#f1c59f',far:'#b17e79',near:'#695568',blind:'#cd8e7c',sign:'#87394d'},
@@ -1800,14 +1811,14 @@ function atomicClock(c,x,y){
   line(c,[-16,-8,0,0,15,-19],ink,4);line(c,[3,-6,-10,22],scarlet,2);oval(c,0,0,4,4,scarlet,ink,1);
   c.restore();
 }
-function wallAd(c,x,gone=false){
+function wallAd(c,x){
   c.save();c.translate(x,-249);c.scale(.91,.91);
   rect(c,6,6,158,169,'#162e3060');
   rect(c,0,0,158,169,'#b66b38',ink,4);
   rect(c,4,4,150,161,cream,ink,2);
   c.beginPath();c.rect(8,8,142,153);c.clip();
   rect(c,8,8,142,153,sun);rays(c,77,95,172,19,'#ffe59a');
-  adBust(c,gone||!person?'you':person.id,20,31,119,1,1,true);
+  adBust(c,progress.ben===3?'you':'ben',20,31,119,1,1,true);
   rect(c,5,6,150,36,officePaint[floorIndex].sign);
   mark(c,['SMILE!','TRUST!','CREATE!'][floorIndex],79,25,34,cream,130);
   rect(c,5,133,150,34,ink);
@@ -1818,7 +1829,7 @@ function wallAd(c,x,gone=false){
 function door(c,open){
   const paint=officePaint[floorIndex];
   c.save();c.translate(352,0);
-  // Brass lift surround, illuminated marquee and a call button on the jamb.
+  // Brass hardware and frosted exit doors.
   rect(c,-76,-222,152,222,ink,ink,3);
   rect(c,-73,-219,146,218,'#c58442',ink,2);
   for(const side of [-1,1]){
@@ -1850,11 +1861,11 @@ function door(c,open){
   rect(c,-63,-5,126,6,'#e7b969',ink,1.7);
   rect(c,-66,-253,132,42,'#fee4a2',ink,3);
   rect(c,-61,-248,122,32,paint.sign,ink,2);
-  mark(c,'LIFT',-3,-231,25,cream,64);
+  mark(c,'EXIT',-3,-231,25,cream,64);
   poly(c,[-55,-225,-44,-240,-33,-225],floorIndex===2?'#c78f77':'#fff27b',ink,1);
   poly(c,[33,-240,44,-225,55,-240],floorIndex===0?'#c78f77':'#fff27b',ink,1);
-  rect(c,80,-123,19,45,'#f3c877',ink,2.2);
-  oval(c,89,-111,5.5,5.5,cream,ink);oval(c,89,-91,5.5,5.5,scarlet,ink);
+  rect(c,80,-123,19,35,'#f3c877',ink,2.2);
+  oval(c,89,-106,6,6,scarlet,ink);
   c.restore();
 }
 function officeSign(c){
@@ -1940,9 +1951,9 @@ function executivePrint(c){
   }
   c.restore();
 }
-function walls(c,gone){
+function walls(c){
   const paint=officePaint[floorIndex];
-  for(const side of [-1,1]){
+  for(const side of floorIndex===0?[-1,1]:[floorIndex===2?-1:1]){
     c.save();c.transform(1,side*.42,0,1,side<0?-size:0,side<0?size*.42:0);
     rect(c,0,-wall,size,wall,side<0?paint.left:paint.right,ink,3);
     for(let i=8;i<size;i+=18)rect(c,i,-wall,3,200,side<0?'#eeedb730':'#c8915126');
@@ -1954,22 +1965,32 @@ function walls(c,gone){
     rect(c,0,-82,size,9,paint.moulding,ink);rect(c,0,-81,size,2,'#f3c67a');
     rect(c,0,-12,size,12,'#75482f',ink);
     rect(c,-3,-wall,12,wall,ink);
-    if(side<0){
+    if(!floorIndex&&side<0){
       officeSign(c);
-      wallAd(c,266,gone);
-      if(floorIndex===1)archiveWall(c);
-      else if(floorIndex===2)studioWall(c);
-      else street(c,444,273,214);
+      wallAd(c,266);
+      street(c,444,273,214);
       rect(c,762,-wall,20,wall,ink);
     }else{
-      street(c,41,211,214);door(c,gone);
-      atomicClock(c,524,-167);
-      executivePrint(c);
-      rect(c,771,-wall,11,wall,ink);
+      if(floorIndex){
+        c.save();if(side<0){c.translate(780,0);c.scale(-1,1)}
+        c.save();c.translate(side<0?160:0,-36);c.scale(side*.61,.84);officeSign(c);c.restore();
+        c.save();c.translate(side<0?454:-32,-27);c.scale(side*.421,.87);
+        if(floorIndex===1)archiveWall(c);else studioWall(c);
+        c.restore();
+        c.save();if(side<0){c.translate(704,0);c.scale(-1,1)}
+        door(c,false);c.restore();
+        atomicClock(c,524,-167);
+        if(side<0){c.translate(1359,0);c.scale(-1,1)}
+        executivePrint(c);c.restore();
+      }else{
+        street(c,41,211,214);door(c,false);
+        atomicClock(c,524,-167);
+        executivePrint(c);
+      }
+      rect(c,side<0?0:771,-wall,11,wall,ink);
     }
     c.restore();
   }
-  line(c,[-780,55,0,-wall,780,55],ink,5);
 }
 function rug(c,u,v,w,h,color,accent){
   tile(c,u+3,v+5,w,h,'#162e3044');tile(c,u,v,w,h,color,ink,2.5);
@@ -2034,39 +2055,130 @@ function executiveRug(c){
   }
   c.restore();
 }
-function floorArt(c,gone){
-  c.save();c.lineJoin='round';
-  for(let k=0;k<4;k++)tile(c,14+5*k,14+4*k,size,size,'#71462514',null,1,-23-k);
-  tile(c,0,0,size,size,ink,ink,4,-18);
-  poly(c,[...iso(0,size),...iso(size,size),...iso(size,size,-18),...iso(0,size,-18)],'#bb6a39',ink,3);
-  poly(c,[...iso(size,0),...iso(size,size),...iso(size,size,-18),...iso(size,0,-18)],'#83482e',ink,3);
-  officeFloor(c);
-  tile(c,0,0,size,size,null,ink,4);
-  for(const k of [16,21])tile(c,k,k,size-2*k,size-2*k,null,officePaint[floorIndex].wood,1.7);
-  if(floorIndex===0)for(let i=0;i<4;i++){
-    const a=61+i*78;
-    poly(c,[...iso(0,a),...iso(0,a+58),...iso(420,a+170),...iso(420,a+112)],'#fffadc6b');
+function loungeArt(c){
+  // The staff room has a linoleum floor, a typing pool, and a diner corner.
+  const colors=['#eacb8c','#efd59e','#ecca8d','#ebcc95'],r=rng(168);
+  for(let u=0;u<size;u+=65)for(let v=0;v<size;v+=65){
+    tile(c,u,v,65,65,colors[Math.floor(r()*colors.length)],'#c28758',1.7);
+    tile(c,u+25,v+25,15,15,'#b76a45',cream,1.5);
   }
+  rug(c,76,101,340,278,'#2e655e','#ffe3a6');
+  rug(c,461,94,246,298,'#9c4034','#e9b866');
+  rug(c,90,472,301,218,'#ae4935','#e6b562');
+  c.save();c.translate(...iso(576,576));c.transform(1,.42,-1,.42,0,0);
+  for(const [rad,col] of [[147,ink],[143,'#366d64'],[139,'#deb779'],[134,'#33685e'],[105,'#618575']]){
+    oval(c,0,0,rad,rad,col);
+  }
+  for(let i=0;i<24;i++){
+    c.rotate(PI/12);shine(c,0,120,i%2?6:12,'#eac888');
+  }
+  mark(c,'COFFEE',0,-31,49,cream,181);
+  mark(c,'BREAK',0,12,47,cream,173);
+  mark(c,'UNPAID',0,54,25,'#f6bd59',120);
+  c.restore();
+}
+function bayArt(c){
+  officeFloor(c);
   if(floorIndex===2){
+    c.save();c.beginPath();c.rect(-size,-40,size*2,800);c.clip();
     tile(c,0,0,size,size,'#41264826');
     for(let j=0;j<3;j++){
       const a=43+j*72;
-      poly(c,[...iso(a,0),...iso(a+67,0),...iso(a+314,529),...iso(a+245,529)],'#fef1bd56');
+      poly(c,[...iso(0,a),...iso(0,a+67),...iso(529,a+314),...iso(529,a+245)],'#fef1bd56');
+    }
+    c.restore();
+  }else if(floorIndex===0){
+    for(let i=0;i<4;i++){
+      const a=61+i*78;
+      poly(c,[...iso(0,a),...iso(0,a+58),...iso(420,a+170),...iso(420,a+112)],'#fffadc6b');
     }
   }
-  tile(c,0,0,47,size,'#23332c26');tile(c,0,0,size,40,'#23332c23');
+  c.save();
+  if(floorIndex===2)c.scale(-1,1);
+  if(!floorIndex)tile(c,0,0,47,size,'#23332c26');
+  tile(c,0,0,size,40,'#23332c23');
   executiveRug(c);
-  rug(c,48,533,214,211,['#477b69','#6c4560','#275667'][floorIndex],'#ffdd91');
-  // All three steps converge on the real lift landing.
+  rug(c,48,533,214,199,['#477b69','#6c4560','#275667'][floorIndex],'#ffdd91');
   tile(c,291,3,122,38,officePaint[floorIndex].sign,ink,1.5);
-  for(const x of [312,352,392]){
-    line(c,[...iso(x-10,29),...iso(x,16),...iso(x+10,29)],cream,4);
-  }
-  walls(c,gone);
+  for(const x of [312,352,392])line(c,[...iso(x-10,29),...iso(x,16),...iso(x+10,29)],cream,4);
   c.restore();
 }
+function aisle(c){
+  const start=size-36;
+  tile(c,0,start,officeWidth,72,'#ebdcb6',ink,2.6);
+  for(const v of [start+4,start+62])tile(c,0,v,officeWidth,6,'#9f5b3f',ink,1.2);
+  for(let i=0;i<24;i++){
+    const u=65*i;
+    tile(c,u,start+11,65,50,i%2?'#d6bb85':'#eed5a0','#a7714c',1.5);
+    tile(c,u+25,start+29,15,15,'#a36443');
+  }
+}
+function floorArt(c){
+  const edge=officeWidth;
+  c.save();c.lineJoin='round';
+  for(let k=0;k<4;k++)tile(c,8+3*k,9+3*k,edge,edge,'#71462514',null,1,-23-k);
+  tile(c,0,0,edge,edge,ink,ink,4,-18);
+  poly(c,[...iso(0,edge),...iso(edge,edge),...iso(edge,edge,-18),...iso(0,edge,-18)],'#bb6a39',ink,3);
+  poly(c,[...iso(edge,0),...iso(edge,edge),...iso(edge,edge,-18),...iso(edge,0,-18)],'#83482e',ink,3);
+  for(let i=0;i<4;i++){
+    c.save();c.translate((i===1?size:i===2?-size:0),i?size*.42*(i===3?2:1):0);
+    if(i===3)loungeArt(c);
+    else{floorIndex=i;bayArt(c)}
+    c.restore();
+  }
+  c.save();c.scale(-1,1);aisle(c);c.restore();aisle(c);
+  tile(c,size-36,size-36,72,72,ink,cream,2.4);
+  shine(c,0,edge*.42,26,sun);
+  tile(c,0,0,edge,edge,null,ink,4);
+  for(const k of [14,19])tile(c,k,k,edge-2*k,edge-2*k,null,'#825035',1.7);
+  for(let i=0;i<3;i++){
+    c.save();c.translate(i===1?size:i===2?-size:0,i?size*.42:0);
+    floorIndex=i;walls(c);c.restore();
+  }
+  line(c,[-edge,edge*.42-wall,0,-wall,edge,edge*.42-wall],ink,5);
+  c.restore();
+}
+let baseArt=null,posterReplaced=false;
+function drawOfficeBase(c){
+  // One background per campaign regardless of staff switches; capped at 4k on the long edge.
+  if(!baseArt){
+    baseArt=sheet(3975,2085);
+    const b=baseArt.getContext('2d'),active=floorIndex;
+    b.setTransform(1.25,0,0,1.25,1987.5,362.5);
+    try{floorArt(b);posterReplaced=progress.ben===3}finally{floorIndex=active}
+  }
+  // HR swaps out the face of “Happy at Work” as soon as Ben leaves.
+  if(posterReplaced!==(progress.ben===3)){
+    const b=baseArt.getContext('2d'),active=floorIndex;
+    posterReplaced=progress.ben===3;floorIndex=0;
+    b.save();b.transform(1,-.42,0,1,-size,size*.42);
+    try{wallAd(b,266)}finally{b.restore();floorIndex=active}
+  }
+  c.drawImage(baseArt,-1590,-290,3180,1668);
+  // A discarded company pass is all that remains at each old station.
+  for(const id of firedOrder){
+    if(step===3&&id===person.id&&walkout.length)continue;
+    const zone=floorOf(id),seat=seats[departments[zone].ids.indexOf(id)];
+    const p=bayPoint(zone,seat.u,seat.v);
+    c.save();c.translate(...iso(p.u,p.v));c.rotate(.16*(zone-1)-.13);
+    c.scale(1,.65);oval(c,-20,-6,14,9,null,teal,4);
+    rect(c,-12,-10,35,27,'#172d2f66');rect(c,-14,-13,35,27,cream,ink,2.4);
+    rect(c,-11,-10,12,20,pale);line(c,[5,-7,17,-7],ink,2);line(c,[5,-1,16,-1],ink,2);
+    line(c,[-12,11,19,-11],scarlet,4);line(c,[-12,-11,19,11],scarlet,4);
+    c.restore();
+  }
+  if(step===3&&victim){
+    const active=floorIndex,z=floorOf(victim.id);
+    floorIndex=z;
+    try{
+      c.save();c.translate(z===1?size:z===2?-size:0,z?size*.42:0);
+      if(z===2)c.transform(1,-.42,0,1,-704,704*.42);
+      else c.transform(1,.42,0,1,0,0);
+      door(c,true);c.restore();
+    }finally{floorIndex=active}
+  }
+}
 
-// Furniture and cast share footprints with the walking mesh.
 let people={},victim,tasks=[];
 const seats=[
   {u:169,v:608,h:153,face:1,approach:[248,584]},
@@ -2074,97 +2186,279 @@ const seats=[
   {u:550,v:518,h:147,face:-1,approach:[481,492]},
   {u:396,v:112,h:147,face:-1,approach:[372,178]}
 ];
-const fixtures=[
-  ['plant',53,59,46,46],['copier',115,140,106,80],['files',213,46,112,50],
+const bayFixtures=[
+  ['plant',53,59,46,46],['copier',115,140,106,80],['files',235,80,112,50],
   ['water',44,286,52,52],['plant',80,429,48,48],['coffee',58,674,128,60,-1],
   ['desk',279,391,156,78,-1],['chair',213,441,50,50,-1],
   ['chair',518,95,50,50],['boss',610,181,184,88],['plant',724,77,48,48],
   ['files',700,335,112,50],['plant',723,414,48,48],
-  ['desk',454,681,156,78],['chair',419,599,50,50],['plant',328,739,48,48],
+  ['desk',454,673,156,78],['chair',419,599,50,50],['plant',328,703,48,48],
   ['desk',659,539,156,78,-1],['chair',591,578,50,50,-1]
-].map(([id,u,v,w,d,flip=1])=>({id,u,v,w:flip<0?d:w,d:flip<0?w:d,flip}));
+];
+const fixtures=[];
+function place(zone,entry){
+  const [id,u,v,w,d,side=1]=entry,flip=zone===2?-side:side;
+  fixtures.push({id,...bayPoint(zone,u,v),w:flip<0?d:w,d:flip<0?w:d,flip});
+}
+for(let i=0;i<3;i++)bayFixtures.forEach((entry,k)=>{
+  if(i===1&&k===6)entry=['desk',302,382,156,78,-1];
+  if(i===1&&k===7)entry=['chair',231,436,50,50,-1];
+  place(i,entry);
+});
+const commonRoom=[
+  ['desk',175,306,156,78,-1],['chair',108,337,50,50,-1],
+  ['plant',107,154,48,48],['files',324,321,112,50],
+  ['plant',369,132,48,48],['coffee',573,142,128,60],
+  ['water',670,141,52,52],['canteen',589,283,91,91],
+  ['chair',505,283,50,50,-1],['chair',589,211,50,50],
+  ['plant',697,356,48,48],['plant',129,642,48,48],
+  ['canteen',245,584,91,91],['chair',152,584,50,50,-1],
+  ['chair',245,504,50,50],['snacks',346,578,72,110,-1],
+  ['plant',718,718,48,48]
+];
+commonRoom.forEach(entry=>place(3,entry));
 function stageOffice(){
-  const manager=departments[floorIndex].manager;
-  people={[manager]:{id:manager,u:609,v:83,h:161,face:-1}};
-  departments[floorIndex].ids.forEach((id,i)=>{
-    if(progress[id]!==3||id===person.id)people[id]={id,...seats[i]};
+  people={};
+  departments.slice(0,3).forEach(({manager,ids},i)=>{
+    const sign=i===2?-1:1;
+    people[manager]={id:manager,...bayPoint(i,609,83),h:161,face:-sign};
+    ids.forEach((id,k)=>{
+      if(progress[id]===3&&!(id===person.id&&step===3))return;
+      const {u,v,h,face,approach}=seats[k];
+      people[id]={id,...bayPoint(i,u,v),h,face:face*sign,approach:bayPoint(i,...approach)};
+    });
   });
   victim=people[person.id];
-  planStops();
   buildMap();
+  planStops();
+  resetOfficeLife();
+}
+function officeSpots(){
+  const z=floorOf(person.id),sign=z===2?-1:1,d=departments[z];
+  const spot=(id,u,v,face,item)=>({id,...bayPoint(z,u,v),face:sign*face,reach:70,item:item==null?undefined:item+z*bayFixtures.length});
+  return {
+    target:{id:person.id,...(victim?.approach||bayPoint(z,248,584)),face:-(victim?.face||sign),reach:70},
+    copy:spot('copy',164,216,1,1),boss:spot(d.manager,548,284,1,9),
+    desk:spot('desk',480,585,-1,13),phone:spot('phone',650,262,1,9),
+    clock:spot('clock',459,115,1),files:spot('files',265,152,1,2),coffee:spot('coffee',123,708,-1,5)
+  };
 }
 function planStops(){
-  const points={
-    target:[...(victim?.approach||seats[0].approach),-(victim?.face||1)],
-    copy:[164,216,1,1],boss:[548,284,1,9],desk:[480,585,-1,13],
-    phone:[650,262,1,9],clock:[459,115,1],files:[265,152,1,2],coffee:[123,708,-1,5]
-  };
-  tasks=person.tasks.map(([spot,puzzle])=>{
-    const [u,v,face,item]=points[spot];
-    const id=spot==='target'?person.id:spot==='boss'?departments[floorIndex].manager:spot;
-    return {id,puzzle,u,v,face,item,reach:70};
-  });
+  const spots=officeSpots();
+  tasks=person.tasks.map(([spot,puzzle])=>({...spots[spot],puzzle}));
   for(let i=1;i<tasks.length;i++){
     const a=tasks[i-1],b=tasks[i],half=range(a,b)/2-3;
     a.reach=Math.min(a.reach,half);b.reach=Math.min(b.reach,half);
   }
-  if(step<3){
-    if(tracking==='work'&&inbox.length)tasks[step]=workStop;
-    else if(tracking==='lift'||floorOf(person.id)!==floorIndex)tasks[step]=liftStop;
+  if(step<3&&(lastShift()||tracking==='work'&&inbox.length))tasks[step]=workStop;
+  setLeads();
+}
+function lunchTable(c){
+  oval(c,0,0,79,30,'#19393366');oval(c,0,-3,32,12,ink);
+  oval(c,0,-6,32,12,sun,ink,2);rect(c,-10,-58,20,52,teal,ink,3);
+  rect(c,-7,-58,3,52,pale);
+  oval(c,0,-60,71,30,'#964532',ink,3);oval(c,0,-68,71,30,'#faead0',ink,3);
+  oval(c,0,-68,64,25,null,'#b83e30',2);
+  for(let i=-1;i<2;i+=2){
+    const x=i*36,y=i*9-67;
+    oval(c,x,y,16,7,cream,ink,1.7);
+    oval(c,x+10,y-10,6,5,pale,ink,1.5);rect(c,x-9,y-17,19,17,pale,ink,1.6);
+    oval(c,x,y-17,10,4,'#7c382b',ink,1.6);
+  }
+  rect(c,-11,-96,23,36,'#d4492d',ink,2);rect(c,-7,-93,16,9,sun,ink,1.5);
+  mark(c,'5¢',0,-73,12,cream,18);
+}
+function lunchMachine(c){
+  // A chrome soda dispenser with a striped awning and two bottle silhouettes.
+  c.save();c.transform(1,.42,0,1,-88,7);
+  rect(c,0,-166,113,169,ink,ink,3);
+  rect(c,2,-168,108,158,'#be3729',ink,3);
+  rect(c,7,-162,98,44,cream,ink,2);
+  mark(c,'FIZZ!',56,-140,31,'#b62b24',86);
+  rect(c,10,-108,52,80,teal,ink,3);
+  for(let i=0;i<2;i++){
+    const x=24+23*i;
+    rect(c,x-4,-97,8,31,'#b9c981',ink,2);rect(c,x-5,-98,10,6,sun,ink,1.5);
+    rect(c,x-8,-76,16,41,i?sun:pale,ink,2);rect(c,x-8,-62,16,14,cream,ink,1.6);
+  }
+  rect(c,72,-106,26,62,'#b7caba',ink,2);rect(c,83,-100,4,17,ink);
+  oval(c,85,-61,10,10,sun,ink,2.5);
+  rect(c,72,-34,27,11,ink);
+  c.restore();
+  poly(c,[-88,-161,23,-114,97,-145,-14,-192],cream,ink,3);
+  poly(c,[23,-114,97,-145,97,26,23,57],'#8c352b',ink,3);
+  for(let i=0;i<5;i++)line(c,[40,2+i*6,83,-16+i*6],ink,3);
+}
+function deskInTray(c){
+  c.save();c.translate(26,-65);
+  const depth=Math.min(12,chapter);
+  for(let i=0;i<depth;i++){
+    const y=-4*i,x=i%2?3:0;
+    poly(c,[x-27,y,x,y-12,x+28,y,x,y+12],i%3?cream:sun,ink,1.6);
+  }
+  c.restore();c.save();c.translate(-7,-30);c.transform(1,-.42,0,1,0,0);
+  rect(c,-43,-16,86,32,ink,cream,2);
+  mark(c,'DESK',0,1,22,cream,73);c.restore();
+}
+function executiveDesk(c,p){
+  // The old floors shared a single mutable palette. Keep all three offices distinct.
+  const active=floorIndex;
+  floorIndex=zoneOf(p);
+  try{
+    adProp(c,p.id,0,0,0,p.flip);
+    if(p.flip<0){
+      c.save();c.translate(33,33*.42-31);c.transform(1,-.42,0,1,0,0);
+      rect(c,-46,-13,92,26,'#1e3943');
+      mark(c,'STUDIO',0,1,19,cream,82);c.restore();
+    }
+  }finally{floorIndex=active}
+}
+function hrCanteen(c){
+  // Chromed urn on a plum Formica counter, across the aisle from the studio's coffee pot.
+  const slab=(u,v,w,d,z,height,front,side,top)=>{
+    const a=z+height;
+    poly(c,[...iso(u,v+d,z),...iso(u+w,v+d,z),...iso(u+w,v+d,a),...iso(u,v+d,a)],front,ink,2);
+    poly(c,[...iso(u+w,v,z),...iso(u+w,v+d,z),...iso(u+w,v+d,a),...iso(u+w,v,a)],side,ink,2);
+    tile(c,u,v,w,d,top,ink,2,a);
+  };
+  tile(c,-26,-60,61,128,'#162e3055');
+  slab(-25,-57,50,114,0,9,ink,ink,teal);
+  slab(-27,-60,54,120,8,49,'#824657','#a05a60','#e09979');
+  for(const v of [-59,0]){
+    poly(c,[...iso(27,v+3,11),...iso(27,v+56,11),...iso(27,v+56,53),...iso(27,v+3,53)],'#c47a72',ink,1.8);
+    line(c,[...iso(27,v+17,45),...iso(27,v+40,45)],ink,5);
+    line(c,[...iso(28,v+17,46),...iso(28,v+40,46)],sun,2.3);
+  }
+  slab(-30,-63,60,126,57,6,sun,'#c18c52',cream);
+  const [x,y]=iso(-3,-30,64);
+  c.save();c.translate(x,y);
+  oval(c,0,0,27,10,'#59353d',ink,2);
+  for(const side of [-1,1]){
+    line(c,[side*21,-54,side*32,-54,side*32,-40,side*21,-40],ink,5);
+    line(c,[side*17,-6,side*17,-20],ink,6);
+  }
+  oval(c,0,-22,23,9,'#62837d',ink,2);
+  rect(c,-23,-67,46,45,'#b2cdc3',ink,2);
+  rect(c,-21,-65,9,43,'#68918d');rect(c,-5,-65,7,43,'#fffbe0');
+  rect(c,14,-65,7,43,'#84aaa3');
+  oval(c,0,-67,24,9,'#7b9e97',ink,2);oval(c,0,-70,24,9,cream,ink,2);
+  oval(c,0,-74,7,5,'#713026',ink,2);
+  line(c,[8,-33,16,-27,16,-20],ink,5);
+  line(c,[13,-34,21,-42],ink,3);oval(c,21,-42,4,4,scarlet,ink,1.5);
+  c.restore();
+  for(let i=0;i<2;i++){
+    c.save();c.translate(...iso(i?12:-8,i?43:25,64));
+    oval(c,0,1,13,5,'#59353d66');
+    for(let j=0;j<(i?1:5);j++){
+      const h=-4*j;
+      poly(c,[-8,h,8,h,11,h-18,-11,h-18],i?sun:cream,ink,1.4);
+      oval(c,0,h-18,11,4,i?'#542923':'#ecb46d',ink,1.5);
+    }
+    c.restore();
   }
 }
-let floors=[],graph=[],blockers=[];
-const gridPitch=12,cols=65;
-function buildMap(){
-  graph=[];
-  for(let k=0;k<2;k++){
-    const cv=floors[k]??=sheet(2472,1500),c=cv.getContext('2d');
-    c.setTransform(1.5,0,0,1.5,1215,435);c.clearRect(-810,-290,1648,1000);
-    floorArt(c,!!k);
+function studioSpeaker(c){
+  // Floor radio with a cloth grille, a tuning scale, and two bakelite knobs.
+  tile(c,-24,-22,58,54,'#162e3044');
+  poly(c,[-50,0,-8,18,-8,-88,-50,-106],'#88402f',ink,2.4);
+  poly(c,[-50,-106,-8,-88,54,-114,11,-132],'#e69451',ink,2.4);
+  c.save();c.translate(-8,18);c.transform(1,-.42,0,1,0,0);
+  rect(c,0,-106,62,106,'#b5663b',ink,2.4);
+  rect(c,5,-101,52,87,ink,ink);
+  rect(c,9,-96,44,19,'#e9b259',ink,1.5);
+  for(let i=0;i<10;i++)line(c,[12+i*4,-93,12+i*4,i%3===0?-84:-88],ink,1);
+  line(c,[28,-93,28,-80],scarlet,2);
+  for(const k of [15,47]){
+    oval(c,k,-66,7,7,'#783a29',cream,1.7);
+    line(c,[k,-66,k+2,-71],sun,1.6);
   }
-  blockers=fixtures.concat(Object.values(people).map(p=>({...p,w:28,d:28})));
+  rect(c,9,-55,44,36,'#e2b573');
+  pattern(c,10,-54,42,34,'#93583d',3,1);
+  for(let i=0;i<3;i++)rect(c,10,-50+i*13,42,3,'#633f2f');
+  c.restore();
+}
+// Only fixed objects occupy the walk grid. Moving staff step aside for the player.
+let graph=[],blockers=[];
+const gridPitch=12,cols=officeWidth/gridPitch;
+function buildMap(){
   const cache=new Map();
-  for(const p of fixtures){
-    if(p.cache||['copier','coffee','boss'].includes(p.id))continue;
-    const code=p.id+p.flip;
+  for(const [index,p] of fixtures.entries()){
+    const personal=index===bayFixtures.length*3;
+    const urn=p.id==='coffee'&&zoneOf(p)===1,speaker=p.id==='water'&&zoneOf(p)===2;
+    if((p.cache&&(!personal||p.stack===chapter))||p.id==='copier'||p.id==='coffee'&&!urn)continue;
+    const code=personal?'overtime':speaker?'radio':p.id==='boss'?'manager'+zoneOf(p):p.id+p.flip;
     if(!cache.has(code)){
       const cv=sheet(660,660),c=cv.getContext('2d');
-      c.scale(2,2);adProp(c,p.id,165,212,0,p.flip);
+      c.scale(2,2);c.translate(165,212);c.lineJoin='round';c.lineCap='round';
+      if(p.id==='canteen')lunchTable(c);
+      else if(p.id==='snacks')lunchMachine(c);
+      else if(urn)hrCanteen(c);
+      else if(speaker)studioSpeaker(c);
+      else if(p.id==='boss')executiveDesk(c,p);
+      else adProp(c,p.id,0,0,0,p.flip);
+      if(personal){deskInTray(c);p.stack=chapter}
       cache.set(code,cv);
     }
     p.cache=cache.get(code);
   }
-  for(let i=0;i<cols*cols;i++){
+  if(graph.length)return;
+  blockers=fixtures.concat(departments.slice(0,3).map(d=>({...people[d.manager],w:28,d:28})));
+  const passable=new Uint8Array(cols*cols);
+  for(let i=0;i<passable.length;i++){
     const p=nodeAt(i);
-    if(!clear(p.u,p.v))continue;
+    if(clear(p.u,p.v))passable[i]=1;
+  }
+  for(let i=0;i<passable.length;i++){
+    if(!passable[i])continue;
     graph[i]=[];
-    for(let a=-gridPitch;a<=gridPitch;a+=gridPitch)for(let b=-gridPitch;b<=gridPitch;b+=gridPitch)
-      if((a||b)&&clear(p.u+a,p.v)&&clear(p.u,p.v+b)&&clear(p.u+a,p.v+b))
-        graph[i].push(i+(a+b*cols)/gridPitch);
+    for(let a=-1;a<=1;a++)for(let b=-cols;b<=cols;b+=cols)
+      if((a||b)&&passable[i+a]&&passable[i+b]&&passable[i+a+b])graph[i].push(i+a+b);
   }
 }
 function clear(u,v){
-  return u>=22&&v>=22&&u<=758&&v<=758&&!blockers.some(q=>Math.abs(q.u-u)<q.w/2+16&&Math.abs(q.v-v)<q.d/2+16);
+  return u>=22&&v>=22&&u<=officeWidth-22&&v<=officeWidth-22&&!blockers.some(q=>Math.abs(q.u-u)<q.w/2+16&&Math.abs(q.v-v)<q.d/2+16);
 }
 function nodeAt(i){return {u:i%cols*gridPitch,v:Math.floor(i/cols)*gridPitch}}
 function direct(p,q){
-  const steps=Math.ceil(range(p,q)/4);
-  for(let i=1;i<=steps;i++)if(!clear(p.u+(q.u-p.u)*i/steps,p.v+(q.v-p.v)*i/steps))return false;
+  // A clear diagonal must miss the entire expanded furniture footprint, including corners.
+  const du=q.u-p.u,dv=q.v-p.v;
+  for(const b of blockers){
+    const x=b.u-p.u,y=b.v-p.v,w=b.w/2+16,h=b.d/2+16;
+    if((!du&&Math.abs(x)>=w)||(!dv&&Math.abs(y)>=h))continue;
+    const a=du?(x-Math.sign(du)*w)/du:0,z=du?(x+Math.sign(du)*w)/du:1;
+    const l=dv?(y-Math.sign(dv)*h)/dv:0,r=dv?(y+Math.sign(dv)*h)/dv:1;
+    if(Math.max(0,a,l)<Math.min(1,z,r))return false;
+  }
   return true;
 }
+function nearestWalkNode(point){
+  const center=Math.round(point.u/gridPitch)+cols*Math.round(point.v/gridPitch);
+  if(graph[center]&&direct(point,nodeAt(center)))return center;
+  let best=-1,min=Infinity;
+  function consider(i){
+    if(!graph[i])return;
+    const p=nodeAt(i),d=(p.u-point.u)**2+(p.v-point.v)**2;
+    if(d<min&&direct(point,p)){min=d;best=i}
+  }
+  for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)consider(center+u+cols*v);
+  if(best<0)graph.forEach((_,i)=>{
+    const d=range(point,nodeAt(i));if(d<min){min=d;best=i}
+  });
+  return best;
+}
 function route(start,goal){
-  let first=-1,min=Infinity;
-  graph.forEach((_,i)=>{const d=range(start,nodeAt(i));if(d<min){min=d;first=i}});
+  const first=nearestWalkNode(start),last=nearestWalkNode(goal);
+  if(first<0||last<0)return [];
   const queue=[first],prev=new Int32Array(graph.length).fill(-1);prev[first]=first;
-  let best=first,d=Infinity;
   for(let k=0;k<queue.length;k++){
-    const i=queue[k],delta=range(goal,nodeAt(i));
-    if(delta<d){d=delta;best=i}
-    if(d<4)break;
+    const i=queue[k];
+    if(i===last)break;
     for(const n of graph[i])if(prev[n]<0){prev[n]=i;queue.push(n)}
   }
+  if(prev[last]<0)return [];
   const chain=[];
-  for(let i=best;i!==first;i=prev[i])chain.unshift(nodeAt(i));
+  for(let i=last;i!==first;i=prev[i])chain.unshift(nodeAt(i));
+  if(chain.length&&!direct(start,chain[0]))chain.unshift(nodeAt(first));
   const path=[];let from=start;
   while(chain.length){
     let end=chain.length-1;
@@ -2174,11 +2468,127 @@ function route(start,goal){
   return path;
 }
 
+// One coffee run in each bay. The current mark remains available at the assigned desk.
+let officeRuns=[],nextWhisper=0,whisper=null,newsRound=0,lastDeparture='';
+function resetOfficeLife(){
+  whisper=null;nextWhisper=t+1.65;
+  const recent=firedOrder[firedOrder.length-1]||'';
+  if(lastDeparture!==recent){
+    lastDeparture=recent;newsRound=0;
+  }
+  officeRuns=departments.slice(0,3).map((dept,i)=>{
+    const staff=dept.ids.map(id=>people[id]).filter(p=>p&&p!==victim);
+    return {staff,zone:i,turn:chapter+i,ready:t+.4+i*.7};
+  });
+}
+function walkOffice(dt){
+  if(reduce||step===3||lastShift())return;
+  for(const run of officeRuns){
+    const {zone,staff}=run;
+    if(!staff.length||t<run.ready)continue;
+    if(!run.worker){
+      const p=staff[run.turn%staff.length];
+      const buddy=staff[(run.turn+1)%staff.length];
+      const dest=run.turn%2===0&&buddy!==p?buddy.approach:
+        bayPoint(zone,...[[135,701],[121,280],[177,229],[271,147]][Math.floor(run.turn/2)%4]);
+      run.start={u:p.u,v:p.v,face:p.face};
+      run.worker=p;run.way=route(p,dest);run.back=false;
+      run.buddy=dest===buddy.approach?buddy:null;
+    }
+    const p=run.worker;
+    if(run.way.length){
+      const next=run.way[0];
+      if(range(actor,p)<54&&range(actor,next)<range(actor,p)&&moving){
+        p.walking=false;continue;
+      }
+      p.walking=true;travel(p,run.way,dt,93);
+      continue;
+    }
+    p.walking=false;
+    if(!run.back){
+      p.face=run.buddy?run.buddy.u-run.buddy.v>p.u-p.v?1:-1:zone===2?1:-1;
+      run.ready=t+2.7;run.back=true;run.way=route(p,run.start);
+      run.way.push(run.start);
+    }else{
+      p.face=run.start.face;
+      run.worker=null;run.turn++;run.ready=t+1.5;
+    }
+  }
+}
+function officeRumor(p,n){
+  const gone=firedOrder[firedOrder.length-1];
+  if(gone&&n%3===0){
+    const name=who(gone);
+    if(n===0)return tr({
+      ben:['Ben’s phone is still ringing.', 'تلفن بِن هنوز زنگ می‌زنه.'],
+      frank:['Frank’s client called. Again.', 'باز مشتری فرانک زنگ زد.'],
+      rose:['I miss Rose’s hold music.', 'دلم واسه آهنگِ پشت خطِ رز تنگ شد.'],
+      maya:['Maya’s pay slip came.', 'فیش حقوقی مایا اومد.'],
+      ruth:['Ruth got me a coffee too.', 'روث واسه منم قهوه گرفت.'],
+      omar:['A letter for Omar. Now what?', 'نامه داریم واسه عمر. حالا چی؟'],
+      june:['Who’s late without June?', 'حالا کی دیر میاد جای جون؟'],
+      vera:['Vera sent those last week.', 'ورا هفتهٔ پیش فرستاده بود.'],
+      hank:['Hank fixed that for free.', 'هنک اینو مجانی درست کرد.'],
+      ivy:['That’s Ivy’s logo.', 'این که لوگوی آیویه.'],
+      gus:['Gus just mopped that.', 'گاس تازه اونجا رو تی کشیده بود.'],
+      ed:['They still use Ed’s demo.', 'هنوز نمونهٔ اِد رو نشون می‌دن.']
+    }[gone]);
+    return tr([
+      ['Who got '+name+'’s chair?', 'صندلی '+name+' به کی رسید؟'],
+      ['I packed '+name+'’s mug.', 'لیوان '+name+' رو جمع کردم.'],
+      [name+' was here yesterday.', 'دیروز '+name+' همین‌جا بود.'],
+      ['Who tells '+name+'’s clients?', 'کی به مشتریای '+name+' می‌گه؟']
+    ][Math.floor(n/3)%4]);
+  }
+  if(rejected[person.id]&&n%2===0)return en('Keep your receipts.','رسیداتو نگه دار.');
+  if(warnings&&n%2)return warnings===2?en('One more. Then it’s him.','یه دونه دیگه و نوبت خودشه.'):en('HR took his name.','اسمشو دادن به منابع انسانی.');
+  if(p.walking)return en('I’m on my lunch minute.','یه دقیقه وقت ناهارمه.');
+  const local=[
+    [['Even the calls are on hold.', 'تلفنم رفته مرخصی.'],['That order was mine.', 'اون سفارش مال من بود.'],['Don’t put that in writing.', 'اینو دیگه ننویس.']],
+    [['Shh. Even the walls file reports.', 'هیس. دیوارا هم گزارش می‌دن.'],['Smile for the file.', 'واسه پرونده‌ت لبخند بزن.'],['He’s right behind you.', 'دقیقاً پشت سرته.']],
+    [['Again? In beige?', 'بازم بِژ؟'],['The boss invented red.', 'قرمزم رئیس اختراع کرده.'],['Great. Another revision.', 'به‌به. بازم اصلاحیه.']]
+  ];
+  return tr(local[zoneOf(p)%3][n%3]);
+}
+function drawOfficeTalk(c){
+  if(reduce||step===3||lastShift()||localLead())return;
+  const projected=p=>pos(p,p.h+31);
+  const safe=(p,w)=>{
+    const s=projected(p);
+    if(s.x<w/2+8||s.x>W-w/2-8||s.y<Math.min(165,H*.3)||s.y>$('brief').offsetTop-32)return false;
+    const near=(b,r)=>b&&Math.abs(b.x-s.x)<w/2+r&&Math.abs(b.y-s.y)<53;
+    if(near(pos(actor,actor.h+14),80)||leads.some(q=>near(pos(q,60),55)))return false;
+    for(const q of Object.values(people))if(q!==p&&near(pos(q,q.h-24),24))return false;
+    return true;
+  };
+  if(t>=nextWhisper){
+    const staff=officeRuns.flatMap(r=>r.staff).filter(p=>safe(p,188));
+    if(!staff.length){nextWhisper=t+.75;whisper=null;return}
+    const p=staff.find(p=>!p.walking&&officeRuns.some(r=>r.worker===p))||staff[newsRound%staff.length];
+    whisper={speaker:p,start:t,phrase:officeRumor(p,newsRound++),language:lang};
+    nextWhisper=t+8;
+  }
+  if(!whisper||t-whisper.start>2.8||whisper.language!==lang)return;
+  const {speaker:p,phrase,start}=whisper;
+  const [x,y]=iso(p.u,p.v,p.h+31);
+  c.save();c.translate(x,y);c.scale(1/zoom,1/zoom);
+  c.font='800 14px '+en('Ad','Vazir')+', sans-serif';
+  const w=Math.min(W*.68,230,c.measureText(phrase).width+24);
+  if(!safe(p,w)){c.restore();return}
+  c.textBaseline='middle';c.textAlign='center';c.direction=en('ltr','rtl');
+  c.globalAlpha=lim((t-start)*5,0,1)*lim((2.8-t+start)*4,0,1);
+  const r=w/2;
+  const strip=[-r,-17,r,-17,r,12,6,12,-2,19,-4,12,-r,12];
+  c.save();c.translate(2,2);poly(c,strip,ink);c.restore();
+  poly(c,strip,cream,ink,2);c.fillStyle=ink;c.fillText(phrase,0,-1,w-15);
+  c.restore();
+}
+
 // Dialogue follows the case, never the order in which people leave.
 // Two tasks, player / coworker / player, manager, charge, goodbye, payoff.
 const roster=[
 ['ben','Ben|بِن',48,'target photo','copy quote',
-'Ben needs a friend. I need a photo of him looking miserable.|بِن گوش شنوا می‌خواد. منم یه عکس از قیافهٔ زارش می‌خوام.',
+'Ben’s our poster boy for “Happy at Work.” The boss wants a fresh shot.|بِن رو گذاشتن روی پوستر «ما اینجا خوشحالیم». رئیس یه عکس تازه می‌خواد.',
 'What I said about the new software stays between us, right?|هر چی راجع به نرم‌افزار جدید گفتم، بین خودمون می‌مونه دیگه؟',
 'I cut out the bit about the software. Now he hates the whole company.|نرم‌افزار رو از وسط حرفش برداشتم. حالا از کل شرکت متنفره.',
 'I wrote that software. Let me log in and fire him. Oh, it crashed again.|اون نرم‌افزار رو خودم نوشتم. بذار برم تو سیستم اخراجش کنم... اِ، بازم پرید.',
@@ -2186,7 +2596,7 @@ const roster=[
 'Mom asked if I’d made a friend at work. I told her about you.|مامانم پرسید سر کار رفیق پیدا کردی؟ از تو براش گفتم.',
 'You’re on tech support. The boss is still trying to log in.|پشتیبانی افتاد گردن تو. رئیس هنوز نتونسته وارد سیستم بشه.'],
 ['ruth','Ruth|روث',45,'target crop','files stamp',
-'Ruth gets a ten-minute break. With the right crop, I can make it permanent.|روث ده دقیقه استراحت داره. یه کم عکسو ببرم، دیگه لازم نیست برگرده.',
+'Ruth plays chess on her break. Her one mistake? Trusting me with the camera.|روث وقت استراحتش شطرنج بازی می‌کنه. اشتباهش؟ دوربین دست منه.',
 'I got you a coffee too. Why are you moving it out of the shot?|واسه تو هم قهوه گرفتم. چرا می‌ذاریش بیرون کادر؟',
 'Here’s a photo of Ruth at work. Proof she wasn’t at work.|اینم عکس روث توی شرکت، واسه اثبات اینکه امروز شرکت نبوده.',
 'We nearly bought her a watch for perfect attendance. Good save.|نزدیک بود واسه حضور منظمش یه ساعت بخریم. خوب شد رسیدی.',
@@ -2194,12 +2604,12 @@ const roster=[
 'Drink yours in the stairwell. No cameras there.|تو قهوه‌تو تو راه‌پله بخور. اونجا دوربین نداره.',
 'You’re on reception. Your break is from one to one.|پذیرش با توئه. ساعت استراحتت از یک تا خودِ یکه.'],
 ['gus','Gus|گاس',32,'desk pile','coffee break',
-'Gus has two hands and five new jobs. I believe in him.|گاس دو تا دست داره، پنج تا کار. یکم بهش ایمان داشته باشیم.',
+'Gus always has time for customers. Funny. He also has a very short fuse.|گاس همیشه واسه مشتری وقت داره. فقط یکم زود از کوره در می‌ره.',
 'One sip, please. I’ve warmed this up three times already.|بذار یه قلپ بخورم، قربونت. از صبح سه بار گرمش کردم.',
 'He rolled his eyes at the bell. I’ll put down “rude to customers.”|زنگ زدم، چپ‌چپ نگام کرد. می‌نویسم «برخورد بد با مشتری».',
 'He’s the whole cleaning crew? We can cut a whole department with one stamp!|کل خدمات خودشه؟ چه خوب! با یه مهر، یه واحدو جمع می‌کنیم.',
 'Rude to customers|بدرفتاری با مشتری',
-'Mind your step by the elevator. I just mopped there.|جلوی آسانسور مواظب باش سُر نخوری. تازه تی کشیدم.',
+'Watch your step by the coffee pot. I just mopped there.|کنار قهوه‌جوش مواظب باش سُر نخوری. تازه تی کشیدم.',
 'You finally get a key to the executive bathroom. Here’s your mop.|بالاخره کلید دستشویی مدیرها رو بهت دادن. اینم تی.'],
 ['maya','Maya|مایا',59,'files expense','copy erase',
 'The boss bought a gold toilet. Whose budget has room? Oh, hi, Maya.|رئیس توالت طلا خریده. تو بودجهٔ کی جا داریم؟ اِ، سلام مایا!',
@@ -2226,7 +2636,7 @@ const roster=[
 'I’ll tell Dad they picked my design. That part’s true.|به بابام می‌گم طرحمو انتخاب کردن. این تیکه‌ش که راسته.',
 'Your first design job is to put the logo on the box she takes home.|اولین سفارش طراحی‌ت اینه که لوگو رو بزنی روی کارتن وسایل آیوی.'],
 ['omar','Omar|عمر',37,'desk cc','files shred',
-'Meeting eight is about better communication. I’ll leave Omar off the email.|جلسهٔ هشت واسه بهبود ارتباطاته. بذار اسم عمر رو از رونوشت ایمیل بردارم.',
+'Omar never misses a meeting. Number eight is about better communication.|عمر یه جلسه رو هم از دست نداده. جلسهٔ هشت دربارهٔ بهتر شدن ارتباطاته.',
 'No email yet. Could you check the time on my paper invite?|واسه من ایمیلی نیومد. می‌شه از رو دعوت‌نامهٔ کاغذیم ساعتشو بگی؟',
 'Both copies shredded. A room full of witnesses saw him miss the meeting.|هر دو نسخه رو خرد کردم. یه اتاق پُرِ شاهد دارم که عمر نیومده.',
 'You left him off by mistake? It happens. Take him off payroll too.|اشتباهی اسمش جا افتاده؟ پیش میاد. از لیست حقوق هم خطش بزن.',
@@ -2234,7 +2644,7 @@ const roster=[
 'Could you copy me on the goodbye email? I’d like to see what they say.|ایمیل خداحافظی‌مو واسه خودمم بفرست. دلم می‌خواد ببینم چی می‌نویسن.',
 'You get his inbox. You’re invited to a meeting that ended yesterday.|ایمیل‌هاش رسید به تو. به جلسه‌ای دعوت شدی که دیروز تموم شده.'],
 ['june','June|جون',51,'clock clock','desk late',
-'June’s never late. I’ll tell her the nine o’clock meeting got moved to ten thirty.|جون یه بارم دیر نرسیده. بهش بگم جلسهٔ نُه افتاده ده و نیم.',
+'June’s never late. She left her watch at home. Guess who she’ll ask for the time.|جون هیچ‌وقت دیر نمی‌رسه. امروز ساعتش رو جا گذاشته. حدس بزن ساعتو از کی می‌پرسه.',
 'I wrote it down while we were on the phone. See? Ten thirty.|همون موقع که زنگ زدی یادداشت کردم. ببین، ده و نیم.',
 'She was late once. I made it a daily event.|یه بار دیر رسید. تو گزارش من، هر روز هفته.',
 'She stays late every night? Did we ask her to?|هر شب تا دیروقت می‌مونه؟ مگه ما ازش خواستیم؟',
@@ -2250,7 +2660,7 @@ const roster=[
 'Keep the screwdriver. Dad said if I learned a trade I’d always have work.|پیچ‌گوشتی مال تو. بابام می‌گفت آدم فنی هیچ‌وقت بیکار نمی‌مونه.',
 'Every radio comes with a lifetime warranty. Your lifetime.|همهٔ رادیوها گارانتی مادام‌العمر دارن. تا وقتی تو زنده‌ای.'],
 ['rose','Rose|رز',41,'phone switch','copy tally',
-'Rose never misses a call. I found a desk that never takes one.|رز یه زنگم از دست نمی‌ده. یه میز خالی پیدا کردم که اصلاً جواب نمی‌ده.',
+'Rose answers every call. Her best client is about to try again.|رز هر تماسی رو جواب می‌ده. بهترین مشتریش الان دوباره زنگ می‌زنه.',
 'Is my line dead? I promised that man I’d call him back today.|خط من قطعه؟ به اون آقاهه قول دادم امروز کارشو راه بندازم.',
 'One angry man said “Hello?” three times. I filed a complaint for each one.|یه نفر سه بار گفت «الو؟» واسه هر کدوم یه شکایت ثبت کردم.',
 'You know the customer? Good. You can have all three of him.|مشتری رو می‌شناسی؟ چه بهتر. هر سه‌تاش مال تو.',
@@ -2266,7 +2676,7 @@ const roster=[
 'Funny. When you said “I’ve got this,” I actually felt better.|چه جالب. گفتی «بسپارش به من»، واقعاً خیالم راحت شد.',
 'The client wants a live demo. Ed kept the batteries.|مشتری می‌خواد روشنش کنی. باتری‌ها پیش اِده.'],
 ['vera','Vera|ورا',72,'desk tags','copy rumor',
-'Vera sent me all three reports. I’ll ask where they are in the group chat.|ورا هر سه تا گزارشو برام فرستاده. بذار تو گروه شرکت بپرسم پس کو؟',
+'I’ve got all three of Vera’s reports. Odd how quiet she is in the company chat.|هر سه گزارش ورا دست منه. عجیبه که توی گروه شرکت هیچ خبری ازش نیست.',
 'I’ll send them again. Between us, they really should fix this system.|دوباره می‌فرستم. بین خودمون باشه، این سیستمو واقعاً باید درست کنن.',
 'By the time the story reached HR, Vera was plotting a coup.|تا حرفش رسید به گوش منابع انسانی، ورا شده بود مغز متفکر کودتا.',
 'Our door is always open. Show her the way out.|درِ منابع انسانی همیشه بازه. نشونش بده از کجا بره بیرون.',
@@ -2279,15 +2689,7 @@ Object.assign(castNames,{you:['You','تو'],boss:['Boss','رئیس'],hr:['HR chi
 const tr=pair=>en(...pair);
 const who=id=>tr(castNames[id]);
 const findCase=id=>roster.find(x=>x.id===id);
-const actionInfo={
- photo:['Take photo','عکس بگیر'],quote:['Edit quote','حرفشو عوض کن'],crop:['Crop photo','عکسو ببر'],stamp:['Stamp absent','غیبت بزن'],
- pile:['Add work','کار بریز سرش'],expense:['Move costs','خرج بتراش'],erase:['Erase signature','امضا رو پاک کن'],swap:['Swap names','اسم‌ها رو عوض کن'],
- meter:['Set quota','هدف فروش بذار'],rotate:['Copy logo','کپی بگیر'],shred:['Shred mail','نامه رو خرد کن'],clock:['Change time','ساعتو عوض کن'],
- tick:['Claim design','ثبتش کن'],switch:['Cross wires','سیم‌ها رو عوض کن'],tally:['File complaints','شکایت ثبت کن'],
- cc:['Edit CC','رونوشتو عوض کن'],late:['Copy late slip','تأخیر رو کپی کن'],tags:['Tag Vera','ورا رو تگ کن'],rumor:['Spread gossip','شایعه بساز'],
- break:['Ring bell','زنگ بزن'],focus:['Ask questions','سؤال بپرس'],reject:['Find fault','ایراد بگیر'],dupe:['Find a match','مشابهشو پیدا کن'],credit:['Take the stage','جاشو بگیر'],
- boss:['Talk to boss','با رئیس حرف بزن'],hr:['Talk to HR','به منابع انسانی بگو'],director:['Talk to director','به مدیر هنری بگو']
-};
+
 const leftovers={
  ben:['Take support calls','تلفن پشتیبانی رو بردار'],ruth:['Log visitors','اسم مهمونا رو ثبت کن'],gus:['Mop the floor','زمین رو تی بکش'],
  maya:['File pay slips','فیش حقوقی بایگانی کن'],frank:['Take sales calls','تلفن فروش رو بردار'],ivy:['Print the logo','لوگو رو چاپ کن'],
@@ -2299,7 +2701,7 @@ const sideLines={
  hr:['Your complaint is anonymous. Just sign here.','شکایتت بی‌نام ثبت می‌شه. اینجا رو امضا کن.'],
  director:['I want something nobody’s ever seen. Like our competitor’s ad.','یه چیزی می‌خوام که کسی تا حالا ندیده باشه. عین تبلیغ رقیبمون.'],
  ben:['Got a minute? I could use a friend.','یه دقیقه وقت داری؟ یه چیزی رو دلمه.'],
- ruth:['I do the smiling for everyone on this floor.','لبخند زدن کل این طبقه با منه.'],
+ ruth:['I do the smiling for all of HR.','لبخند زدن کل منابع انسانی با منه.'],
  gus:['They got a robot vacuum. I do the corners.','یه جاروبرقی هوشمند خریدن. گوشه‌هاش با منه.'],
  maya:['The boss’s dog got a raise. He comes when he’s called.','سگ رئیس اضافه‌حقوق گرفت. می‌گن هر وقت صداش می‌کنن، میاد.'],
  frank:['The trick is to let the customer talk. Try it sometime.','فوت کوزه‌گری اینه که بذاری طرف مقابل هم حرف بزنه. یه بار امتحان کن.'],
@@ -2862,8 +3264,8 @@ const officeScore=(()=>{
   function available(){return ac&&master&&!muted&&!document.hidden&&ac.state==='running'}
   function sync(){
     if(!available()){if(bed||tag)silence();return}
-    const key=home?3:floorIndex;
-    if(scene==='loss'){if(bed){retire(bed);bed=null}return}
+    const key=home?3:Math.min(zoneOf(actor),2);
+    if(scene==='loss'||scene==='dismissed'){if(bed){retire(bed);bed=null}return}
     bank??=instruments();
     if(!bed||bed.key!==key){
       retire(bed);bed=channel(key,0);
@@ -3027,8 +3429,8 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('Please hold. Forever.','لطفاً تا ابد منتظر بمونید'),
-      sub:en('Move both plugs from Rose to the empty desk. Drag them or tap the empty sockets.',
-        'هر دو فیش رُز رو بکش سمت میز خالی. روی سوکت‌های خالی هم می‌تونی بزنی.'),
+      sub:en('Rose answers every call. The boss checks both lines. I need a day when nobody gets through.',
+        'رُز محاله تلفن رو برنداره. رئیس آمار هر دو خط رو می‌بینه. کاش امروز هیچ‌کس صداشو نشنوه.'),
       label:en('Connect calls','وصل کن'),
       down(x,y){
         const j=which(x,y);
@@ -3044,7 +3446,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         reroute(i>=0?i:cords.findIndex(n=>Math.floor(n/2)!==Math.floor(j/2)),j);
       },
       submit(){
-        if(cords.some(n=>n<2))return err(en('Rose can still pick up. Move both plugs to the right.','رُز هنوز می‌تونه جواب بده. هر دو فیش باید سمت راست باشن.'));
+        if(cords.some(n=>n<2))return err(en('“Hello, this is Rose!” She got a five-star review.','«سلام، رُز هستم!» مشتری پنج ستاره هم بهش داد.'));
         for(let j=0;j<3;j++)note(540,.1*j,.07,.22,'square',430);
         advance();
       },
@@ -3063,7 +3465,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
             oval(c,x-47,y,10,10,cords.includes(j+2*i)?i?'#a3dd93':'#f85028':'#1e2b2b',ink,2);
             if(cords.includes(j+2*i))oval(c,x-50,y-3,3,3,cream);
           }
-          if(i&&on===2)tick(c,x+48,149,13);
+          word(c,en('LINES ','خط ')+num(on),x,149,85,19,cream);
         }
         for(let i=0;i<2;i++){
           const y=ys[i];
@@ -3099,8 +3501,8 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('Right on time','درست سر وقت'),
-      sub:en('The meeting is at 9:00. Set June’s copy to 10:30. Turn the long hand or tap + and −.',
-        'جلسه ساعت ۹ شروع می‌شه. ساعتِ روی دعوت‌نامهٔ جون رو با عقربهٔ بزرگ یا دکمه‌های مثبت و منفی بذار روی ۱۰:۳۰.'),
+      sub:en('The meeting starts at nine and lasts 90 minutes. I want June walking in just as the boss walks out.',
+        'جلسه ساعت نُه شروع می‌شه و نود دقیقه طول می‌کشه. می‌خوام درست همون لحظه‌ای که رئیس میاد بیرون، جون بره تو.'),
       label:en('Stamp her copy','ساعت رو مهر کن'),
       down(x,y){return Math.hypot(x-142,y-141)<134?1:-1},
       drag,
@@ -3113,7 +3515,9 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         turn(delta<=30?delta:delta-60);
       },
       submit(){
-        if(minutes!==630)return err(en('She might still make it. Her copy should read 10:30.','شاید هنوز برسه. روی برگهٔ جون باید نوشته باشه ۱۰:۳۰.'));
+        if(minutes!==630)return err(minutes>=540&&minutes<630?
+          en('The boss pulled up a chair for June. There was still time.','رئیس واسه جون صندلی آورد. هنوز جلسه تموم نشده بود.'):
+          en('They missed each other. No boss, no witness.','اصلاً همدیگه رو ندیدن. رئیس نباشه کی شهادت بده؟'));
         note(171,0,.2,.5,'triangle',50);advance();
       },
       draw(c){
@@ -3221,9 +3625,9 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('A tiny accounting error','یه اشتباه کوچیک حسابداری'),
-      sub:en('The boss went shopping. Tap receipts or drag them down to put exactly $190 on Maya’s budget.',
-        'رئیس خرید کرده. روی فاکتورها بزن یا بکش پایین تا دقیقاً ۱۹۰ دلار بیفته گردن مایا.'),
-      label:en('Bill Maya','بزن به حساب مایا'),
+      sub:en('Maya can spend $175. At $200, they check who signed the receipts. Guess who went shopping.',
+        'بودجهٔ مایا ۱۷۵ دلاره. خرجش به ۲۰۰ برسه، امضای پای فاکتورها رو چک می‌کنن. حدس بزن کی رفته خرید.'),
+      label:en('File expenses','ثبت هزینه‌ها'),
       down:pick,
       tap(x,y,p){
         const i=p?p.index:pick(x,y);
@@ -3233,7 +3637,8 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         clear();note(put?620:346,0,.1,.25,'triangle',put?810:238);
       },
       submit(){
-        if(total()!==190)return err(total()>190?en('Even the boss has a limit. Get it down to $190.','حتی رئیس هم یه حدی داره. کمش کن تا بشه ۱۹۰ دلار.'):en('Keep shopping. Maya can afford $190.','هنوز جا داره. مایا تا ۱۹۰ دلار می‌کشه.'));
+        if(total()>=200)return err(en('They spotted the boss’s signature. He’s asking who filed this.','امضای رئیس رو دیدن. حالا رئیس می‌پرسه کی اینو ثبت کرده.'));
+        if(total()<=175)return err(en('Within budget. They put Maya in charge of the Christmas party.','تو بودجه‌ش جا شد. خرج جشن آخر سال رو هم سپردن به مایا.'));
         note(777,0,.16,.2);note(1040,.09,.24,.27);advance();
       },
       draw(c){
@@ -3249,13 +3654,13 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         rect(c,18,207,524,55,paper,ink,3);
         word(c,en('MAYA’S BILL','حساب مایا'),140,236,210,30);
         line(c,[261,209,261,260],ink,2);
-        mark(c,'$'+totalValue+' / $190',393,235,35,totalValue===190?teal:red,238);
+        mark(c,'$'+totalValue,393,235,39,totalValue>175?red:teal,238);
         if(pointer?.drag&&pointer.index>=0)receipt(c,pointer.index,pointer.x,lim(pointer.y,74,206),false);
       }
     };
   }
   function shred(){
-    const names=[en('Omar','عمر'),en('Omar','عمر'),en('Maya','مایا'),en('Omar','عمر')],meetings=[8,3,8,8];
+    const names=[who('omar'),who('omar'),who('boss'),who('omar')],meetings=[8,3,8,8];
     const taken=new Map();
     let sent=-1;
     const duration=reduce?.1:.82;
@@ -3275,8 +3680,8 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('Sorry we missed you','جات خالی بود'),
-      sub:en('Shred both copies of Omar’s invite to meeting #8. Tap them or drag them into the slot.',
-        'هر دو دعوت‌نامهٔ عمر برای جلسهٔ شمارهٔ ۸ رو نابود کن. روشون بزن یا بکش توی دستگاه.'),
+      sub:en('Omar can still make meeting #8 if a paper copy reaches him. Every other letter has to arrive.',
+        'فقط یه نسخه به دست عمر برسه، خودش رو می‌رسونه جلسهٔ هشت. بقیهٔ نامه‌ها هم باید سالم برسن.'),
       label:en('Send the rest','بقیه رو بفرست'),
       down(x,y){const i=clickCard(x,y);return taken.has(i)?-1:i},
       tap(x,y,p){
@@ -3290,8 +3695,8 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         if(sent>=0)return;
         if(taken.size!==2||!taken.has(0)||!taken.has(3))return err(
           [...taken.keys()].some(i=>i===1||i===2)?
-            en('Wrong mail. Reset and shred only Omar’s two #8 invites.','اشتباه شد. از نو شروع کن و فقط دو تا دعوت‌نامهٔ شمارهٔ ۸ عمر رو بنداز توی دستگاه.'):
-            en('There’s still a copy for Omar. Look for #8.','هنوز یه نسخه برای عمر مونده. دنبال شمارهٔ ۸ بگرد.'));
+            en('A missing letter triggered a mailroom audit.','یه نامه کم اومد. حالا دارن کل دبیرخونه رو می‌گردن.'):
+            en('Omar waved his invitation at the door.','عمر دم در دعوت‌نامه‌ش رو تکون داد.'));
         sent=Math.max(...taken.values())+duration;
         if(t>=sent)advance();
       },
@@ -3454,17 +3859,16 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
     at(p,124,124,1,art);
     return {
       title:ivy?en('A little spin','یه چرخش کوچیک'):en('A patent of your own','اختراع خودت'),
-      sub:en('Tap the four tiles to match the small picture. '+who(person.id)+' did the hard part.',
-        'روی تکه‌ها بزن تا بچرخن و مثل عکس کوچیک بشن. قسمت سختش رو '+who(person.id)+' انجام داده.'),
+      sub:en(who(person.id)+' left me a torn proof. If the print shop can’t tell it from the original, it’s mine.',
+        who(person.id)+' پیش‌نویس پاره‌ش رو گذاشت پیشم. چاپخونه فرقش رو با اصل نفهمه، طرح مال منه.'),
       label:en('Make a copy','کپی بگیر'),
       tap(x,y){
         const i=centers.findIndex(([a,b])=>Math.abs(x-a)<=62&&Math.abs(y-b)<=62);
         if(i<0)return;
         turns[i]=(turns[i]+1)%4;changedAt[i]=t;changed();
-        if(!turns[i])note(810,.07,.16,.18);
       },
       submit(){
-        if(turns.some(Boolean))return bad(en('Keep turning until all four dots turn green.','بچرخون تا هر چهار تا چراغ سبز بشن.'));
+        if(turns.some(Boolean))return bad(en('The printer called it a bold choice, then asked for the original.','چاپخونه گفت «چه طرح جسورانه‌ای!» بعد اصلشو خواست.'));
         advance();
       },
       draw(c){
@@ -3483,19 +3887,16 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
           const left=reduce?0:lim(1-(t-changedAt[i])/.14,0,1);
           c.save();c.translate(x,y);c.rotate((turns[i]-left*left)*PI/2);c.scale(1-left*.15,1-left*.15);
           c.drawImage(print,u*248,v*248,248,248,-62,-62,124,124);
-          rect(c,-61,-61,122,122,null,turns[i]?ink:'#8defae',2.1);c.restore();
+          rect(c,-61,-61,122,122,null,ink,2.1);c.restore();
         }
         rect(c,426,54,116,174,ink);
         rect(c,423,50,116,173,pale,ink,3);
         for(const x of [433,529])for(const y of [61,212])screw(c,x,y);
-        artWords(c,en('MATCH','تطبیق'),481,80,21,96,ink);
-        for(let i=0;i<4;i++){
-          const x=458+(i%2)*46,y=120+(i>>1)*45;
-          if(turns[i]){
-            oval(c,x,y,17,17,navy,ink,3);oval(c,x-4,y-5,5,4,'#73a6ab');
-          }else tick(c,x,y,17);
-        }
-        mark(c,turns.filter(a=>a===0).length+' / 4',481,200,20,cream,85);
+        artWords(c,en('TAP','لمس'),481,80,23,96,ink);
+        oval(c,481,135,39,39,ivory,ink,3);
+        c.beginPath();c.arc(481,135,24,.5*PI,2.05*PI);fill(c,null,navy,7);
+        poly(c,[491,136,518,133,509,153],navy);
+        artWords(c,en('TURN','چرخش'),481,194,22,96,ink);
       }
     };
   }
@@ -3546,10 +3947,10 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
     }
     return {
       title:ed?en('A minor correction','یه اصلاح جزئی'):en('Salesman of the year','فروشندهٔ سال'),
-      sub:ed?en('Make yourself the inventor. Swap the two name tags by dragging or tapping both.',
-        'مخترع رو عوض کن و اسم خودت رو بذار. برچسب‌ها رو بکش یا روی هر دو بزن.'):
-        en('Take Frank’s 1,000 sales. Drag your name onto his, or tap both names.',
-        'هزار تا فروش فرانک رو بزن به اسم خودت. اسمت رو بکش روی اسمش یا روی هر دو بزن.'),
+      sub:ed?en('The inventor gets a bonus. The other guy gets a thank-you. Good thing the labels are loose.',
+        'مخترع پاداش می‌گیره. اون یکی یه تشکر خشک و خالی. خوب شد برچسب‌ها رو نچسبوندن.'):
+        en('Frank’s name is going on a plaque. Mine’s going on a box. These labels come right off.',
+        'اسم فرانک می‌ره روی لوح تقدیر. اسم من روی کارتن. چه راحت هم کنده می‌شن این برچسب‌ها.'),
       label:en('File it','ثبت کن'),
       down:hit,
       tap(x,y,p){
@@ -3563,14 +3964,14 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
         flipped=!flipped;picked=-1;changed();note(723,.08,.14,.18);
       },
       submit(){
-        if(!flipped)return bad(en('Your name goes on the left. Modesty gets you nowhere.','اسم تو باید سمت چپ باشه. تعارف نکن!'));
+        if(!flipped)return bad(en(who(person.id)+' got a bonus. I got to sign the card.',who(person.id)+' پاداش گرفت. منم کارت تبریکش رو امضا کردم.'));
         advance();
       },
       draw(c){
         wood(c);card(c,0);card(c,1);
         const drag=gesture?.drag&&gesture.index>=0;
         for(let i=0;i<2;i++)if(!drag||i!==gesture.index)label(c,i,cx[i],218);
-        oval(c,280,216,23,23,flipped?teal:scarlet,ink,3);
+        oval(c,280,216,23,23,teal,ink,3);
         for(const v of [-1,1]){
           const x=280+v*13,y=216-v*6;
           line(c,[280-v*13,y,x,y,x-v*6,y-6*v],cream,3);
@@ -3636,15 +4037,15 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
     }
     return {
       title:ivy?en('Unsigned talent','هنرمند گمنام'):en('Nobody approved this','کی اجازه داده؟'),
-      sub:ivy?en('Rub out Ivy’s signature. Drag across the ink or tap along it.',
-        'امضای آیوی رو پاک کن. روی جوهر دست بکش یا چند جا روی امضا بزن.'):
-        en('Erase the boss’s signature. Drag or tap along the ink. Now Maya’s on her own.',
-          'امضای رئیس رو پاک کن تا همه‌چی بیفته گردن مایا. روی جوهر دست بکش یا چند جا روی امضا بزن.'),
-      label:ivy?en('Claim the logo','بزن به اسم خودت'):en('File the bill','فاکتور رو ثبت کن'),
+      sub:ivy?en('Anyone can claim an unsigned sketch. Ivy has lovely handwriting. Pity.',
+        'طرح بی‌صاحب رو هر کی بخواد می‌تونه ثبت کنه. حیف این دست‌خط قشنگ آیوی.'):
+        en('Maya’s safe as long as they can tell the boss approved her bill. Is that pencil?',
+          'تا وقتی معلومه رئیس خرج‌ها رو تأیید کرده، کسی کاری به مایا نداره. با مداد نوشته؟'),
+      label:ivy?en('Submit design','ثبت طرح'):en('File the bill','فاکتور رو ثبت کن'),
       drag,
       tap(x,y,p){if(p?.drag)drag(x,y,p);else rub(x,y)},
       submit(){
-        if(inkBits.some(Boolean))return bad(en('A little ink survived. Rub it out.','یه کم جوهر مونده. اونم پاک کن.'));
+        if(inkBits.some(Boolean))return bad(en('They recognized the handwriting. Even that little curl.','از روی همون پیچ‌وتاب آخرش هم دست‌خط رو شناختن.'));
         advance();
       },
       draw(c){
@@ -3713,22 +4114,31 @@ const countOf=()=>person.id==='vera'?11:3;
 function openTrick(id){
   const name=who(person.id),first=person.id;
   const task={
-    crop:[en('A little off the side','یه ذره از کنار ببر'),
-      en('Keep '+name+' in the picture. Crop out the break sign and the coffee.','عکس '+name+' رو نگه دار. تابلوی استراحت و قهوه رو از کادر بنداز بیرون.'),en('Take photo','عکس بگیر')],
+    crop:[en('Employee of the month','کارمند نمونه'),
+      en('Chess on a break is fine. Chess on company time? That’s a different picture.',
+        'شطرنج تو وقت استراحت آزاده. وسط کار چی؟ بستگی داره توی عکس چی ببینن.'),en('Take photo','عکس بگیر')],
     stamp:[en('Perfect attendance','حضور و غیاب'),
-      en('Stamp the red ABSENT box on '+name+'’s time card.','روی خونهٔ قرمزِ غیبت توی کارت '+name+' مهر بزن.'),en('File card','ثبت کن')],
+      en('I saw an empty reception desk for ten minutes. Funny, I remember it lasting all day.',
+        'میز پذیرش ده دقیقه خالی بود. عجیبه، من یادمه از صبح تا شب کسی پشتش نبود.'),en('File card','ثبت کن')],
     pile:[en('A light workload','یه کار سبک'),
-      en('Tap the '+(first==='gus'?'mop':'wrench')+' orders as they pass. Give '+name+' five jobs at once.','سفارش‌های '+(first==='gus'?'نظافت':'تعمیر')+' رو روی نوار بزن. پنج‌تاشو بنداز گردن '+name+'.'),en('Assign jobs','کار بده')],
-    meter:[en('Aim higher!','بالاتر، بالاتر!'),
-      en('Stop the needle in the red zone twice. Set a quota nobody could meet.','دو بار عقربه رو توی قسمت قرمز نگه دار. یه حد نصاب بذار که هیچ‌کس بهش نرسه.'),en('Stop needle','نگه دار')],
+      en(name+' is our entire '+(first==='gus'?'cleaning':'repair')+' crew. Funny, his order book has room for a whole team.',
+        'کل تیم '+(first==='gus'?'خدمات':'تعمیرات')+' یعنی همین '+name+'. ولی تو دفتر سفارش‌هاش اندازهٔ یه تیم کامل جا هست.'),en('Assign jobs','ثبت سفارش‌ها')],
+    meter:[en('A fair target','یه هدف منصفانه'),
+      en('Two shifts. The factory marked the targets no human could hit. How thoughtful.',
+        'دو تا شیفت. خود کارخونه هم علامت زده کدوم هدف‌ها دست‌نیافتنی‌ان. دستشون درد نکنه.'),en('Stop needle','نگه دار')],
     tick:[en('Whose logo?','لوگو مال کیه؟'),
-      en('Put your staff number on Ivy’s design. Tap the digits shown, left to right.','شمارهٔ پرسنلی خودت رو پای طرح آیوی بزن. سه رقم بالا رو از چپ به راست وارد کن.'),en('Claim it','بزن به اسم خودت')],
+      en('Ivy drew it. Payroll just needs a staff number for the bonus.',
+        'طرح رو آیوی کشیده. حسابداری واسه واریز پاداش فقط یه شمارهٔ پرسنلی می‌خواد.'),en('Submit design','ثبت طرح')],
     tally:[en('On the record','مستند و معتبر'),
-      first==='rose'?en('One angry customer. Make it look like three. Set the counter to 03.','یه مشتری شاکیه. بکنش سه تا. شمارنده رو بذار روی ۰۳.'):
-      en('Move all eleven complaints into Vera’s file. Set the counter to 11.','هر یازده شکایت رو بنداز توی پروندهٔ ورا. شمارنده رو بذار روی ۱۱.'),en('Submit','ثبت گزارش')]
+      first==='rose'?en('“Hello? Hello? HELLO?” One caller. The form asks how many complaints I heard.',
+        '«الو؟ الو؟ الووو؟» یه نفر زنگ زد. رو فرم نوشته چند بار صدای اعتراض شنیدم.'):
+      en('Five complaints on Monday. Six today. Vera has a file with plenty of room.',
+        'شنبه پنج تا شکایت، امروز شیش تا. چه‌قدر تو پروندهٔ ورا جا داریم.'),en('Submit','ثبت گزارش')]
   }[id];
-  trick={id,n:0,x:0,stamps:[],goal:shuffle([0,1,2,3,4,5]).slice(0,3),hits:new Set(),shift:Math.random()*.25,
-    zone:id==='meter'?Math.floor(Math.random()*210)+202:0,active:chapter%3,card:-1};
+  const digits=shuffle([0,1,2,3,4,5]);
+  trick={id,n:0,x:0,stamps:[],goal:digits.slice(0,3),ivy:digits.slice(3),badgeSide:Math.random()<.5?0:1,
+    hits:new Set(),shift:Math.random()*.25,zone:id==='meter'?Math.floor(Math.random()*165)+232:0,
+    active:Math.floor(Math.random()*3),card:-1};
   panel('trick',task[0],task[1]);
   btn('trickDone',task[2],checkTrick);
   if(id==='tick'||id==='stamp')btn('clearTrick',en('Clear','پاک کن'),()=>{trick.stamps=[];trick.card=-1;sayNote('')},false);
@@ -3756,29 +4166,32 @@ function saveCrop(x){
   adBust(c,person.id,161-x,12,203,0,1);
   chessBreak(c,110,174,.83);
 }
-function needleX(){return 278+207*Math.sin((t-entered)*2.55+trick.shift)}
+function needleX(){return 278+207*Math.sin((t-entered)*(reduce?.94:1.32+.042*chapter)+trick.shift)}
 function checkTrick(){
   const a=trick;
   switch(a.id){
     case 'crop':
-      if(!frameGood())return strike(a.x<146?en('Slide right. The break sign is showing.','برو راست. تابلو هنوز پیداست.'):en('Slide left. I can see the coffee.','برو چپ. قهوه پیداست.'));
+      if(!frameGood())return strike(a.x<146?en('HR read the sign. So did the whole office.','منابع انسانی تابلو رو خوند. بقیهٔ شرکت هم همین‌طور.'):en('“Is that the coffee I made her?” Great. A witness.','«این همون قهوه‌ای نیست که براش ریختم؟» عالی شد. شاهد هم داریم.'));
       saveCrop(a.x);flash();break;
     case 'stamp':
       if(a.card===-1)return trickError(en('Choose a box first.','اول یه خونه انتخاب کن.'));
-      if(a.card!==a.active)return strike(en('That won’t get anyone fired. Try the red box.','با این کسی اخراج نمی‌شه. خونهٔ قرمز رو بزن.'));break;
+      if(a.card!==a.active)return strike(en('Another spotless month. HR ordered her a trophy.','بازم یه ماه بدون غیبت. منابع انسانی براش تندیس سفارش داد.'));break;
     case 'pile':
-      if(a.n<5)return trickError(en('Keep going. Five jobs ought to do it.','هنوز جا داره. پنج تا کار بده بهش.'));break;
+      if(a.n<5)return trickError(en('He might still have time for lunch.','با این وضع شاید هنوز وقت کنه ناهار بخوره.'));break;
     case 'meter':{
       const x=needleX();
-      if(x<a.zone||x>a.zone+105)return strike(en('Missed! Stop while the needle is in the red.','نشد! عقربه که رفت روی قرمز بزن.'));
-      if(!a.n){a.n++;a.zone=a.zone>255?105:354;note(660);sayNote(en('One more!','یه بار دیگه!'));return}
+      if(x<a.zone||x>a.zone+105)return strike(en('He met his target before lunch. The boss brought cake.','تا ظهر به حد نصاب رسید. رئیس کیک آورد.'));
+      if(!a.n){a.n++;a.zone=a.zone>255?105:354;note(660);sayNote(en('The night shift needs a target too.','شیفت شب هم حد نصاب می‌خواد.'));return}
       break;
     }
     case 'tick':
       if(a.stamps.length!==3)return trickError(en('Enter three digits.','سه رقم رو وارد کن.'));
-      if(!a.goal.every((i,k)=>a.stamps[k]===i))return strike(en('Match all three numbers, left to right.','هر سه تا عدد رو از چپ به راست بزن.'));break;
+      if(!a.goal.every((i,k)=>a.stamps[k]===i))return strike(a.ivy.every((i,k)=>a.stamps[k]===i)?
+        en('Ivy got the bonus. Her dad sent flowers.','پاداش رو ریختن به حساب آیوی. باباش گل فرستاد.'):
+        en('No employee has that number. Now they want to see my badge.','هیچ‌کس این شماره رو نداره. حالا می‌خوان کارت منو ببینن.'));break;
     case 'tally':
-      if(a.n!==countOf())return strike(en('Wrong number. Even we can count.','عدد اشتباهه. دیگه شمردن که بلدیم.'));break;
+      if(a.n!==countOf())return strike(a.n<countOf()?en('Too few complaints for a hearing.','با این تعداد شکایت حتی جلسه هم نمی‌ذارن.'):
+        en('That’s more complaints than we have on tape.','این‌همه شکایت توی نوار ضبط نشده.'));break;
   }
   advance();
 }
@@ -3796,7 +4209,6 @@ function trickDown(x){
 function trickDrag(x){
   if(trick.id==='crop'){
     trick.x=lim(x-dragOffset,0,325);
-    sayNote(frameGood()?en('Perfect. No break in sight.','عالیه. خبری از استراحت نیست.'):en('Keep the face. Lose the clues.','صورت توی قاب، بقیه بیرون.'));
   }
 }
 function trickTap(x,y){
@@ -3809,7 +4221,7 @@ function trickTap(x,y){
       if(y<113||y>257)return;
       const q=belt().find(p=>Math.abs(p.x-x)<56&&!a.hits.has(p.i));
       if(!q||a.n===5)return;
-      if(q.type!==(person.id==='gus'?1:0))return strike(en('Wrong job. Look for the matching tool.','کارش این نیست. ابزار بالای صفحه رو پیدا کن.'));
+      if(q.type!==(person.id==='gus'?1:0))return strike(en('Wrong department. The order came back with my name on it.','سفارش مال این بخش نبود. برگشت، این بار به اسم خودم.'));
       a.hits.add(q.i);a.n++;
       if(reduce||a.n===5)entered=t;
       if(reduce)a.hits.clear();
@@ -3863,7 +4275,7 @@ function trickArt(c){
     for(let j=0;j<3;j++)line(c,[449+j*16,138,444+j*16,123,452+j*16,112+4*Math.cos(j+t*2)],cream,4);
     const x=a.x;
     for(const p of [[0,0,x,282],[x+235,0,325-x,282],[x,0,235,19],[x,261,235,21]])rect(c,...p,'#0716149e');
-    rect(c,x+2,19,231,242,null,frameGood()?'#92ffad':cream,4);
+    rect(c,x+2,19,231,242,null,cream,4);
     for(const dx of [0,1])for(const dy of [0,1]){
       const X=x+2+231*dx,Y=19+242*dy;
       line(c,[X+(dx?-20:20),Y,X,Y,X,Y+(dy?-20:20)],cream,8);
@@ -3875,9 +4287,10 @@ function trickArt(c){
     words(who(person.id),280,53,40,415);
     line(c,[47,86,513,86],ink,2);
     for(let i=0;i<3;i++){
-      const x=48+i*164,bad=i===a.active;
-      rect(c,x,111,137,127,bad?scarlet:pale,ink,3);
-      words(bad?en('ABSENT','غیبت'):en('HERE','حاضر'),x+68,139,22,120,bad?cream:ink);
+      const x=48+i*164;
+      rect(c,x,111,137,127,a.card===i?sun:pale,ink,3);
+      const options=en(['ABSENT','HERE','ON BREAK'],['غیبت','حاضر','استراحت']);
+      words(options[(i+3-a.active)%3],x+68,139,23,120,ink);
       if(a.card===i){
         c.save();c.translate(x+68,194);c.rotate(-.15);
         oval(c,0,0,32,32,cream,ink,4);line(c,[-15,0,-4,11,19,-15],scarlet,8);c.restore();
@@ -3910,9 +4323,13 @@ function trickArt(c){
   }
   if(a.id==='tick'){
     rect(c,12,10,536,262,cream,ink,4);
-    for(let i=0;i<3;i++){
-      rect(c,128+i*103,25,96,66,ink);
-      words(String(a.goal[i]+1),176+i*103,59,41,74,cream);
+    for(let i=0;i<2;i++){
+      const x=29+258*i,mine=i===a.badgeSide,code=mine?a.goal:a.ivy;
+      rect(c,x,22,244,79,ink);
+      rect(c,x+4,26,69,71,pale);
+      adBust(c,mine?'you':'ivy',x+5,27,67,t,i?-1:1);
+      words(who(mine?'you':'ivy'),x+157,44,22,145,sun);
+      mark(c,code.map(n=>n+1).join(''),x+157,77,36,cream,134);
     }
     for(let i=0;i<6;i++){
       const x=33+i*84,n=a.stamps.indexOf(i);
@@ -3970,10 +4387,14 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     pattern(c,6,6,548,270,'#302a271f',6,1.5);
   }
   function cc(){
-    const list=shuffle(['omar','june','ben','ivy']),off=new Set();
+    // Use only people still on payroll. Even in the last case there are three witnesses.
+    const guests=shuffle(roster.filter(p=>p.id!=='omar'&&progress[p.id]!==3).map(p=>p.id));
+    const list=shuffle(['omar',...guests.concat('boss','hr','director').slice(0,3)]),off=new Set();
+    const guestName=id=>id==='hr'?en('HR','منابع انسانی'):id==='director'?en('Director','مدیر هنری'):who(id);
     return {
       title:en('Reply almost all','ارسال به تقریباً همه'),
-      help:en('Tap Omar to drop him from the CC list. Everyone else gets the meeting invite.','روی عمر بزن تا اسمش از رونوشت حذف شه. بقیه باید دعوت‌نامه بگیرن.'),
+      help:en('Omar never misses a meeting. It’d take three witnesses to convince HR he skipped this one.',
+        'عمر یه جلسه‌م غیبت نکرده. واسه اینکه منابع انسانی باور کنه این یکی رو پیچونده، سه تا شاهد لازم دارم.'),
       label:en('Send invite','بفرست'),omar:list.indexOf('omar'),
       up(x,y){
         const i=list.findIndex((_,k)=>inside(x,y,82+132*k,160,129,181));
@@ -3982,8 +4403,9 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
         change(off.has(i)?295:570);
       },
       submit(){
-        if(!off.size)return sayNote(en('Still a full house. Tap a name.','هنوز همه تو فهرستن. روی یه اسم بزن.'));
-        if(off.size!==1||!off.has(this.omar))return strike(en('Someone checked the CC list. Only Omar should be missing.','یکی رونوشت رو چک کرد. فقط اسم عمر باید جا بیفته.'));
+        if(!off.size)return sayNote(en('Four invites. Four people on time. What a disaster.','چهار تا دعوت‌نامه، چهار نفر سر وقت. فاجعه‌ست.'));
+        if(!off.has(this.omar))return strike(en('Omar was the first to reply. He brought biscuits.','عمر زودتر از همه جواب داد. شیرینی هم آورد.'));
+        if(off.size!==1)return strike(en('With that many empty chairs, HR checked who sent the email.','این‌همه صندلی خالی دیدن، رفتن ببینن کی ایمیل زده.'));
         advance();
       },
       draw(c){
@@ -4002,7 +4424,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
           card(c,x-56,81,112,151,dropped?rose:paper);
           rect(c,x-49,88,98,95,dropped?'#dbab89':pale,ink,1);
           adBust(c,id,x-46,90,92,t,i<2?1:-1);
-          word(c,who(id),x,208,27,99);
+          word(c,guestName(id),x,208,27,99);
           if(dropped){
             line(c,[x-51,178,x+51,89],scarlet,8);
             line(c,[x-50,214,x+50,201],scarlet,5);
@@ -4020,12 +4442,13 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
       copies.add(i);change(370+62*copies.size);
     }
     return {
-      title:en('A perfect record','سابقه‌دارش کن'),
-      help:en('June missed one meeting. Drag across the week or tap the other days to copy that 10:30.','جون فقط یه جلسه رو از دست داد. روی بقیهٔ روزها بکش یا بزن تا همه بشن ۱۰:۳۰.'),
+      title:en('A perfect record','سابقهٔ درخشان'),
+      help:en('June was late once. “What, every single day?” the boss asked. One slip and a stack of carbon paper…',
+        'جون یه بار دیر اومد. رئیس گفت «مگه هر روز دیر میاد؟» یه برگهٔ تأخیر دارم و یه بسته کاغذ کاربن…'),
       label:en('File week','ثبت هفته'),late:src,
       down:inkDay,move:inkDay,up:inkDay,
       submit(){
-        if(copies.size<4)return sayNote(en('Still punctual on a few days.','هنوز چند روز به‌موقع اومده.'));
+        if(copies.size<4)return sayNote(en('Payroll found a day she beat the boss to work.','حسابداری یه روز پیدا کرد که جون زودتر از رئیس اومده.'));
         advance();
       },
       draw(c){
@@ -4058,7 +4481,8 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const sent=new Set();
     return {
       title:en('Just following up','فقط خواستم پیگیری کنم'),
-      help:en('Vera sent all three reports. Pick the team chat and tag her for each one anyway.','ورا هر سه گزارش رو فرستاده. گروه شرکت رو انتخاب کن و برای هر سه‌تا تگش کن.'),
+      help:en('Vera sent them all. HR only sees the team chat. How will they know I have to chase every report?',
+        'ورا همه رو فرستاده. منابع انسانی فقط گروه شرکت رو می‌بینه. کاش می‌دیدن واسه هر گزارش چقدر دنبالش می‌دوم.'),
       label:en('Post reminders','پیگیری کن'),team:false,
       up(x,y){
         if(y<75){this.team=x>=280;change();return}
@@ -4068,7 +4492,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
         change(450+sent.size*85);
       },
       submit(){
-        if(sent.size<3)return sayNote(en('All three reports need a public reminder.','برای هر سه‌تا یه یادآوری بفرست.'));
+        if(sent.size<3)return sayNote(en('The boss asked about the rest of the reports.','مدیر پرسید «بقیهٔ گزارش‌ها چی؟»'));
         if(!this.team)return strike(en('Private chat. Vera replied with all three receipts.','خصوصی فرستادی. ورا هر سه رسید رو برات فرستاد.'));
         advance();
       },
@@ -4098,7 +4522,8 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const knobs=[[248,140],[360,90],[472,140]];
     return {
       title:en('The office grapevine','از خودم شنیدم'),
-      help:en('Vera told you in private. Turn the gossip dial all the way to the red mark.','ورا اینو فقط به تو گفته. عقربهٔ شایعه رو ببر تا آخر، روی قرمز.'),
+      help:en('Vera told me in confidence. HR rewards good ideas and fires troublemakers. How did she put it again?',
+        'ورا اینو درِ گوشی گفت. اینجا به پیشنهاد خوب جایزه می‌دن، دردسرسازها رو اخراج می‌کنن. چی گفت دقیقاً؟'),
       label:en('Pass it on','پخش کن'),spin:0,
       move(x,y){
         if(x<178||y>209)return;
@@ -4108,7 +4533,8 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
       },
       up(x,y){this.move(x,y)},
       submit(){
-        if(this.spin<2)return strike(en('They took her suggestion. You made her look good.','پیشنهادش رو قبول کردن. واسه‌ش پله شدی.'));
+        if(this.spin===0)return strike(en('They took her suggestion. You made her look good.','پیشنهادش رو قبول کردن. واسه‌ش پله شدی.'));
+        if(this.spin===1)return strike(en('They checked. The system really is broken. Now you’re on the repair team.','چک کردن. سیستم واقعاً خرابه. اسمت رفت تو لیست تیم تعمیرات.'));
         advance();
       },
       draw(c){
@@ -4136,13 +4562,14 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
   function coffeeBreak(){
     const lift=()=>reduce?1:lim(.45-1.35*Math.cos(clock()*2.15),0,1);
     return {
-      title:en('Not even a sip','نذاشتی یه قلپ بخوره'),
-      help:en('When Gus raises his cup and the light turns red, tap the bell to call him back.','تا گاس فنجون رو آورد بالا و چراغ قرمز شد، زنگ رو بزن که برگرده سر کار.'),
+      title:en('Coffee break','زنگ تفریح'),
+      help:en('Gus has reheated that coffee three times. Another customer right at the first sip might just do it.',
+        'گاس سه بار اون قهوه رو گرم کرده. اگه درست موقع اولین قلپ یه مشتری دیگه سر برسه، دیگه می‌ترکه.'),
       upNow:()=>lift()>.91,
       up(x,y){
         if(!inside(x,y,424,188,218,161))return;
         note(1230,0,.51,.33,'sine',1220);note(1880,.01,.39,.11);
-        if(!this.upNow())return strike(en('Too soon. He heard you coming. Wait for red.','زود زنگ زدی. دستت رو خوند. صبر کن قرمز شه.'));
+        if(!this.upNow())return strike(en('He put down the cup and smiled. The customer tipped him.','فنجون رو گذاشت، لبخند زد، انعام هم گرفت.'));
         advance();
       },
       draw(c){
@@ -4160,7 +4587,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
         c.restore();
         rect(c,322,22,202,70,ink,ink,3);
         oval(c,359,56,22,22,go?scarlet:'#546863',paper,3);
-        word(c,go?en('RING!','بزن!'):en('WAIT','صبر کن'),452,58,27,127,paper);
+        word(c,go?en('ON BREAK','استراحت'):en('ON DUTY','سر کار'),452,58,24,127,paper);
         if(go)for(const side of [-1,1]){
           line(c,[425+side*60,112,425+side*75,93],scarlet,5);
           line(c,[425+side*81,137,425+side*104,123],scarlet,5);
@@ -4175,46 +4602,57 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     };
   }
   function focus(){
-    const positions=shuffle([[391,59],[397,211],[158,53]]);
-    const questions=en(['Busy?','What time is it?','Still busy?'],['کاری داری؟','ساعت چنده؟','هنوز کار داری؟']);
+    const positions=shuffle([0,1,rnd(2)]);
+    const questions=en(['Busy?','What time is it?','Still busy?'],['سرت شلوغه؟','ساعت چنده؟','هنوز سرت شلوغه؟']);
+    const useful=en(['Need a hand?','Want the manual?','Need batteries?'],['کمک می‌خوای؟','دفترچه‌ش رو بدم؟','باتری می‌خوای؟']);
     return {
       title:en('One quick question','فقط یه سؤال کوچیک'),
-      help:en('Tap each speech bubble. Interrupt Hank three times while he fixes the radio.','روی حباب‌های حرف بزن. تا هنک داره رادیو رو تعمیر می‌کنه سه بار بپر وسط کارش.'),
+      help:en('Hank needs five quiet minutes to fix this radio. The best questions use up time and solve nothing.',
+        'هنک پنج دقیقه سکوت می‌خواد که این رادیو رو درست کنه. یه سؤال خوب وقت می‌گیره و به هیچ دردی نمی‌خوره.'),
       label:en('Report delay','از تأخیرش بگو'),n:0,
-      bubble(){
-        const [x,y]=positions[Math.min(2,this.n)];
-        return [x+8*Math.sin(clock()*4),y+4*Math.cos(clock()*5)];
+      bubble(helpful=false){
+        const row=positions[Math.min(2,this.n)]^Number(helpful);
+        return [402+4*Math.sin(clock()*4),54+174*row+3*Math.cos(clock()*5)];
       },
       up(x,y){
         if(this.n===3)return;
         const [cx,cy]=this.bubble();
-        if(!inside(x,y,cx,cy,278,104))return;
+        if(!inside(x,y,cx,cy,275,93)){
+          const [a,b]=this.bubble(true);
+          if(!inside(x,y,a,b,275,93))return;
+          this.n=0;
+          note(223);
+          return sayNote(en('“Thanks! That saved me five minutes.” Oh, good. Back to square one.',
+            '«دمت گرم، پنج دقیقه جلو افتادم!» خب، زحمتام به باد رفت.'));
+        }
         this.n++;change(420+150*this.n);note(300,.095,.12);
         if(this.n===3)sayNote(en('Now he’s behind. How unprofessional.','حالا از کارش عقب افتاد. چقدر بی‌مسئولیت!'));
       },
       submit(){
-        if(this.n!==3)return sayNote(en('Keep asking. He’s still getting work done.','بازم بپرس. هنوز داره کار می‌کنه.'));
+        if(this.n!==3)return sayNote(en('At this rate he’ll finish early.','با این وضع زودتر از موعد تمومش می‌کنه.'));
         advance();
       },
       draw(c){
         backdrop(c,'#db9e4c');
         adBust(c,'hank',32,64,207,t);
         rect(c,1,230,558,51,'#a55c31',ink,4);
-        radio(c,238,191,.85,0);
+        radio(c,203,191,.77,0);
         toolIcon(c,0,100,218,1.21);
         for(let i=0;i<3;i++){
-          const x=361+72*i;oval(c,x,135,24,24,i<this.n?scarlet:cream,ink,3);
-          mark(c,'?',x,136,32,i<this.n?paper:ink);
+          const x=330+72*i;oval(c,x,141,23,23,i<this.n?scarlet:cream,ink,3);
+          mark(c,'?',x,142,32,i<this.n?paper:ink);
         }
         if(this.n===3){
           for(const x of [56,137,207])shine(c,x,45,27,scarlet);
           return;
         }
-        const [x,y]=this.bubble();
-        poly(c,[x-40,y+21,x-93,y+61,x+14,y+29],ink);
-        oval(c,x+2,y+3,131,43,ink);
-        oval(c,x,y,131,43,paper,ink,4);
-        word(c,questions[this.n],x,y,30,221);
+        for(const helpful of [false,true]){
+          const [x,y]=this.bubble(helpful),dir=y<141?1:-1;
+          poly(c,[x-66,y+dir*25,x-135,y+dir*51,x-37,y+dir*29],ink);
+          oval(c,x+2,y+3,131,43,ink);
+          oval(c,x,y,131,43,paper,ink,4);
+          word(c,(helpful?useful:questions)[this.n],x,y,29,222);
+        }
       }
     };
   }
@@ -4228,12 +4666,13 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
       if(incident.selected!==i){incident.selected=i;change()}
     }
     return {
-      title:en('A loose screw','پیچوندنِ استادکار'),
-      help:en('The radio works. Find the only screw with a crooked slot and circle it.','رادیو سالمه. تنها پیچی رو که شیارش کجه پیدا کن و روش بزن.'),
+      title:en('Quality control','کنترل کیفیت'),
+      help:en('The radio sounds perfect. The director likes everything lined up. There must be one tiny flaw.',
+        'صدای رادیو حرف نداره. مدیر هم عاشق اینه که همه‌چی صاف و مرتب باشه. یه ایراد کوچولو که حتماً داره.'),
       label:en('Reject repair','کارش رو رد کن'),bad,selected:-1,
       down:inspect,move:inspect,up:inspect,
       submit(){
-        if(this.selected<0)return sayNote(en('Tap a screw to circle it.','روی یکی از پیچ‌ها بزن تا دورش خط بکشی.'));
+        if(this.selected<0)return sayNote(en('Not a single mark on the inspection report?','یه مورد هم تو برگهٔ بازرسی علامت نزدی؟'));
         if(this.selected!==bad)return strike(en('That one’s straight. Even the boss can tell.','این یکی صافه. حتی رئیس هم فهمید.'));
         advance();
       },
@@ -4262,9 +4701,9 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     };
   }
   // The same radio prop shows up at Hank's bench, in the catalog and on stage.
-  function radio(c,x,y,size,variant){
+  function radio(c,x,y,size,variant,archived=false){
     c.save();c.translate(x,y);c.scale(size,size);
-    const color=[scarlet,teal,navy][variant],cx=variant===1?32:-32;
+    const color=archived?'#875732':[scarlet,teal,navy][variant],cx=variant===1?32:-32;
     line(c,[-33,-18,-33,-46,33,-46,33,-18],ink,10);
     line(c,[-33,-18,-33,-46,33,-46,33,-18],gold,4);
     rect(c,-70,-30,140,81,color,ink,4);
@@ -4280,14 +4719,15 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const models=shuffle([0,1,2]),real=rnd(3),match=models.indexOf(real);
     return {
       title:en('Seen it before','این که تکراریه'),
-      help:en('Find the old radio that looks like Ed’s. Check the speaker and the knobs.','رادیوی قدیمی شبیه طرح اِد رو پیدا کن. جای بلندگو و تعداد دکمه‌ها رو ببین.'),
+      help:en('Ed swears he invented it. The director remembers an old ad. Different color, same little details.',
+        'اِد قسم می‌خوره اختراع خودشه. مدیر می‌گه تو یه آگهی قدیمی دیده. رنگش فرق داشته، جزئیاتش مو نمی‌زده.'),
       label:en('Show the director','نشون مدیر بده'),match,selected:-1,
       up(x,y){
         if(y<115)return;
         this.selected=lim(Math.round((x-97)/183),0,2);change();
       },
       submit(){
-        if(this.selected<0)return sayNote(en('Pick an old model below.','از پایین یه مدل قدیمی انتخاب کن.'));
+        if(this.selected<0)return sayNote(en('The director wants a page from the old catalog.','مدیر یه صفحه از کاتالوگ قدیمی می‌خواد.'));
         if(this.selected!==match)return strike(en('Different model. Ed got a round of applause.','این یه مدل دیگه‌ست. همه برای اِد دست زدن.'));
         advance();
       },
@@ -4301,7 +4741,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
           const x=97+183*i,sel=this.selected===i;
           card(c,x-82,125,164,139,sel?gold:paper,sel?scarlet:ink);
           word(c,String(1931+i*6),x,149,23,100);
-          radio(c,x,208,.94,m);
+          radio(c,x,208,.94,m,true);
           if(sel)tick(c,x+57,150,15);
         });
       }
@@ -4310,7 +4750,8 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
   function credit(){
     return {
       title:en('Thanks for the support','خیلی ممنون از حمایتت'),
-      help:en('Cut Ed’s mic. Then tap your face to take over his pitch.','اول میکروفن اِد رو قطع کن. بعد روی عکس خودت بزن و جاش ارائه بده.'),
+      help:en('Ed asked me to step in if he went quiet. The director remembers one face and one voice.',
+        'اِد گفت اگه صدام درنیومد تو ارائه بده. آخرش یه چهره و یه صدا تو ذهن مدیر می‌مونه.'),
       label:en('Go live','پخش کن'),off:false,mine:false,
       up(x,y){
         if(x<185){this.off=!this.off;change(this.off?203:376);return}
@@ -4318,9 +4759,9 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
         this.mine=x>362;change();
       },
       submit(){
-        if(!this.off&&!this.mine)return sayNote(en('His mic is still on.','میکروفنش هنوز روشنه.'));
+        if(!this.off&&!this.mine)return sayNote(en('Standing ovation for Ed. I get to stack the chairs.','همه واسه اِد بلند شدن دست زدن. صندلی‌هاشون رو من باید جمع کنم.'));
         if(!this.off)return strike(en('The room heard Ed call you a thief. Loud and clear.','کل سالن شنید اِد بهت گفت دزد. چه صدای شفافی!'));
-        if(!this.mine)return sayNote(en('Now tap your portrait.','حالا روی عکس خودت بزن.'));
+        if(!this.mine)return sayNote(en('A silent film starring Ed. Nobody even knows I’m here.','فیلم صامت با بازی اِد. کسی اصلاً نمی‌دونه من اینجام.'));
         advance();
       },
       draw(c){
@@ -4399,7 +4840,7 @@ function btn(id,label,action,primary=true){
 function renderPanel(){if(art.hidden)return;
   brush.setTransform(2,0,0,2,0,0);brush.clearRect(0,0,560,282);
   brush.save();brush.lineJoin='round';brush.lineCap='round';
-  ({tour:tourArt,lift:liftArt,interview:interviewArt,incident:incidentArt,duty:dutyArt,rules:warningArt,loss:c=>warningArt(c,true),machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
+  ({tour:tourArt,map:mapArt,tape:interviewArt,rejected:interviewArt,dismissed:dismissalArt,interview:interviewArt,incident:incidentArt,duty:dutyArt,rules:warningArt,loss:c=>warningArt(c,true),machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
   brush.restore();
 }
 // Photo booth. The face on screen and the shutter use the same clock.
@@ -4412,7 +4853,7 @@ function flash(){
 }
 function openPhoto(){
   panel('photo',en('Smile, Ben!','لبخند بزن، بِن!'),
-    en('Wait for his smile to drop. Then take the photo.','صبر کن لبخندش محو بشه، بعد عکس بگیر.'));
+    en('“A happy face is a condition of employment.” You get one frame for the boss.','«لبخند از شرایط استخدامه.» رئیس فقط یه عکس می‌بینه.'));
   btn('snap',en('Take photo','عکس بگیر'),snap);
 }
 function snap(){
@@ -4467,7 +4908,7 @@ const strips=[['I hate','از'],['the new software','نرم‌افزار'],['we 
 function openQuote(){
   cuts.clear();
   panel('quote',en('In his own words','از زبون خودش'),
-    en('Cross out two strips. Make Ben say “I hate this company.”','دو تیکه رو خط بزن تا بِن بگه «از این شرکت متنفرم.»'));
+    en('The boss takes criticism of the company personally. The printer only fits two strips.','رئیس به شرکتش خیلی تعصب داره. روی برگه فقط دو تیکه از حرف بِن جا می‌شه.'));
   const box=$('wordButtons');box.hidden=false;box.replaceChildren();
   strips.forEach((s,i)=>{
     const b=document.createElement('button');b.textContent=en(...s);b.id='cut'+i;
@@ -4532,7 +4973,7 @@ function quoteArt(c){
 }
 function openBoss(){
   panel('boss',who(departments[floorIndex].manager),
-    en('“'+tr(person.lines[3])+'”','«'+tr(person.lines[3])+'»'));
+    evidence[person.id]==='tape'?en('“Perfect. A two-second hearing. That’s a new record.”','«عالیه. دو ثانیه دفاعیه! رکورد زدیم.»'):en('“'+tr(person.lines[3])+'”','«'+tr(person.lines[3])+'»'));
   if(inbox.length>=2){
     $('warningNote').hidden=false;
     $('warningNote').textContent=warnings===2?
@@ -4545,7 +4986,12 @@ function openBoss(){
 }
 function doStamp(){
   if(scene!=='boss'||locked)return;
-  if(inbox.length>=2&&strike(en('You filed another complaint while your own work piled up.','کارای خودت تلنبار شده بود. باز رفتی زیرآب بقیه رو زدی.')))return;
+  if(inbox.length>=2){
+    if(warnings===2){strike(en('You filed another complaint while your own work piled up.','کارای خودت تلنبار شده بود. باز رفتی زیرآب بقیه رو زدی.'));return}
+    warnings++;officeFx('alert');
+  }
+  // Commit both consequences in a single write before the rubber stamp lands.
+  progress[person.id]=3;chapter++;inbox.push(person.id);firedOrder.push(person.id);save();
   stamped=t;locked=true;$('close').hidden=true;
   $('actions').inert=true;
   officeFx('stamp');
@@ -4565,7 +5011,7 @@ function bossArt(c){
   else{rect(c,-76,-79,155,155,pale);adBust(c,person.id,-76,-79,155,t)}
   rect(c,-76,-79,155,155,null,ink,2);
   line(c,[-115,86,117,86],ink,1.5);
-  artWords(c,tr(person.lines[4]),0,104,23,237);
+  artWords(c,evidence[person.id]==='tape'?tapeText(3):tr(person.lines[4]),0,104,23,237);
   c.restore();
   c.save();c.translate(421,136);c.rotate(.04);
   rect(c,-106,-110,222,233,'#162e3080');rect(c,-113,-117,222,232,cream,ink,3);
@@ -4590,8 +5036,7 @@ function bossArt(c){
 }
 function fire(){
   $('actions').inert=false;closeScene();step=3;finale=t;
-  actor.face=-1;progress[person.id]=3;chapter++;inbox.push(person.id);
-  save();walkout=route(victim,{u:352,v:23});
+  actor.face=-1;walkout=route(victim,officeExit(floorIndex));
   $('tools').hidden=true;$('brief').hidden=false;updateBrief();
   $('party').hidden=false;
   const R=rng(57);
@@ -4620,19 +5065,49 @@ function runFinale(dt){
 }
 function openWin(){
   panel('win',en(who(person.id)+' is fired!',who(person.id)+' اخراج شد!'),tr(person.lines[6]));
-  sayNote(en('Your new job: ','کار تازه‌ت: ')+tr(leftovers[person.id]));
-  if(chapter===roster.length)btn('finish',en('Collect your bonus','پاداشت رو بگیر'),payday);
+  sayNote(en('Now yours: ','از حالا با توئه. ')+tr(leftovers[person.id])+en('  •  1 call + '+chapter+(chapter===1?' task':' tasks'),'  •  یه تماس و '+num(chapter)+' کار'));
+  if(inbox.length===2&&chapter<12){$('warningNote').hidden=false;$('warningNote').textContent=en('Your desk is full. Fire again and get a warning.','میزت پره. اخراج بعدی یه اخطار داره.')}
+  if(chapter===roster.length)btn('finish',en('Finish my shift','شیفتم رو تموم کنم'),startLastShift);
   else btn('next',en('Next coworker','همکار بعدی'),nextCase);
-  if(chapter<12&&inbox.length>=2)btn('takeWork',en('Mark my desk','میزم رو نشون بده'),()=>{nextCase();switchTrack('work')},false);
+  if(chapter<12&&inbox.length)btn('takeWork',en('Mark my desk','میزم رو نشون بده'),()=>{nextCase();switchTrack('work')},false);
   btn('goHome',en('Home','صفحهٔ شروع'),goHome,false);
 }
+function startLastShift(){
+  if(!inbox.length)return payday();
+  closing=true;tracking='work';loadCase(person.id,[actor.u,actor.v,actor.face]);
+}
 function payday(){
-  panel('credits',en('The last employee','آخرین کارمند'),en('You got all 12 coworkers fired. The boss put all 12 jobs under your name.','هر ۱۲ نفر رو انداختی بیرون. رئیس هم کار هر ۱۲ نفر رو گذاشت گردن تو.'));
-  $('close').hidden=true;
-  sayNote(en('An email arrives. “Can you train your replacement?”','یه ایمیل اومد. «میشه به نیروی جایگزینت کار یاد بدی؟»'));
-  resume=null;keep(slot,null);
-  btn('again',en('Play again','دوباره بازی کن'),fresh);
-  btn('endHome',en('Home','صفحهٔ شروع'),goHome,false);
+  closing=true;save();
+  closeScene();$('tools').hidden=true;$('brief').hidden=true;
+  $('statusBar').hidden=true;$('act').hidden=true;
+  panel('credits',en('Employee of the month','کارمند نمونهٔ ماه'),en('Twelve jobs. One salary. The boss has a special announcement.','دوازده تا شغل. یه حقوق. رئیس شخصاً می‌خواد ازت تشکر کنه.'));
+  btn('bonus',en('Collect my bonus','پاداشم رو بگیرم'),()=>{
+    panel('dismissed',en('Congratulations!','تبریک!'),en('“You’ve eliminated every unnecessary position.”','«همهٔ موقعیت‌های شغلی غیرضروری رو حذف کردی.»'));
+    $('close').hidden=true;officeScore.sting(false);officeFx('stamp');
+    sayNote(en('“Including yours.”','«از جمله شغل خودت.»'));
+    resume=null;keep(slot,null);
+    btn('again',en('Play again','دوباره بازی کن'),fresh);
+    btn('endHome',en('Home','صفحهٔ شروع'),goHome,false);
+  });
+}
+function dismissalArt(c){
+  const age=t-entered;
+  rect(c,1,1,558,280,'#9e3b2b',ink,3);
+  c.save();c.beginPath();c.rect(4,4,552,274);c.clip();
+  rays(c,386,145,570,18,'#fac9674a');
+  adBust(c,'boss',-5,13,272,t,1);
+  c.translate(402,139);c.rotate(-.07);
+  rect(c,-118,-113,244,243,ink);rect(c,-123,-121,244,244,cream,ink,4);
+  rect(c,-109,-110,216,32,ink);
+  artWords(c,en('PERSONNEL  •  13','پروندهٔ شمارهٔ ۱۳'),0,-94,22,202,cream);
+  rect(c,-98,-69,196,179,pale,ink,2);adBust(c,'you',-87,-68,177,t,-1,false);
+  if(age>.38||reduce){
+    const s=reduce?1:1+Math.max(0,.16-(age-.38))*6;
+    c.rotate(-.18);c.scale(s,s);
+    rect(c,-143,-9,279,78,'#ffefccd9','#b42418',7);
+    artWords(c,en('FIRED','اخراج شدی'),-4,32,60,251,'#b42418');
+  }
+  c.restore();
 }
 function endArt(c){
   rect(c,1,1,558,280,teal,ink,3);
@@ -4664,7 +5139,7 @@ function winArt(c){
   artWords(c,en('FIRED','اخراج شد'),0,-57,23,160,cream);
   artWords(c,who(person.id),0,-7,50,207,cream);
   line(c,[-78,28,78,28],cream,3);
-  artWords(c,num(chapter)+' / '+num(12),0,55,25,132,cream);
+  artWords(c,'\u2066'+num(chapter)+' / '+num(12)+'\u2069',0,55,25,132,cream);
   c.restore();
   rect(c,-1,236,272,42,teal,ink,3);mark(c,'SMILE!',132,258,38,cream,252);
   c.restore();
@@ -4716,6 +5191,13 @@ const slot='fire-them.smile.campaign.1',preference=slot+'.settings';
 let home=true,chapter=0,order=roster.map(x=>x.id),person=roster[0],resume=null,storageOK=true,guidePage=0;
 let lastFirst='',progress={},floorIndex=0,tracking='case',inbox=[],warnings=0;
 const photos=new Map();
+let firedOrder=[], rejected={}, evidence={}, visits={}, dutySave=null, closing=false, cleanJobs=0;
+function lastShift(){return closing&&chapter===roster.length}
+function snapshot(){
+  return {version:3,order:[...order],progress:{...progress},focus:person.id,floor:floorIndex,tracking,
+    inbox:[...inbox],warnings,position:[actor.u,actor.v,actor.face],firedOrder:[...firedOrder],
+    evidence:{...evidence},rejected:{...rejected},visits:{...visits},dutySave,closing,cleanJobs};
+}
 function loadData(key){
   try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
 }
@@ -4734,16 +5216,21 @@ function restore(){
     s.progress=Object.fromEntries(s.order.map((id,i)=>[id,i<s.chapter?3:i===s.chapter?s.step:0]));
     Object.assign(s,{version:2,focus,floor:floorOf(focus),warnings:0,inbox:[],tracking:'case'});
   }
-  if(s.version!==2||!findCase(s.focus)||![0,1,2].includes(s.floor)||![0,1,2].includes(s.warnings))return;
+  if(![2,3].includes(s.version)||!findCase(s.focus)||![0,1,2].includes(s.floor)||![0,1,2].includes(s.warnings))return;
   if(!s.order.every(id=>[0,1,2,3].includes(s.progress?.[id]))||!Array.isArray(s.inbox)||!s.inbox.every(id=>findCase(id)&&s.progress[id]===3))return;
-  if(s.progress[s.focus]===3&&s.floor!==floorOf(s.focus))return;
+  const gone=s.order.filter(i=>s.progress[i]===3);
+  if(s.version===2){
+    // Keep existing cases, but abandon the old lift and local floor coordinates.
+    s.position=null;s.tracking=s.tracking==='work'&&s.inbox.length?'work':'case';
+    s.firedOrder=gone;
+  }
+  if(s.closing&&gone.length!==12)return;
+  if(!Array.isArray(s.firedOrder)||s.firedOrder.length!==gone.length||!gone.every(id=>s.firedOrder.includes(id)))return;
   resume=s;
 }
 function save(){
   if(home||warnings>=3)return;
-  resume={version:2,order:[...order],progress:{...progress},focus:person.id,floor:floorIndex,tracking,
-    inbox:[...inbox],warnings,position:[actor.u,actor.v,actor.face]};
-  keep(slot,resume);
+  resume=snapshot();keep(slot,resume);
 }
 function shuffle(list){
   for(let i=list.length-1;i>0;i--){
@@ -4758,7 +5245,8 @@ function fresh(){
   order=[first,...order.filter(id=>id!==first)];
   lastFirst=first;prefs();resume=null;photos.clear();
   progress=Object.fromEntries(order.map(id=>[id,0]));
-  warnings=0;inbox=[];floorIndex=floorOf(first);tracking='case';
+  warnings=0;inbox=[];firedOrder=[];rejected={};evidence={};visits={};dutySave=null;closing=false;cleanJobs=0;
+  floorIndex=floorOf(first);tracking='case';
   loadCase(first);tutorial(false);
 }
 function play(){
@@ -4767,24 +5255,29 @@ function play(){
   const s=resume;
   order=s.order.slice();progress={...s.progress};floorIndex=s.floor;
   inbox=s.inbox.slice();warnings=s.warnings;
-  tracking=['work','lift'].includes(s.tracking)?s.tracking:'case';
+  firedOrder=s.firedOrder.slice();rejected={...s.rejected};evidence={...s.evidence};visits={...s.visits};
+  dutySave=s.dutySave??null;closing=!!s.closing;cleanJobs=s.cleanJobs||0;
+  tracking=(s.tracking==='work'||closing)&&inbox.length?'work':'case';
   loadCase(s.focus,s.position);
 }
 function loadCase(id,position){
   home=false;$('game').classList.remove('home');
   closeScene();stop();person=findCase(id);step=progress[id];chapter=order.filter(i=>progress[i]===3).length;
+  floorIndex=floorOf(id);
+  if(lastShift())step=2;
   finale=0;stars=[];walkout=[];
   $('tools').hidden=false;$('brief').hidden=false;$('party').hidden=true;
   stageOffice();
   snapImage=photos.get(id)||null;
   if(!snapImage&&person.tasks.slice(0,step).some(a=>a[1]==='crop'))saveCrop(166);
-  let start={u:434,v:449,face:-1};
-  if(step<3&&range(start,tasks[step])<120)start={u:354,v:526,face:1};
+  let start={...zonePoint(floorIndex,434,449),face:-1};
+  if(step<3&&range(start,tasks[step])<120)start={...zonePoint(floorIndex,354,526),face:1};
   if(Array.isArray(position)&&position.every(Number.isFinite)&&clear(position[0],position[1])){
     start={u:position[0],v:position[1],face:position[2]===-1?-1:1};
   }
   Object.assign(actor,start);moveHintUntil=0;
   setLanguage();resize();save();
+  if(lastShift()&&!inbox.length){payday();return}
   if(step===3){$('tools').hidden=true;openWin()}
 }
 function goHome(){
@@ -4810,23 +5303,24 @@ function openMenu(){
     en('Saved on this browser.','بازی توی همین مرورگر ذخیره شده.'):en('Storage unavailable. Keep this tab open.','مرورگر اجازهٔ ذخیره نداد. این صفحه رو باز نگه دار.'),false);
   btn('back',en('Resume','ادامه'),closeScene);
   btn('how',en('How to play','آموزش بازی'),()=>tutorial(true),false);
-  btn('staff',en('Staff board','تابلوی کارمندا'),openStaff,false);
+  btn('mapMenu',en('Office map','نقشهٔ شرکت'),openMap,false);
+  if(!lastShift())btn('staff',en('Staff board','تابلوی کارمندا'),openStaff,false);
   btn('toHome',en('Title screen','صفحهٔ شروع'),goHome,false);
   btn('reset',en('Start over','شروع دوباره'),confirmNew,false);
 }
 function tutorial(fromMenu,page=0){
   guidePage=page;
   const slides=[
-    [en('Welcome to Sales!','به فروش خوش اومدی!'),
-      en('You sell radios. You’d rather get all 12 coworkers fired.','کارت فروش رادیوئه. تفریحت؟ اخراج هر ۱۲ تا همکارت.'),
-      en('Pull two dirty tricks. Convince their manager. Stamp FIRED.','دوتا پاپوش بدوز. مدیرش رو قانع کن. مهر اخراج رو بزن.')],
-    [en('Follow the star','ستاره رو دنبال کن'),
-      touch()?en('Drag to walk. Let go at the star and tap the action.','انگشتت رو بکش تا راه بری. کنار ستاره ولش کن و دکمه‌ای که میاد رو بزن.'):
-      en('Drag or use WASD or the arrow keys. Press E at the star.','با کشیدن ماوس یا کلیدهای جهت حرکت کن. کنار ستاره E رو بزن.'),
-      en('Tap the staff badge to switch targets. Walk to the lift for another floor.','با کارت پرسنلی همکارت رو عوض کن. برای رفتن به طبقه‌های دیگه برو دم آسانسور.')],
+    [en('Welcome to Sales!','به بخش فروش خوش اومدی!'),
+      en('You’re a sales clerk. Get all 12 coworkers fired. It’s the only job you actually enjoy.','توی بخش فروش کار می‌کنی. باید هر ۱۲ تا همکارت رو از شرکت بندازی بیرون. بالاخره یه کاری که دوست داری!'),
+      en('Dig up two pieces of dirt. Sell the story to their manager. Stamp FIRED.','واسه هر نفر دو تا پاپوش بدوز، مدیرش رو قانع کن و مهر اخراج رو بزن.')],
+    [en('Where’s the dirt?','از کجا شروع کنیم؟'),
+      touch()?en('Drag to walk. Stop by a ? and tap to investigate. You decide what to use.','برای راه رفتن انگشتت رو بکش. کنار علامت سؤال وایسا و دکمه رو بزن. خودت ببین چی به دردت می‌خوره.'):
+      en('Drag or use WASD or arrows to walk. Press E at a ? to investigate. You choose what to use.','با ماوس یا کلیدهای جهت راه برو. کنار علامت سؤال E رو بزن. خودت ببین چی به دردت می‌خوره.'),
+      en('Use the map to find leads. Pick another face on the staff board anytime.','جای سرنخ‌ها رو روی نقشه ببین. از تابلوی کارمندا هر وقت خواستی یکی دیگه رو انتخاب کن.')],
     [en('Three warnings. You’re out.','اخطار سوم، اخراجی!'),
-      en('A botched trick costs a warning. Every person you fire leaves you a job.','پاپوشت لو بره اخطار می‌گیری. کار هر کی هم که اخراج کنی می‌افته گردن خودت.'),
-      en('Two jobs waiting? Fire again and get a warning. Finish a job at your desk to clear one.','دو تا کار مونده؟ اخراج بعدی برات یه اخطار داره. پشت میزت یه کار رو انجام بده تا یه اخطار پاک شه.')]
+      en('Get caught and you get a warning. Everyone you fire leaves you more work.','لو بری اخطار می‌گیری. هر کی رو بندازی بیرون، کارش می‌افته گردنت و شیفتت سنگین‌تر می‌شه.'),
+      en('Two jobs waiting? Another firing costs a warning. Three spotless jobs clear one.','دو تا کار مونده؟ اخراج بعدی یه اخطار داره. سه تا کار بی‌نقص انجام بدی، یه اخطار پاک می‌شه.')]
   ];
   const [title,sub,tip]=slides[page];
   panel('tour',title,sub);sayNote(tip);
@@ -4857,7 +5351,7 @@ function tourArt(c){
     oval(c,x,219,45,13,sun,ink,3);
     adPerson(c,'you',x,220,164,t,1,progress<1?'walk':'idle');
     adProp(c,'copier',425,192,t,1);
-    burst(c,428,55,48,12,scarlet,ink,3);mark(c,'!',428,56,58,cream);
+    burst(c,428,55,48,12,scarlet,ink,3);mark(c,'?',428,56,58,cream);
     const drag=lim(Math.min(slide,1-slide-.1)*10,0,1);
     oval(c,73,159,45,45,'#162e30aa',cream,4);
     const a=73+29*drag,b=159;
@@ -4866,22 +5360,25 @@ function tourArt(c){
   }
   c.restore();
 }
-function advance(){
+function advance(path='main'){
   if(step>1)return;
+  if(step===1){evidence[person.id]=path;delete rejected[person.id]}
   if(snapImage)photos.set(person.id,snapImage);
-  step++;progress[person.id]=step;closeScene();planStops();updateBrief();save();chime();
+  step++;progress[person.id]=step;closeScene();planStops();updateBrief();save();
+  if(step===1&&filedObjection())officeFx('phone');else chime();
 }
 function doJob(){
   if(home||scene||step>=3)return;
-  if(!inReach()&&range(actor,liftStop)<=liftStop.reach){openLift();return}
-  if(!inReach()){moveHintUntil=t+2.4;return}
-  audio();clickSfx();actor.face=tasks[step].face;
-  const id=tasks[step].puzzle;
+  const pick=localLead();
+  if(!pick){moveHintUntil=t+2.4;return}
+  audio();clickSfx();actor.face=pick.face;
+  if(pick.kind==='tip')return inspectTip(pick);
+  if(pick.kind==='tape')return openTape();
+  const id=pick.puzzle;
   if(id==='switch')officeFx('phone');
   if(['cc','tags','late'].includes(id))officeFx('type');
   if(id==='shred')officeFx('tear');
-  if(id==='lift')openLift();
-  else if(id==='work')openDuty();
+  if(id==='work')openDuty();
   else if(incidentIds.has(id))openIncident(id);
   else if(id==='photo')openPhoto();
   else if(id==='quote')openQuote();
@@ -4906,20 +5403,20 @@ const departments=[
   {name:['HR','منابع انسانی'],ids:['ruth','omar','june','vera'],manager:'hr',color:'#246858',motto:['STRICTLY PRIVATE','کاملاً محرمانه']},
   {name:['Studio','استودیو'],ids:['hank','ivy','gus','ed'],manager:'director',color:'#69507c',motto:['BE ORIGINAL','کپی نکنید']}
 ];
-const liftStop={id:'lift',puzzle:'lift',u:343,v:79,face:1,reach:58};
-const workStop={id:'work',puzzle:'work',u:329,v:501,face:-1,reach:61,item:6};
+const workStop={id:'work',puzzle:'work',u:996,v:960,face:-1,reach:75};
 function floorOf(id){return departments.findIndex(d=>d.ids.includes(id))}
 function num(n){return en(String(n),Number(n).toLocaleString('fa-IR'))}
-function floorName(i){return num(i+1)+' · '+tr(departments[i].name)}
+function floorName(i){return i===3?en('Lounge','استراحتگاه'):tr(departments[i].name)}
 function selectedJob(){
-  if(tracking==='work')return en('Your desk','میز کار تو');
-  if(tracking==='lift'||floorIndex!==floorOf(person.id))return en('Take the lift','برو سراغ آسانسور');
+  if(tracking==='work')return lastShift()?en('Last shift','شیفت آخر'):en('Your desk • Lounge','میز تو • استراحتگاه');
+  if(rejected[person.id])return en('New evidence • ','مدرک تازه برای ')+who(person.id);
+  if(step===1&&filedObjection())return en(who(person.id)+' filed a complaint',who(person.id)+' ازت شکایت کرده');
   if(step===2)return en(['Tell the boss','Report to HR','Tell the director'][floorIndex],'برو پیش '+who(departments[floorIndex].manager));
   return en('Get '+who(person.id)+' fired','زیرآب '+who(person.id)+' رو بزن');
 }
 function switchTrack(type){
   if(home||step>=3||warnings>=3)return;
-  tracking=type;closeScene();planStops();updateBrief();save();
+  tracking=lastShift()?'work':type;closeScene();planStops();updateBrief();save();
 }
 function selectStaff(id){
   if(progress[id]===3||step===3)return;
@@ -4927,12 +5424,13 @@ function selectStaff(id){
   loadCase(id,[actor.u,actor.v,actor.face]);
 }
 function openStaff(){
+  if(lastShift()){openTray();return}
   panel('staff',en('Pick a coworker','کی رو بندازیم بیرون؟'),
     en('Switch anytime. The dots show how many tricks you’ve pulled.','هر وقت خواستی عوضش کن. نقطه‌ها نشون می‌دن چندتا پاپوش براش دوختی.'),false);
   const box=$('board');box.replaceChildren();box.hidden=false;
   departments.forEach((d,i)=>{
     const h=document.createElement('h3');
-    h.textContent=floorName(i)+(i===floorIndex?en('  •  You are here','  •  اینجایی'):'');
+    h.textContent=floorName(i)+(i===zoneOf(actor)?en('  •  You are here','  •  اینجایی'):'');
     h.style.background=d.color;box.append(h);
     for(const id of d.ids){
       const b=document.createElement('button'),cv=sheet(168,122);
@@ -4956,68 +5454,34 @@ function openStaff(){
   });
   btn('done',en('Back to work','برگرد سر کار'),closeScene,false);
 }
-function setDestination(){
-  if(step===3)return;
-  if(range(actor,liftStop)<=liftStop.reach){openLift();return}
-  switchTrack(tracking==='lift'?'case':'lift');
-}
-function openLift(){
-  if(range(actor,liftStop)>liftStop.reach||step>=3)return;
-  const dest=floorOf(person.id);
-  panel('lift',en('Going up?','کدوم طبقه؟'),
-    en('You’re on '+floorName(floorIndex)+'. '+who(person.id)+' works on '+floorName(dest)+'.',
-    'الان طبقهٔ '+num(floorIndex+1)+' هستی. برای پروندهٔ '+who(person.id)+' برو طبقهٔ '+num(dest+1)+'، بخش '+tr(departments[dest].name)+'.'));
-  for(const i of [2,1,0]){
-    const d=departments[i];
-    const label=floorName(i)+'  •  '+who(d.manager);
-    const b=btn('floor'+i,label,()=>ride(i),dest===i&&i!==floorIndex);
-    if(i===floorIndex)b.disabled=true;
-  }
-  btn('stay',en('Stay here','همین‌جا می‌مونم'),()=>switchTrack('case'),false);
-}
-function liftArt(c){
-  rect(c,0,0,560,282,ink);
-  for(let i=0;i<3;i++){
-    const d=departments[i],x=8+i*184;
-    rect(c,x,9,176,264,d.color,cream,2);
-    c.save();c.beginPath();c.rect(x+3,11,170,192);c.clip();
-    rays(c,x+88,108,190,20,'#fff3cc26');
-    adBust(c,d.manager,x-19,20,214,t,1);c.restore();
-    rect(c,x,202,176,72,cream,ink,2);
-    artWords(c,floorName(i),x+88,238,25,152);
-    if(i===floorIndex){
-      oval(c,x+23,32,15,15,sun,ink,3);oval(c,x+23,32,6,6,ink);
-    }
-  }
-}
-function ride(dest){
-  if(scene!=='lift'||floorIndex===dest||range(actor,liftStop)>liftStop.reach)return;
-  const local=order.find(i=>floorOf(i)===dest&&progress[i]<3);
-  const pick=dest===floorOf(person.id)||!local?person.id:local;
-  floorIndex=dest;tracking='case';
-  officeFx('lift');flash();
-  loadCase(pick,[liftStop.u,liftStop.v,-1]);
+let lastZone=-1;
+function updateZone(){
+  const i=zoneOf(actor);
+  if(i===lastZone)return;
+  lastZone=i;
+  $('floorName').textContent=floorName(i);
+  $('floorBtn').style.background=departments[i]?.color||'#91571c';
+  $('floorBtn').ariaLabel=en('Office map • ','نقشهٔ شرکت • ')+floorName(i);
+  $('floorBtn').title=$('floorBtn').ariaLabel;
 }
 function renderStatus(){
   const bar=$('statusBar');
   bar.hidden=step===3||home;
   if(bar.hidden)return;
-  $('floorName').textContent=floorName(floorIndex);
-  $('floorBtn').style.background=departments[floorIndex].color;
-  $('floorBtn').ariaLabel=en('Find the lift','آسانسور رو پیدا کن');
+  lastZone=-1;updateZone();
+  $('roster').hidden=lastShift();
   $('load').textContent=num(inbox.length)+'/'+num(2);
   $('backlog').classList.toggle('full',inbox.length>=2);
   $('backlog').ariaLabel=en('Your work. '+inbox.length+' waiting','کارهای مونده، '+num(inbox.length)+' تا');
   $('flags').textContent=num(warnings)+'/'+num(3);
   $('cautions').classList.toggle('full',warnings>0);
   $('cautions').ariaLabel=en(warnings+' warnings. Three and you’re fired.',num(warnings)+' اخطار. سومی اخراجی.');
-  $('floorBtn').classList.toggle('tracked',tracking==='lift'||floorOf(person.id)!==floorIndex&&tracking!=='work');
   $('backlog').classList.toggle('tracked',tracking==='work');
   $('roster').ariaLabel=en('Pick a coworker. '+chapter+' fired','انتخاب همکار، '+num(chapter)+' اخراجی');
   for(const id of ['roster','floorBtn','backlog','cautions'])$(id).title=$(id).ariaLabel;
   $('count').textContent=num(chapter)+'/'+num(12);
 }
-$('floorBtn').onclick=setDestination;
+$('floorBtn').onclick=openMap;
 $('backlog').onclick=openTray;
 $('cautions').onclick=openRules;
 
@@ -5048,8 +5512,8 @@ function strike(why){
 function openRules(){
   panel('rules',en('Your record','پروندهٔ خودت'),
     en('Warnings: '+warnings+' of 3. The third one gets you fired.','تا حالا '+num(warnings)+' تا اخطار گرفتی. سومی رو که بگیری اخراجی.'));
-  sayNote(en('Bad evidence costs a warning. So does firing someone when two jobs are waiting. Finish one job to clear one warning.',
-    'مدرک اشتباه بدی اخطار می‌گیری. با دو تا کار مونده هم کسی رو اخراج کنی، یه اخطار می‌خوری. هر کار که تموم کنی یه اخطار پاک می‌شه.'));
+  sayNote(en('A failed pitch costs a warning and the manager demands new evidence. Firing with two jobs waiting costs another. Spotless jobs: '+cleanJobs+'/3. Three clear a warning.',
+    'مدیر حرفتو نخره یه اخطار می‌گیری و مدرک تازه می‌خواد. با دو تا کار مونده هم کسی رو اخراج کنی اخطار می‌خوری. تا حالا '+num(cleanJobs)+' تا کار بی‌نقص داشتی. با سومی یه اخطار پاک می‌شه.'));
   if(inbox.length)btn('checkTray',en('Check my desk','کارای من'),openTray);
   btn('rulesBack',en('Got it','گرفتم'),closeScene,!inbox.length);
 }
@@ -5078,71 +5542,350 @@ function openTray(){
   const jobs=inbox.map(id=>who(id)+'  •  '+tr(leftovers[id]));
   panel('tray',en('Your desk','روی میزت'),
     jobs.length?jobs.join('\n'):en('Nothing pending. Quite an achievement for someone who does nothing.','هیچی نمونده. برای کسی که کلاً کار نمی‌کنه کَم موفقیتی نیست.'),false);
-  sayNote(inbox.length>=2?en('Your tray is full. Another firing means a warning.','روی میزت جا نیست. یکی دیگه رو اخراج کنی اخطار می‌خوری.'):
-    en('Each person you fire leaves you a job. Finish it to clear one warning.','کار هر کی رو اخراج کنی می‌ریزن سرت. یه کار رو تموم کن تا یه اخطار پاک بشه.'));
+  sayNote(lastShift()?en('Clear your desk to collect your bonus.','همه رو تموم کن تا پاداشت رو بگیری.'):
+    inbox.length>=2?en('Your tray is full. Another firing means a warning.','روی میزت جا نیست. یکی دیگه رو اخراج کنی اخطار می‌خوری.'):
+    en('One more task per shift with every firing. Three spotless shifts clear a warning.','با هر اخراج یه کار به هر شیفت اضافه می‌شه. سه تا شیفت بی‌نقص، یه اخطار پاک می‌کنه.'));
   if(inbox.length)btn('doWork',en('Mark my desk','میزم رو نشون بده'),()=>switchTrack('work'));
-  btn('trayBack',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),!inbox.length);
+  if(!lastShift())btn('trayBack',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),!inbox.length);
 }
+function completeDuty(perfect){
+  dutySave=null;inbox.shift();
+  if(perfect)cleanJobs++;
+  const forgiven=cleanJobs===3&&warnings>0;
+  if(cleanJobs>=3)cleanJobs=0;
+  if(forgiven)warnings--;
+  chime();
+  if(lastShift()&&!inbox.length){payday();return}
+  switchTrack(lastShift()?'work':'case');
+  if(lastShift()){openDuty();return}
+  updateBrief('you',forgiven?en('Three perfect shifts. HR lost one warning.','سه شیفت بی‌نقص. منابع انسانی یه اخطارت رو گم کرد.'):
+    perfect?cleanJobs===0?en('Three spotless shifts. HR sent a thank-you bill.','سه شیفت بی‌نقص. منابع انسانی واسم صورت‌حساب تشکر فرستاد.'):en('Shift done. '+cleanJobs+'/3 spotless. Still one salary.','شیفت تموم شد. '+num(cleanJobs)+' شیفت بی‌نقص از سه تا. هنوزم یه حقوق می‌گیرم.'):
+    en('Work done. They even logged my mistakes.','کارم تموم شد. حتی غلطامم واسه یادگاری ثبت کردن.'));
+}
+// The desk remembers the people who are gone. The opening call belongs to
+// one specific case. The rest of the shift grows as the room empties.
+const deskCalls={
+  ben:[
+    ['“Can I have Ben? He’s the only one who ever helped. My radio just hums.”','«بِن هست؟ فقط اون کارمو راه می‌نداخت. رادیوم فقط وزوز می‌کنه.»'],
+    ['“I’ll take a look.”','«خودم چکش می‌کنم.»'],['“I’ll put Ben on.”','«وصلتون می‌کنم به بِن.»'],
+    ['His phone is on your desk. It’s ringing.','تلفن بِن روی میز خودته. داره زنگ می‌خوره.']],
+  frank:[
+    ['“It’s Mom. Frank fixed my radio for free. Why did I get a bill?”','«مامانم. فرانک رادیومو مجانی درست کرد. پس این قبض چیه؟»'],
+    ['Void the bill','قبض رو باطل کن'],['Bill Frank','بزن به حساب فرانک'],
+    ['Frank’s account is closed. Mom is still on the line.','حساب فرانک بسته‌ست. مامان هنوز پشت خطه.']],
+  rose:[
+    ['“It’s Rose’s little boy. She said you’d know who’s picking me up today.”','«من پسرِ رزم. مامان گفت شما می‌دونین کی امروز میاد دنبالم.»'],
+    ['“Your mom.”','«مامانت.»'],['“Take the bus.”','«با اتوبوس برو.»'],
+    ['“But she said she finally had time.”','«آخه گفت بالاخره وقت داره.»']],
+  maya:[
+    ['Payroll sent back your overtime slip. Maya signed it. Nobody here can approve it now.','فیش اضافه‌کاریت برگشته. امضای مایا دیگه اعتبار نداره.'],
+    ['Cross out my hours','ساعتامو خط بزن'],['Ask Maya to sign','بده مایا امضا کنه'],
+    ['Maya’s card won’t even open the front door.','کارت مایا دیگه حتی درِ شرکت رو باز نمی‌کنه.']],
+  ruth:[
+    ['“I’m here to relieve Ruth for lunch.” The visitor book has one name left on the rota. Yours.','«اومدم جای روث وایسم بره ناهار.» توی نوبت‌بندی فقط یه اسم مونده. اسم تو.'],
+    ['Sign myself in','اسم خودمو ثبت کن'],['Page Ruth','روث رو صدا کن'],
+    ['No answer. Your lunch break just ended.','جوابی نیومد. وقت ناهارت هم تموم شد.']],
+  omar:[
+    ['Omar wanted a copy of his farewell email. His company address bounced.','عمر یه کپی از ایمیل خداحافظیش می‌خواست. ایمیل شرکتیش برگشت خورد.'],
+    ['Use his home address','بفرست دم خونه‌ش'],['Reply all','پاسخ به همه'],
+    ['“All” is getting smaller every day. Omar’s not on it.','«همه» هر روز کمتر می‌شن. عمر هم جزوشون نیست.']],
+  june:[
+    ['June calls from the bus stop. “Is my exit interview still at nine? I can only afford one trip.” The diary says 9:00.','جون از ایستگاه زنگ زده. «تسویه‌م هنوز ساعت نُهه؟ کرایهٔ یه بار اومدن دارم.» توی تقویم نوشته نُه.'],
+    ['“Nine.”','«نُه.»'],['“Ten thirty.”','«ده و نیم.»'],
+    ['She asks you to read the diary out loud this time.','این دفعه می‌گه از رو تقویم براش بلند بخون.']],
+  vera:[
+    ['The boss just tagged you. “Where are all three reports?” Vera sent them to you in private.','رئیس تگت کرده. «پس اون سه تا گزارش کو؟» ورا هر سه‌تا رو خصوصی برات فرستاده بود.'],
+    ['Check my inbox','پیامامو باز کن'],['Tag Vera','ورا رو تگ کن'],
+    ['Vera left the group. You made sure of it.','ورا گروه رو ترک کرده. دست خودت درد نکنه.']],
+  hank:[
+    ['The radio works. The boss still wants that one crooked screw fixed. Hank left you a present.','رادیو سالمه. رئیس هنوز گیر داده به اون یه پیچ کج. هنک برات یه یادگاری گذاشته.'],
+    ['Take the screwdriver','پیچ‌گوشتی رو بردار'],['Call the repair desk','زنگ بزن تعمیرات'],
+    ['You hear a phone ring in your own drawer.','یه تلفن توی کشوی خودت زنگ می‌خوره.']],
+  ivy:[
+    ['“I’m Ivy’s dad. Did you print her design on a box yet?” Her things are by the door.','«بابای آیوی‌ام. بالاخره طرحش رفت رو جعبه؟» وسایلش کنار دره.'],
+    ['Print on her box','رو کارتنش چاپ کن'],['Ask the artist','بگو طراحش بیاد'],
+    ['The box by the door belongs to the artist.','کارتن دمِ در مال خودِ طراحه.']],
+  gus:[
+    ['The boss spilled his coffee. His shoe prints lead to the exit. Gus left you the keys to the supply closet.','قهوهٔ رئیس ریخته. رد کفشاش تا دم در رفته. کلید انباری گاس دست توئه.'],
+    ['Get the mop','تی رو بردار'],['Ring for service','زنگ خدمات رو بزن'],
+    ['You hear the bell. You work in service.','صدای زنگ رو شنیدی؟ خدمات خودتی.']],
+  ed:[
+    ['The client wants to hear “your” new radio. Ed took the batteries. The red light is off.','مشتری می‌خواد صدای رادیوی «تو» رو بشنوه. اِد باتری‌هاشو برده. چراغ خاموشه.'],
+    ['Get fresh batteries','باتری نو بیار'],['Turn it up','صدا رو زیاد کن'],
+    ['The silence is louder now.','حالا سکوتش بلندتر شد.']]
+};
+// Customer requests grouped by department. The switchboard changes from one
+// job to the next, but keeps its layout for the duration of that job.
+const deskLines=[
+  [['Sales','فروش'],['How much for two radios?','دو تا رادیو چند؟'],['I want one in red.','قرمزشو می‌خوام.'],['Do you sell batteries?','باتری می‌فروشین؟'],['Can I order a dozen?','یه دوجین سفارش بدم؟']],
+  [['Repairs','تعمیرات'],['The dial fell off.','پیچ صداش افتاد.'],['It just hums.','فقط وزوز می‌کنه.'],['The antenna snapped.','آنتنش شکسته.'],['No sound at all.','صداش درنمیاد.']],
+  [['Accounts','حسابداری'],['You billed me twice.','دو بار پول گرفتین.'],['Where’s my receipt?','رسیدم کو؟'],['I paid last week.','هفتهٔ پیش پولشو دادم.'],['My bill says $90!','قبضم شده نود دلار!']]
+];
+const deskKinds={
+  ben:'phone',frank:'phone',rose:'phone',ruth:'order',maya:'order',june:'order',
+  omar:'sort',vera:'sort',ivy:'align',hank:'align',ed:'align',gus:'mop'
+};
 function openDuty(){
   const id=inbox[0];if(!id||range(actor,workStop)>workStop.reach)return;
-  const kind=({rose:'phone',frank:'phone',ben:'phone',gus:'clean',hank:'fix',ed:'fix',ivy:'print'})[id]||'file';
-  const sequence=shuffle([0,1,2]);
-  duty={id,kind,sequence,n:0};
-  if(kind==='phone')officeFx('phone');
-  else if(kind==='print')officeFx('type');
+  if(dutySave?.id!==id||dutySave.version!==1){
+    dutySave={version:1,id,kind:deskKinds[id],perfect:true,done:0,
+      replies:shuffle([0,1]),started:false,ports:shuffle([0,1,2]),
+      lines:shuffle(Array.from({length:12},(_,i)=>i)),batch:null};
+  }
+  duty=dutySave;
+  if(!duty.started)officeFx('phone');
   else officeFx('drawer');
-  const help={
-    phone:en('Answer the red phone. Three calls. No lunch break.','هر بار تلفن قرمز رو جواب بده. سه تا تماس، بدون زنگ ناهار.'),
-    clean:en('Wipe the three spills. Start with the one marked red.','سه تا لکه رو پاک کن. هر بار اونی رو بزن که قرمز شده.'),
-    fix:en('Tighten the loose screws. Tap each one when it turns red.','پیچ‌ها رو سفت کن. هر کدوم قرمز شد بزن روش.'),
-    print:en('Run all three ink plates in order, 1 to 3.','سه تا رنگ رو به ترتیب از یک تا سه چاپ کن.'),
-    file:en('File the three slips in order, 1 to 3.','برگه‌ها رو به ترتیب از یک تا سه بایگانی کن.')
-  };
-  panel('duty',tr(leftovers[id]),help[kind]);
-  sayNote(en(who(id)+' used to do this. Remember '+who(id)+'?', 'قبلاً '+who(id)+' این کارو می‌کرد. '+who(id)+' رو که یادته؟'));
-  btn('postpone',en('Back to the case','فعلاً برگرد به پرونده'),()=>switchTrack('case'),false);
+  deskScreen();
+}
+function deskScreen(){
+  const {id,started,replies,kind}=duty;
+  const call=deskCalls[id];
+  if(started&&!duty.batch)duty.batch=deskBatch();
+  panel('duty',tr(leftovers[id]),started?deskInstructions():tr(call[0]));
+  if(!started){
+    replies.forEach((option,i)=>btn('reply'+i,tr(call[option+1]),()=>{
+      if(option){
+        duty.perfect=false;save();note(160);sayNote(tr(call[3]));
+        $('reply'+i).disabled=true;return;
+      }
+      duty.started=true;officeFx('drawer');deskScreen();
+    },false));
+  }else{
+    if(kind==='align')btn('testWork',en('Test it','امتحان کن'),deskTest);
+    if(kind==='mop')btn('undoMop',en('Step back','یه قدم عقب'),()=>{
+      duty.batch.path.pop();deskProgress();
+    },false);
+    if(!lastShift())btn('postpone',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),false);
+    deskProgress();return;
+  }
+  save();
+}
+function deskInstructions(){
+  switch(duty.kind){
+    case 'phone':return en('Read each caller’s request. Tap the department that handles it.','هر مشتری چی می‌خواد؟ روی بخشی بزن که کارشو راه می‌ندازه.');
+    case 'order':return ({
+      ruth:en('Log visitors by ticket number, lowest first.','اسم مهمونا رو به‌ترتیب شمارهٔ نوبت ثبت کن. از کوچیک‌ترین شروع کن.'),
+      june:en('File each page of minutes from the earliest meeting to the latest.','توی هر صفحه، از اولین جلسهٔ روز تا آخرینش رو به‌ترتیب بزن.'),
+      maya:en('File each stack of pay slips. Biggest paycheck first.','توی هر دسته، فیش‌ها رو از بیشترین حقوق تا کمترین بزن.')
+    })[duty.id];
+    case 'sort':return duty.id==='omar'?
+      en('Drop each letter into the tray that covers its box number.','هر نامه رو بنداز توی سینی‌ای که شمارهٔ صندوقش توی اون بازه‌ست.'):
+      en('File each report in the drawer that covers its number.','برای هر گزارش، کشویی رو بزن که شمارهٔ گزارش توی بازه‌ش باشه.');
+    case 'mop':return en('Start at the star. Tap each spill once. Move one tile at a time, no diagonals.','از ستاره شروع کن. هر لکه رو فقط یه بار بزن. هر قدم یه خونه، مورب ممنوع.');
+    case 'align':return ({
+      hank:en('Tap each screw to line up its slot with the red marks.','روی پیچ‌ها بزن تا شیار هر کدوم با دو خط قرمز کنارش جفت شه.'),
+      ed:en('Flip the batteries so each + end points to the red dot.','روی باتری‌ها بزن تا سر مثبت هر کدوم سمت نقطهٔ قرمز باشه.'),
+      ivy:en('Tap each printing plate until its arrow points at the little star.','روی هر قالب چاپ بزن تا فلشش به سمت ستارهٔ کنارش باشه.')
+    })[duty.id];
+  }
+}
+function deskBatch(){
+  const {id,kind,done}=duty;
+  const left=chapter-done;
+  const count=kind==='mop'?left:Math.min(left,kind==='phone'||kind==='sort'?4:6);
+  const rangeOf=n=>Array.from({length:n},(_,i)=>i);
+  const b={count,n:0};
+  if(kind==='order'){
+    // A new page is a new stack, so no number can be obscured or repeated.
+    b.cards=shuffle(rangeOf(32)).slice(0,count).map(i=>id==='june'?i*15+480:id==='maya'?i*3+15:i+21);
+  }else if(kind==='sort'){
+    b.cards=rangeOf(count).map(()=>1+Math.floor(Math.random()*90));
+  }else if(kind==='align'){
+    b.turns=id==='ed'?2:4;
+    b.goal=rangeOf(count).map(()=>Math.floor(Math.random()*b.turns));
+    b.dials=b.goal.map((target,i)=>(target+1+Math.floor(Math.random()*(b.turns-(i===0?1:0))))%b.turns);
+  }else if(kind==='mop'){
+    // A random walk cut from a closed circuit always leaves a possible route.
+    const ring=[0,1,2,3,7,11,10,6,5,9,8,4];
+    const start=Math.floor(Math.random()*12),sign=Math.random()<.5?-1:1;
+    b.spills=rangeOf(count).map(i=>ring[(start+i*sign+12)%12]);
+    b.path=[];
+  }
+  return b;
+}
+function deskProgress(message=''){
+  const b=duty.batch;
+  // Work already filed stays filed. Returning after another dismissal adds
+  // the new item at the end of the shift, without changing the current page.
+  const completed=duty.done+(duty.kind==='mop'?b.path.length:b.n);
+  sayNote(message||en(who(duty.id)+'’s shift  •  '+completed+' of '+chapter+' done',
+    'شیفت '+who(duty.id)+'  •  '+num(completed)+' از '+num(chapter)+' تا انجام شد'));
+  save();
+}
+function deskRedo(message){
+  duty.perfect=false;note(160);
+  const b=duty.batch;
+  b.n=0;
+  if(duty.kind==='order')shuffle(b.cards);
+  deskProgress(message);
+}
+function deskNext(){
+  const {batch}=duty;
+  duty.done+=batch.count;duty.batch=null;
+  if(duty.done>=chapter){
+    const perfect=duty.perfect;duty=null;
+    completeDuty(perfect);return;
+  }
+  officeFx('type');deskScreen();
+}
+function deskTest(){
+  const b=duty.batch;
+  const n=b.dials.filter((v,i)=>v!==b.goal[i]).length;
+  if(!n){deskNext();return}
+  deskRedo(en(n+' still out of line. Try again.',num(n)+' تاش هنوز جفت نشده. دوباره امتحان کن.'));
+}
+function deskCell(i,count,mop=false){
+  const cols=mop?4:Math.min(count,3),rows=mop?3:Math.ceil(count/cols);
+  const w=528/cols,h=256/rows;
+  return {x:16+w*(i%cols+.5),y:13+h*(Math.floor(i/cols)+.5),w:Math.min(198,w-10),h:Math.min(183,h-10)};
 }
 function dutyTap(x,y){
-  if(y<64||y>252||x<43||x>518)return;
-  const i=Math.floor((x-40)/160);
-  if(duty.sequence[duty.n]!==i){note(180);return}
-  note(500+duty.n*160,0,.18);duty.n++;
-  if(duty.n<3)return;
-  inbox.shift();
-  const forgiven=warnings>0;
-  if(forgiven)warnings--;
-  switchTrack('case');chime();
-  updateBrief('you',forgiven?
-    en('One warning gone. They call that a raise.','یه اخطار پاک شد. اینجا بهش می‌گن اضافه‌حقوق.'):
-    en('Job done. The extra pay must be in the mail.','کار انجام شد. اضافه‌کارم رو احتمالاً با کبوتر می‌فرستن.'));
+  if(!duty?.started||scene!=='duty')return;
+  const {id,kind,batch:b}=duty;
+  if(kind==='phone'||kind==='sort'){
+    const i=Math.floor((x-10)/180);
+    if(i<0||i>=3||y<155||y>265||Math.abs(x-100-i*180)>82)return;
+    const match=kind==='phone'?Math.floor(duty.lines[duty.done+b.n]/4):Math.floor((b.cards[b.n]-1)/30);
+    if(duty.ports[i]!==match){
+      deskRedo(kind==='phone'?en('Wrong extension. Everyone’s back on hold.','داخلی اشتباه بود. همه دوباره پشت خطن.'):
+        en('Wrong tray. This batch came back.','جاش اشتباه بود. این دسته برگشت خورد.'));
+      return;
+    }
+  }else{
+    const mop=kind==='mop';
+    const i=Array.from({length:mop?12:b.count},(_,j)=>deskCell(j,b.count,mop))
+      .findIndex(r=>Math.abs(x-r.x)<r.w/2&&Math.abs(y-r.y)<r.h/2);
+    if(i<0)return;
+    if(kind==='align'){
+      b.dials[i]=(b.dials[i]+1)%b.turns;officeFx('key');deskProgress();return;
+    }
+    if(mop){
+      if(!b.spills.includes(i)||b.path.includes(i))return;
+      const prev=b.path[b.path.length-1];
+      if(!b.path.length?i!==b.spills[0]:Math.abs(i%4-prev%4)+Math.abs(Math.floor(i/4)-Math.floor(prev/4))!==1){
+        deskRedo(en('Wet footprints! Start at the star again.','روی زمین خیس راه رفتی! دوباره از ستاره شروع کن.'));
+        b.path=[];save();return;
+      }
+      b.path.push(i);
+      if(b.path.length===b.count){deskNext();return}
+      note(440+b.path.length*30);
+      const stuck=b.spills.every(cell=>b.path.includes(cell)||Math.abs(i%4-cell%4)+Math.abs(Math.floor(i/4)-Math.floor(cell/4))!==1);
+      deskProgress(stuck?en('Dead end. Step back to change course.','بن‌بست! یه قدم برگرد و راهتو عوض کن.'):'');return;
+    }
+    const value=b.cards[i];if(!value)return;
+    const remaining=b.cards.filter(Boolean);
+    if(value!==(id==='maya'?Math.max(...remaining):Math.min(...remaining))){
+      b.cards=b.cards.map((v,j)=>v||b.filed[j]);b.filed=[];
+      deskRedo(en('Out of order. The whole stack came back.','ترتیب به هم خورد. کل این دسته رو پس فرستادن.'));return;
+    }
+    b.filed??=[];b.filed[i]=value;b.cards[i]=0;
+  }
+  note(430+70*b.n);
+  if(++b.n===b.count){deskNext();return}
+  deskProgress();
+}
+function deskPhone(c,x,y,scale){
+  c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(reduce?0:Math.sin(t*20)*.045);
+  oval(c,0,48,68,11,'#13272e66');
+  poly(c,[-60,42,-46,-21,44,-21,59,42,55,47,-57,47],scarlet,ink,4);
+  line(c,[-41,-13,-49,33],sun,3);
+  oval(c,0,11,28,28,cream,ink,3);oval(c,0,11,10,10,teal);
+  for(let i=0;i<10;i++)oval(c,19*Math.cos(i*.628),11+19*Math.sin(i*.628),3,3,ink);
+  line(c,[-52,-24,-44,-48,44,-48,52,-24],ink,17);
+  for(const d of [-1,1]){rect(c,52*d-15,-32,30,13,ink);line(c,[d*55,-53,d*67,-69],sun,6)}
+  c.restore();
+}
+function deskCallArt(c){
+  const id=duty.id;
+  rays(c,140,142,520,24,'#fff3c626');
+  c.save();c.translate(143,141);c.rotate(-.064);
+  rect(c,-105,-116,225,248,ink);rect(c,-111,-122,225,248,cream,ink,4);
+  c.save();c.beginPath();c.rect(-99,-109,201,179);c.clip();
+  rect(c,-99,-109,201,179,pale);
+  adBust(c,id,-96,-106,203,t,1,false);c.restore();
+  artWords(c,who(id),0,95,32,192);
+  c.save();c.rotate(-.13);
+  rect(c,-123,9,246,57,'#fff6d7ec',scarlet,5);
+  artWords(c,en('FIRED','اخراج شد'),0,39,39,216,scarlet);c.restore();c.restore();
+  deskPhone(c,400,117,1.25);
+  artWords(c,en('NOW YOUR JOB','حالا نوبت توئه'),402,208,29,264,cream);
+  artWords(c,en(chapter+' fired  •  '+chapter+(chapter===1?' task':' tasks'),num(chapter)+' اخراجی  •  '+num(chapter)+' تا کار'),402,246,26,268,sun);
+}
+function deskSortArt(c,b,phone){
+  rect(c,16,16,528,127,ink);rect(c,13,12,528,127,cream,ink,3);
+  const x=en(97,462),tx=en(349,209);
+  if(phone){
+    const call=duty.lines[duty.done+b.n];
+    deskPhone(c,x,81,.81);
+    artWords(c,en('ON THE LINE','پشت خط'),tx,47,23,304,scarlet);
+    artWords(c,tr(deskLines[Math.floor(call/4)][call%4+1]),tx,95,32,345);
+  }else{
+    rect(c,x-60,37,120,81,pale,ink,3);
+    line(c,[x-60,38,x,87,x+60,38],ink,3);oval(c,x,86,12,12,scarlet,ink,2);
+    artWords(c,duty.id==='omar'?en('BOX','صندوق'):en('REPORT','گزارش'),tx,46,25,251,teal);
+    artWords(c,num(b.cards[b.n]),tx,98,59,238,scarlet);
+  }
+  duty.ports.forEach((k,i)=>{
+    const x=100+i*180;
+    rect(c,x-80,161,164,108,ink);rect(c,x-82,156,164,108,sun,ink,3);
+    if(phone){
+      oval(c,x,184,14,14,cream,ink,3);oval(c,x,184,7,7,scarlet,ink,2);
+      artWords(c,tr(deskLines[k][0]),x,229,28,145);
+    }else{
+      rect(c,x-55,171,110,13,ink);
+      artWords(c,en((30*k+1)+' – '+(30*k+30),num(30*k+1)+' تا '+num(30*k+30)),x,224,31,148);
+    }
+  });
+}
+function deskDialArt(c,b,i){
+  const target=b.goal[i],current=b.dials[i];
+  if(duty.id==='ed'){
+    oval(c,target?-61:61,0,10,10,scarlet,ink,2);
+    c.save();c.rotate(Math.PI*current);
+    rect(c,39,-11,11,22,ink);rect(c,-46,-25,88,50,teal,ink,3);rect(c,5,-25,37,50,sun,ink,3);
+    line(c,[-35,0,-17,0],cream,5);line(c,[14,0,31,0],ink,5);line(c,[23,-10,23,10],ink,5);
+    c.restore();
+  }else if(duty.id==='hank'){
+    c.save();c.rotate(target*Math.PI/4);
+    for(const d of [-1,1])line(c,[39*d,0,48*d,0],scarlet,6);
+    c.restore();c.save();c.rotate(current*Math.PI/4);
+    oval(c,0,0,34,34,'#8bb9b9',ink,3);oval(c,0,0,29,29,'#e1e4cf',cream,2);
+    line(c,[-27,0,27,0],ink,10);c.restore();
+  }else{
+    c.save();c.rotate(target*Math.PI/2);burst(c,0,-41,13,6,scarlet,ink,2);c.restore();
+    c.save();c.rotate(current*Math.PI/2);oval(c,0,0,28,28,sun,ink,3);
+    poly(c,[0,-24,19,1,7,1,7,18,-7,18,-7,1,-19,1],teal,ink,2);c.restore();
+  }
 }
 function dutyArt(c){
-  const {kind,sequence,n}=duty;
-  rect(c,0,0,560,282,teal,ink,4);
-  for(let i=0;i<3;i++){
-    const x=120+i*160,rank=sequence.indexOf(i),done=rank<n;
-    const hot=rank===n&&!['print','file'].includes(kind);
-    const col=done?'#a3b3a0':hot?'#ce3926':cream;
-    rect(c,x-69,54,146,200,ink);rect(c,x-73,48,146,200,col,ink,4);
-    oval(c,x,24,9,9,i<n?sun:cream,ink,2);
-    c.save();c.translate(x,154);
-    if(done){line(c,[-41,0,-12,34,43,-37],ink,13);c.restore();continue}
-    if(kind==='phone'){
-      if(hot&&!reduce)c.rotate(Math.sin(t*28)*.105);
-      poly(c,[-54,38,-44,-14,43,-14,54,38],ink);
-      oval(c,0,9,20,20,sun,cream,3);oval(c,0,9,8,8,ink);
-      line(c,[-52,-23,-46,-42,45,-42,52,-23],ink,16);
-      for(const d of [-1,1]){rect(c,40*d-15,-34,31,14,ink);if(hot)line(c,[d*33,-61,d*42,-77],sun,6)}
-    }else if(kind==='clean'){
-      for(let j=0;j<6;j++)oval(c,Math.sin(j*2)*31,Math.cos(j*3)*19,31,22,'#6c452f');
-      oval(c,-3,-1,30,9,'#a77049');oval(c,31,-58,10,8,'#6c452f');
-    }else if(kind==='fix'){
-      oval(c,0,0,53,53,ink);oval(c,0,-4,46,46,'#a8c6bf',cream,4);
-      c.rotate(i+.32);line(c,[-34,0,34,0],ink,12);line(c,[0,-34,0,34],ink,12);
+  const {id,started,kind,batch:b}=duty;
+  rect(c,1,1,558,280,teal,ink,3);
+  c.beginPath();c.rect(3,3,554,276);c.clip();
+  if(!started){deskCallArt(c);return}
+  if(['phone','sort'].includes(kind)){deskSortArt(c,b,kind==='phone');return}
+  const mop=kind==='mop';
+  for(let i=0;i<(mop?12:b.count);i++){
+    const {x,y,w,h}=deskCell(i,b.count,mop);
+    c.save();c.translate(x,y);
+    rect(c,3-w/2,3-h/2,w,h,ink);rect(c,-w/2,-h/2,w,h,mop?pale:cream,ink,3);
+    if(kind==='align')deskDialArt(c,b,i);
+    else if(mop){
+      if(b.spills.includes(i)&&!b.path.includes(i)){
+        for(let j=0;j<6;j++)oval(c,Math.sin(j*2)*20,Math.cos(j*3)*9,23,16,'#794531');
+        oval(c,34,-19,7,5,'#794531');
+        if(b.spills[0]===i)burst(c,0,0,21,5,sun,ink,2);
+      }else if(b.path.includes(i)){
+        if(b.path[b.path.length-1]===i)oval(c,0,0,27,27,sun,ink,2);
+        shine(c,0,0,20,teal);
+      }
     }else{
-      rect(c,-52,-79,104,135,kind==='file'?'#fffcdf':['#ffb124','#dc425b','#7bc5be'][rank],ink,3);
-      line(c,[-34,-60,34,-60],ink,4);
-      artWords(c,num(rank+1),0,-8,77,76);line(c,[-34,36,34,36],ink,3);
+      const v=b.cards[i];
+      if(v){
+        rect(c,-w/2+2,-h/2+2,w-4,23,scarlet);
+        line(c,[-25,-h/2+14,25,-h/2+14],cream,3);
+        const val=id==='june'?num(Math.floor(v/60))+':'+num(v%60).padStart(2,num(0)):id==='maya'?'$'+num(v):num(v);
+        artWords(c,val,0,11,42,w-20);
+      }else line(c,[-32,0,-8,23,33,-24],teal,10);
     }
     c.restore();
   }
@@ -5247,15 +5990,16 @@ const followUps={
 let pitch=null;
 function openInterview(){
   const d=departments[floorIndex],after=followUps[person.id];
-  const story=after&&progress[after[0]]===3?after.slice(1):interviews[person.id];
+  const story=evidence[person.id]==='tape'?tapeInterview():
+    filedObjection()?objections[person.id]:
+    after&&progress[after[0]]===3?after.slice(1):interviews[person.id];
   const script=story.map(line=>tr(line.split('|')));
   pitch={good:Math.random()<.5?0:1};
   panel('interview',who(d.manager),en('“'+script[0]+'”','«'+script[0]+'»'));
   for(let i=0;i<2;i++){
-    const b=btn('reply'+i,script[i===pitch.good?1:2],()=>{
+    btn('reply'+i,script[i===pitch.good?1:2],()=>{
       if(i===pitch.good){openBoss();return}
-      b.disabled=true;
-      strike(script[3]);
+      rejectCase(script[3]);
     },false);
   }
 }
@@ -5285,6 +6029,285 @@ function interviewArt(c){
   adBust(c,person.id,222,14,114,t,1);
   rect(c,204,103,152,36,ink);
   artWords(c,who(person.id),280,121,23,141,cream);
+}
+
+// Four different employees per run lodge a complaint before you get to the manager.
+// The ordinary evidence is still usable, but their objection changes what will convince the manager.
+const objections={
+ ben:[
+  'Ben says you waited for him to stop smiling. Did you?|بِن می‌گه وایسادی تا لبخندش محو شه. درسته؟',
+  'You asked for a candid photo. I let him relax.|گفتین عکس طبیعی باشه. گذاشتم راحت باشه.',
+  'Happy people don’t mind a second photo. Want the other twelve?|آدم خوشحال که از عکس بدش نمیاد. اون دوازده‌تای دیگه رو ببینین؟',
+  'Twelve smiles. One complaint. The complaint is about you.|دوازده تا لبخند. یه شکایت. اونم از تو.'],
+ maya:[
+  'Maya sent us a carbon copy. There’s a signature on it.|مایا نسخهٔ کاربن رو آورده. این یکی امضا داره.',
+  'She keeps a spare set of books? Interesting.|یعنی یه دفتر حساب دیگه هم داره؟ جالبه.',
+  'Let’s compare the signatures. Is that your gold pen?|بیاین امضاها رو مقایسه کنیم. این خودکار طلای شما نیست؟',
+  'It is. Now it’s signing your warning.|خودشه. حالا داره اخطار تو رو امضا می‌کنه.'],
+ frank:[
+  'Frank called his client. They remember him. They don’t remember you.|فرانک به مشتری زنگ زد. اونو یادشونه، تو رو نه.',
+  'Of course. Who forgets waiting six weeks for a call?|معلومه. کی شیش هفته انتظار واسه یه تماس رو یادش می‌ره؟',
+  'Put us both on the line. They’ll recognize my voice.|دوتامون رو وصل کنین. صدام رو می‌شناسن.',
+  'They did. You sold them the wrong radio.|شناختن. تو همونی که رادیو رو اشتباهی فرستادی.'],
+ rose:[
+  'Rose wants a technician. Both phones went quiet right after you left.|رز تعمیرکار خواسته. جفت تلفنا درست بعد از رفتن تو قطع شدن.',
+  'She waited until she lost the client to mention it?|تازه بعد از اینکه مشتری رو پروند یادش افتاد بگه؟',
+  'The technician can tell you who answered last.|تعمیرکار می‌تونه بگه آخرین بار کی گوشی رو برداشت.',
+  'It was Rose. You were the last one at the switchboard.|رز گوشی رو برداشت. تو آخرین نفری بودی که به سیم‌ها دست زدی.'],
+ vera:[
+  'Vera kept the delivery receipts. All three have your name on them.|ورا رسید هر سه گزارش رو نگه داشته. اسم تو روی هر سه‌تاشه.',
+  'Exactly. Why does the whole team have to go through me?|دقیقاً. چرا کل تیم باید از من پیگیری کنه؟',
+  'Look how fast she replied after I tagged her.|ببینین وقتی تگش کردم چقدر سریع جواب داد.',
+  'The receipts predate your first reminder.|تاریخ رسیدها مال قبل از اولین پیگیریته.'],
+ omar:[
+  'Omar filed a complaint. No invitation, no meeting. Fair?|عمر شکایت کرده. دعوتش نکردین، اونم نیومده. حق نداره؟',
+  'He knew it was meeting eight. He runs the mailing list.|می‌دونست جلسهٔ هشته. فهرست گیرنده‌ها دست خودشه.',
+  'I sent three. I can show you every address.|سه تا فرستادم. تک‌تک آدرسا رو نشونتون می‌دم.',
+  'HR found the fourth address in your drafts.|منابع انسانی آدرس چهارم رو توی پیش‌نویسات پیدا کرد.'],
+ june:[
+  'June saved a message from you. It says ten thirty.|جون پیامت رو نگه داشته. نوشته ده و نیم.',
+  'That’s when we wrap up. She missed the whole thing.|اون ساعت تموم می‌شه. کل جلسه رو از دست داده.',
+  'She must have asked for a later start. Call her back.|حتماً خودش خواسته دیرتر بیاد. بهش زنگ بزنین.',
+  'She plays the rest of your message on speaker.|بقیهٔ پیامت رو برای همه پخش کرد.'],
+ ruth:[
+  'Ruth says you were her opponent. Why aren’t you in the photo?|روث می‌گه تو حریفش بودی. پس چرا توی عکس نیستی؟',
+  'Someone had to take the picture. She didn’t even look up.|بالاخره یکی باید عکس می‌گرفت. حتی سرشم بالا نیاورد.',
+  'Check the reflection in the coffee pot. I was standing.|عکس من تو قهوه‌جوش افتاده. سر پا بودم.',
+  'You were standing to move your knight.|پا شدی که اسبت رو حرکت بدی.'],
+ hank:[
+  'Hank’s repair works. He says you kept interrupting.|تعمیر هنک جواب داده. می‌گه تو مدام وسط کارش می‌پریدی.',
+  'I asked about the screw. It’s still crooked.|دربارهٔ اون پیچ پرسیدم. هنوزم کجه.',
+  'I have a list of everything he couldn’t answer.|فهرست سؤالایی که جواب نداد پیشمه.',
+  'A list of interruptions. Hank thanks you for the evidence.|فهرست مزاحمت‌ها. هنک بابت مدرک ازت تشکر کرد.'],
+ ivy:[
+  'Ivy brought in her notebook. Every sketch is in there.|آیوی دفترش رو آورده. همهٔ اتودها توشه.',
+  'So she had my design for weeks and never said a word?|یعنی چند هفته طرح من دستش بوده و به روی خودش نیاورده؟',
+  'My number is on the final copy. Compare the dates.|روی نسخهٔ آخر کد منه. تاریخ‌ها رو مقایسه کنین.',
+  'She drew it three months before you joined.|سه ماه قبل از استخدام تو کشیده بودش.'],
+ ed:[
+  'Ed wants to show us the demo himself. Why did you take over?|اِد می‌خواد خودش نمونه رو نشون بده. چرا جاش حرف زدی؟',
+  'He asked me to. You saw him hand me the mic.|خودش خواست. دیدین میکروفن رو داد به من.',
+  'Ask him to switch it on. I bet he can’t.|بگین روشنش کنه. شرط می‌بندم نمی‌تونه.',
+  'He kept the batteries. You hear your name on the radio.|باتریا دستش بود. اسم خودت رو از رادیو شنیدی.'],
+ gus:[
+  'Gus saved all five orders. You signed every one.|گاس هر پنج سفارش رو نگه داشته. امضای تو پای همه‌شونه.',
+  'So he knew five people were waiting and went for coffee?|یعنی می‌دونست پنج نفر منتظرن و رفت قهوه بخوره؟',
+  'Check the times. He had the entire morning.|ساعت‌ها رو ببینین. کل صبح وقت داشت.',
+  'Five orders in a minute. You’re our fastest problem.|پنج سفارش تو یه دقیقه. سریع‌ترین دردسر شرکتی.']
+};
+function filedObjection(){return order.indexOf(person.id)%3===1}
+
+// Location labels never tell the player which lead will pay off.
+const stationNames={
+  copy:['Copy room','اتاق کپی'],files:['Archive','بایگانی'],phone:['Switchboard','مرکز تلفن'],
+  clock:['Time clock','ساعت'],desk:['Outbox','کارتابل'],coffee:['Coffee break','قهوه‌جوش'],
+  work:['Your desk','میز تو']
+};
+const tips={
+  ben:['The boss counts smiles in every staff photo. He has a chart.|رئیس توی هر عکس تعداد لبخندها رو می‌شمره. نمودارم داره.',
+    'Ben put his complaint in writing. Pity the printer cuts words off.|بِن حرفشو کتبی زده. حیف که چاپگر بعضی کلمه‌ها رو می‌خوره.'],
+  frank:['That sales chart has two name tags. One of them is mine.|پای نمودار فروش دوتا اسمه. یکیش مال منه.',
+    'The quotas go to print at noon. Frank thinks his is doable.|ظهر قراره هدف فروشا چاپ شه. فرانک فکر می‌کنه از پس مال خودش برمیاد.'],
+  rose:['The customer has the right number. Where does it ring?|شماره‌ای که مشتری گرفته درسته. حالا کجا زنگ می‌خوره؟',
+    'One irate customer. A whole stack of blank complaint forms.|یه مشتری عصبانی. یه عالمه فرم سفید شکایت.'],
+  maya:['Payroll keeps the receipts. The boss keeps the gold.|رسیدا دست حسابداریه. طلاها پیش رئیس.',
+    'Maya has a signed original. The boss only reads copies.|مایا اصل برگه رو با امضا داره. رئیس فقط کپی می‌خونه.'],
+  june:['Everyone checks the time before the meeting. June still trusts me.|همه قبل جلسه ساعتو چک می‌کنن. جون هنوز به من اعتماد داره.',
+    'HR wants a pattern. Her time sheet has exactly one red mark.|منابع انسانی دنبال تکرار تخلفه. تو کارکردش فقط یه روز قرمزه.'],
+  ruth:['Look closely. Something in that shot proves it’s her break.|خوب نگاه کن. یه چیزی توی کادر هست که معلوم می‌کنه وقت استراحتشه.',
+    'HR trusts the attendance book more than eyewitnesses.|منابع انسانی حرف دفتر حضور و غیاب رو بیشتر از شاهد عینی قبول داره.'],
+  vera:['Three reports in my inbox. Nobody else can see them.|سه تا گزارش توی کارتابل منه. هیچ‌کس دیگه نمی‌بیندشون.',
+    'Everyone gets a copy of a good rumour. Usually a worse one.|اینجا از هر شایعه یه کپی می‌گیرن. هر بارم بدتر از قبلی.'],
+  omar:['Meeting eight has a mailing list. The room needs witnesses.|جلسهٔ هشت یه فهرست گیرنده داره. به شاهد هم احتیاج داریم.',
+    'Paper invitations go through the archive. So does the shredder.|دعوت‌نامه‌های کاغذی می‌رن بایگانی. کاغذخردکنم همون‌جاست.'],
+  hank:['He’s doing a delicate repair. He never ignores a question.|مشغول یه تعمیر ظریفه. هیچ سؤالی رو هم بی‌جواب نمی‌ذاره.',
+    'The inspection photos are on file. The director hates crooked lines.|عکسای بازرسی بایگانی شدن. مدیر از خط کج بدش میاد.'],
+  ed:['Last year’s catalogue is still in the copier.|کاتالوگ پارسال هنوز توی دستگاه کپیه.',
+    'The pitch is on his desk. He wants a hand with the talking.|متن ارائه روی میزشه. یکی رو می‌خواد که تو حرف زدن کمکش کنه.'],
+  gus:['Work orders are piling up. The coffee can wait.|سفارشای کار دارن تلنبار می‌شن. قهوه فعلاً صبر می‌کنه.',
+    'He gets one sip between bells. Usually.|معمولاً بین دو تا زنگ فرصت داره یه قلپ بخوره.'],
+  ivy:['Ivy left her original on the glass. Four loose pieces.|آیوی اصل طرحش رو روی شیشه جا گذاشته. چهار تیکه‌ست.',
+    'Designs get filed under a staff number. I’ve got one too.|طرحا با کد پرسنلی ثبت می‌شن. منم کد دارم.']
+};
+// A second route. On some runs a coworker has already filed a recorded
+// objection. After a failed interview they always answer the charge on tape.
+// Full statement, damaging excerpt, harmless excerpt, charge, cover story.
+const tapes={
+ ben:[
+  'I’d walk out today if I didn’t have a queue of customers counting on me.|اگه این همه مشتری منتظرم نبودن، همین امروز می‌رفتم.',
+  'I’d walk out today|همین امروز می‌رفتم','a queue of customers counting on me|این همه مشتری منتظرم','Flight risk|قصد استعفا',
+  'He said it at his desk. His coat was on.|پشت میزش گفت. پالتوشم تنش بود.'],
+ omar:[
+  'I skip meetings when I’m told to cover reception. Ask HR.|وقتی می‌گن پذیرش با منه، جلسه‌ها رو می‌پیچونم. از منابع انسانی بپرس.',
+  'I skip meetings|جلسه‌ها رو می‌پیچونم','Ask HR|از منابع انسانی بپرس','Skipping meetings|غیبت عمدی',
+  'He even used the plural. Meetings.|خودشم جمع بست. گفت جلسه‌ها.'],
+ ruth:[
+  'I play chess at work during my ten minutes off. The boss taught me.|سر کار شطرنج بازی می‌کنم، توی ده دقیقه استراحتم. رئیس یادم داده.',
+  'I play chess at work|سر کار شطرنج بازی می‌کنم','The boss taught me|رئیس یادم داده','Games on the clock|بازی سر کار',
+  'She put a customer on hold. It was her move.|مشتری رو پشت خط گذاشت. نوبت حرکتش بود.'],
+ frank:[
+  'I gave the account away to help the new guy get his first sale.|مشتریمو دادم رفت، که پسرهٔ تازه‌کار اولین فروششو بزنه.',
+  'I gave the account away|مشتریمو دادم رفت','his first sale|اولین فروششو','Losing clients|پروندن مشتری',
+  'I had to take the account. For the company, obviously.|مجبور شدم مشتری رو بگیرم. واسه شرکت دیگه.'],
+ vera:[
+  'I stopped reporting in public when HR asked us to protect salaries.|دیگه گزارش نمی‌دم توی گروه، از وقتی گفتین حقوقا محرمانه‌ست.',
+  'I stopped reporting|دیگه گزارش نمی‌دم','protect salaries|حقوقا محرمانه‌ست','Missing reports|گزارش گمشده',
+  'She said it after I asked for all three.|بعد از اینکه هر سه‌تاش رو خواستم اینو گفت.'],
+ hank:[
+  'I broke the radio down into parts to fix it for free.|گفتن رادیو رو خراب کردم ولی من مجانی درستش کردم.',
+  'I broke the radio|رادیو رو خراب کردم','to fix it for free|مجانی درستش کردم','Damaged goods|خرابی دستگاه',
+  'Those were his exact words. Right in front of the customer.|عین حرف خودشه. جلوی خود مشتری.'],
+ ed:[
+  'I borrowed the idea of a live demo from the director, who suggested it.|ایده رو قرض گرفتم، منظورم اجرای زنده‌ست. پیشنهاد خود مدیر بود.',
+  'I borrowed the idea|ایده رو قرض گرفتم','a live demo|اجرای زنده','Borrowed idea|طرح قرضی',
+  'I thought you’d want to know before you pay for it twice.|گفتم قبل از اینکه دوبار پولش رو بدین بدونین.'],
+ rose:[
+  'I let it ring while I was helping a customer who couldn’t hear me.|گذاشتم زنگ بخوره، داشتم به یه مشتری کم‌شنوا کمک می‌کردم.',
+  'I let it ring|گذاشتم زنگ بخوره','helping a customer|به یه مشتری کم‌شنوا کمک می‌کردم','Ignored a call|بی‌محلی به مشتری',
+  'Our best client was on the other end.|بهترین مشتریمون اون طرف خط بود.'],
+ june:[
+  'I was late for dinner every night this week because I stayed to help you.|هر شب این هفته دیر رسیدم به شام، چون موندم بهت کمک کنم.',
+  'I was late|دیر رسیدم','I stayed to help you|موندم بهت کمک کنم','Poor timekeeping|بی‌نظمی',
+  'Every day this week. I wrote it down.|هر روز این هفته. یادداشت کردم.'],
+ maya:[
+  'I hid the bill in my drawer until the boss could sign it.|صورت‌حساب رو قایم کردم توی کشوم تا رئیس وقت کنه امضاش کنه.',
+  'I hid the bill|صورت‌حساب رو قایم کردم','the boss could sign it|رئیس وقت کنه امضاش کنه','Hidden costs|پنهان‌کاری مالی',
+  'She kept it in a private drawer. Under lock and key.|توی کشوی خودش بود. درشم قفل کرده بود.'],
+ ivy:[
+  'I copied the logo for the boss. He wanted two prints of my design.|لوگو رو کپی کردم واسه رئیس. گفته بود دوتا چاپ از طرحم می‌خواد.',
+  'I copied the logo|لوگو رو کپی کردم','two prints of my design|دوتا چاپ از طرحم','Plagiarism|کپی‌کاری',
+  'I put the two prints side by side. Identical.|دوتا چاپ رو گذاشتم کنار هم. مو نمی‌زد.'],
+ gus:[
+  'I yelled at a customer to warn him about the wet floor.|سر مشتری داد زدم که حواسش به زمین خیس باشه.',
+  'I yelled at a customer|سر مشتری داد زدم','the wet floor|زمین خیس','Bad manners|بدرفتاری',
+  'So loud even the people in Sales heard it.|اون‌قدر بلند که توی فروش هم شنیدن.']
+};
+function tapeText(i){return tr(tapes[person.id][i].split('|'))}
+function tapeInterview(){
+  const s=tapes[person.id];
+  return ['Is that the whole recording? Your coworker says a bit is missing.|همهٔ نوار همینه؟ همکارت می‌گه یه تیکه‌ش نیست.',
+    s[4],'The rest makes them look good. I figured you were busy.|بقیه‌ش به نفعش بود. گفتم شما سرتون شلوغه.',
+    'They found the original. Your coworker filed a complaint against you.|اصل نوار پیدا شد. همکارت از خودت شکایت کرد.'];
+}
+function openTape(){
+  officeFx('tape');
+  panel('tape',en('Right of reply','حق دفاع'),who(person.id)+en(' called to complain about you. Which clip goes on file?',' ازت شکایت کرده. کدوم تیکه از تماسش بره تو پرونده؟'));
+  sayNote(en('“'+tapeText(0)+'”','«'+tapeText(0)+'»'));
+  shuffle([1,2]).forEach((k,i)=>btn('clip'+i,tapeText(k),()=>{
+    if(k===2){rejectCase(en('The whole recording went to HR. Your coworker says you set this up.','کل نوار رسید دست منابع انسانی. همکارت گفته اینا همه زیر سر توئه.'),'tape');return}
+    advance('tape');
+  },false));
+}
+function rejectCase(why,source=evidence[person.id]||'main'){
+  const id=person.id;rejected[id]=source;step=progress[id]=1;delete evidence[id];
+  planStops();updateBrief();
+  panel('rejected',en('Complaint dismissed','شکایت رد شد'),why);
+  if(strike(why))return;
+  sayNote(en('“I’ve heard that one. Come back with different evidence.”','«اینو که شنیدم. اگه مدرک دیگه‌ای داری بیار.»'));
+  btn('regroup',en('Back to the office','برگردم دفتر'),closeScene);
+  btn('otherCase',en('Another coworker','یه همکار دیگه'),openStaff,false);
+}
+let leads=[],pinned='',visibleLead=null;
+function station(p){
+  if(p.key==='target')return who(person.id);
+  if(p.puzzle==='boss')return who(departments[floorIndex].manager);
+  return tr(stationNames[p.key]);
+}
+function setLeads(){
+  pinned='';leads=[];visibleLead=null;
+  if(step===3)return;
+  const main=tasks[step],id=person.id,done=rejected[id];
+  if(step>=2||tracking==='work'){
+    leads=[{...main,key:main.puzzle}];return;
+  }
+  const spots=officeSpots(),key=person.tasks[step][0];
+  const tape=step===1&&(done==='main'||!done&&filedObjection());
+  const seenKey=id+step+(done||'');
+  const extra=['files','desk','coffee','clock','copy','phone'];
+  const start=(order.indexOf(id)+step*3)%extra.length;
+  const useful=done!=='main';
+  if(useful)leads.push({...main,key,kind:'main'});
+  if(tape)leads.push({...spots.phone,key:'phone',kind:'tape'});
+  for(const k of extra.slice(start).concat(extra.slice(0,start))){
+    if(leads.length>=2)break;
+    if(k===key||leads.some(p=>range(p,spots[k])<208))continue;
+    leads.push({...spots[k],key:k,kind:'tip',seenKey,visited:!!visits[seenKey]});
+  }
+  leads.sort((a,b)=>(a.u-a.v)-(b.u-b.v));
+  // Both leads are equally visible, even when the best evidence is a phone call.
+  leads.forEach((p,i)=>p.number=i+1);
+}
+function localLead(){
+  if(home||step===3)return null;
+  return leads.find(p=>range(actor,p)<=p.reach);
+}
+function inspectTip(p){
+  p.visited=true;visits[p.seenKey]=true;save();
+  const id=person.id;
+  const clue=rejected[id]==='main'
+    ?en('An objection was recorded on the company line. I wonder what they said about me.','اعتراضش روی خط شرکت ضبط شده. ببینم پشت سر من چی گفته.')
+    :tr(tips[id][step].split('|'));
+  panel('tip',station(p),clue,false);
+  btn('keepLooking',en('Keep looking','بگردم ببینم'),closeScene);
+  btn('tipMap',en('Office map','نقشهٔ شرکت'),openMap,false);
+}
+function leadLine(){
+  const id=person.id,via=evidence[id]==='tape';
+  if(step===3)return tr(person.lines[5]);
+  if(tracking==='work'&&!inbox.length)return en('Shift complete','شیفت تموم شد');
+  if(tracking==='work')return who(inbox[0])+'  •  '+tr(leftovers[inbox[0]])+en('  •  1 call + '+chapter+(chapter===1?' task':' tasks'),'  •  یه تماس و '+num(chapter)+' کار');
+  if(step===2&&filedObjection()&&!via)return en('Too late. '+who(id)+' reported me first. I’d better have a good story.','دیر رسیدم. '+who(id)+' زودتر از من شکایت کرده. الان باید خودمو جمع کنم.');
+  if(step===2&&via)return en('Funny how much worse it sounds on a short tape.','چه جالب. نوار که کوتاه می‌شه، حرفش چقدر بدتر می‌شه.');
+  if(rejected[id]==='main')return en('“I called in a complaint about you. This time it’s on tape.”','«زنگ زدم ازت شکایت کردم. این دفعه صدام ضبط شده.»');
+  if(rejected[id]==='tape')return en('“'+tr(person.lines[1])+'”','«'+tr(person.lines[1])+'»');
+  const line=tr(person.lines[step]);
+  return step===1?en('“'+line+'”','«'+line+'»'):line;
+}
+function openMap(){
+  if(step===3||home)return;
+  panel('map',en('Office map','نقشهٔ شرکت'),en('You’re in ','اینجایی، ')+floorName(zoneOf(actor))+
+    '   •   '+(tracking==='work'?en('Your desk','میز تو'):who(person.id))+' / '+floorName(zoneOf(leads[0])));
+  sayNote(en('You’re the yellow dot. Mark a spot, then walk there.','نقطهٔ زرد تویی. یه جا رو علامت بزن و خودت تا اونجا برو.'));
+  leads.forEach((p,i)=>{
+    const b=btn('spot'+i,(p.number?num(p.number)+'  •  ':'')+station(p)+(p.visited?'  ✓':''),()=>{
+      pinned=p.key;closeScene();
+    },false);
+    b.setAttribute('aria-pressed',pinned===p.key);
+  });
+  if(pinned)btn('clearPin',en('Clear pin','حذف نشون'),()=>{pinned='';closeScene()},false);
+}
+function mapArt(c){
+  rect(c,0,0,560,282,ink);pattern(c,2,2,556,278,'#67828344',9,1.4);
+  const xy=(u,v)=>[280+(u-v)*.168,13+(u+v)*.082];
+  for(let i=0;i<4;i++){
+    const color=departments[i]?.color||'#91571c';
+    const {u,v}=zonePoint(i,0,0);
+    const path=[...xy(u,v),...xy(u+780,v),...xy(u+780,v+780),...xy(u,v+780)];
+    poly(c,path,color,cream,3);
+  }
+  for(const f of fixtures){
+    const [x,y]=xy(f.u,f.v);oval(c,x,y,8,4,'#14293266');
+  }
+  for(let i=0;i<4;i++){
+    const {u,v}=zonePoint(i,390,390),[x,y]=xy(u,v);
+    const q=leads.some(p=>zoneOf(p)===i);
+    const a=zoneOf(actor)===i;
+    const labelY=(q||a)?[19,85,85,257][i]:y;
+    rect(c,x-59,labelY-15,118,30,ink,cream,1.4);artWords(c,floorName(i),x,labelY+1,22,108,cream);
+  }
+  const [x,y]=xy(actor.u,actor.v);
+  oval(c,x,y,16,16,sun,ink,3);oval(c,x,y,6,6,ink);
+  const pins=[];
+  for(const p of leads){
+    const [a,b]=xy(p.u,p.v);
+    let px=a,py=b;
+    if(Math.hypot(px-x,py-y)<33)px+=px<x?-34:34;
+    if(pins.some(q=>Math.hypot(q[0]-px,q[1]-py)<36))py+=py>150?-35:35;
+    pins.push([px,py]);
+    if(a!==px||b!==py)line(c,[a,b,px,py],cream,3);
+    oval(c,px,py,17,17,pinned===p.key?sun:cream,ink,3);
+    artWords(c,p.number?num(p.number):'!',px,py+1,24,27,scarlet);
+  }
 }
 
 const world=$('office'),ctx=world.getContext('2d'),party=$('party'),pc=party.getContext('2d');
@@ -5334,40 +6357,22 @@ function setLanguage(){
   $('language').textContent=en('فارسی','English');
   showSoundState();
   $('menu').ariaLabel=en('Menu','منو');$('close').ariaLabel=en('Close','بستن');
-  $('office').ariaLabel=en('Office. Drag or use the arrow keys to walk. Press E at the star.','دفتر شرکت. برای حرکت انگشتت رو بکش یا از کلیدهای جهت استفاده کن. کنار ستاره E رو بزن.');
+  $('office').ariaLabel=en('Office. Drag or use the arrow keys to walk. Press E by a lead.','دفتر شرکت. برای حرکت انگشتت رو بکش یا از کلیدهای جهت استفاده کن. کنار سرنخ E رو بزن.');
   $('hint').dir=en('ltr','rtl');$('hint').innerHTML=en('<kbd>WASD</kbd> Move<br><kbd>E</kbd> Interact','حرکت با <kbd>WASD</kbd><br>انجام کار با <kbd>E</kbd>');
   prefs();
   if(home)homeText();else updateBrief();
 }
 function updateBrief(id='',lineText=''){
   asideOpen=!!lineText;
-  const goal=tasks[step],puzzle=goal?.puzzle,work=puzzle==='work',lift=puzzle==='lift';
-  speaking=id||((step===1&&!work&&!lift||step===3)?person.id:'you');
-  $('speaker').textContent=speaking==='hr'?en('HR','منابع انسانی'):speaking==='director'?en('Director','مدیر هنری'):who(speaking);
-  const verb=step===3?'':lift?en('Use lift','آسانسور'):work?en('Do the work','کارمو انجام بده'):
-    tr(actionInfo[puzzle==='boss'?goal.id:puzzle]);
-  const dest=floorOf(person.id);
+  const work=tracking==='work';
+  speaking=id||((step===1&&!work||step===3)?person.id:'you');
+  $('speaker').textContent=who(speaking);
   const job=step===3?en('Last day on the job','آخرین روز کاری'):selectedJob();
-  let dialogue=tr(person.lines[step===3?5:step]);
-  if(lift)dialogue=dest===floorIndex?en('Walk to the lift and pick a floor.','برو جلوی آسانسور و طبقه رو انتخاب کن.'):
-    en(who(person.id)+' is on '+floorName(dest)+'. Walk to the lift.','برای پروندهٔ '+who(person.id)+' برو طبقهٔ '+num(dest+1)+'، بخش '+tr(departments[dest].name)+'.');
-  else if(work)dialogue=who(inbox[0])+'  •  '+tr(leftovers[inbox[0]]);
-  else if(step===1||step===3)dialogue=en('“'+dialogue+'”','«'+dialogue+'»');
-  $('roster').hidden=step===3;
+  const dialogue=leadLine();
+  $('roster').hidden=step===3||lastShift();
   $('job').textContent=job;$('dialogue').textContent=lineText||dialogue;
   renderStatus();
-  const icons={
-    camera:'<path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/>',
-    copy:'<path d="M6 8V3h12v5M6 18H2V8h20v10h-4M6 14h12v8H6Z"/><path d="M18 11h1"/>',
-    boss:'<path d="M3 6h18v15H3ZM9 6V3h6v3M3 12h18M12 12v2"/>',
-    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    desktop:'<path d="M4 2h12l4 4v16H4ZM15 2v5h5M8 11h8M8 16h6"/>',
-    phone:'<path d="M5 4q-4 3 5 12q8 8 11 3l-4-5-3 1-5-5 1-3-4-4Z"/>'
-  };
-  const [spot='',type='']=person.tasks[step]||[];
-  const icon=lift?'<path d="M3 10l5-6 5 6M8 4v16m3-6 5 6 5-6M16 4v16"/>':work?icons.desktop:['photo','crop'].includes(type)?icons.camera:icons[spot]||icons.desktop;
-  $('act').hidden=true;$('target').hidden=step===3;
-  $('act').innerHTML='<svg class="symbol" viewBox="0 0 24 24">'+icon+'</svg><span>'+verb+'</span>';
+  visibleLead=null;$('act').hidden=true;
   paintFace();
 }
 function paintFace(){
@@ -5393,18 +6398,10 @@ function resize(){
 function follow(factor){
   const spectator=step===3?victim:actor;
   const [x,y]=iso(spectator.u,spectator.v,56);
-  const sx=Math.max(0,795*zoom-W/2),bottom=$('brief').offsetTop;
-  const bias=(W<=680&&H>W&&step===0&&tracking==='case'&&floorIndex===floorOf(person.id))?lim(1-Math.abs(x+15)/270,0,1):0;
-  const aim=x+lim((tasks[0].u-tasks[0].v+15)*.53,-224,224)*bias;
-  const ox=W/2-lim(aim*zoom,-sx,sx);
-  let oy=H*.485-204*zoom;
-  if(H>W&&W<=680){
-    const targetY=.48*H-201*zoom;
-    oy=Math.min(targetY,bottom-(Math.max(471,y+105))*zoom);
-    oy=Math.max(oy,95-(y-124)*zoom);
-  }
-  else if(zoom*855>H-77)oy=lim(bottom*.55-y*zoom,bottom-581*zoom,284*zoom+26);
-  else if(bottom>0&&y*zoom+oy+72*zoom>bottom)oy=bottom-y*zoom-82*zoom;
+  const bottom=$('brief').offsetTop||H-70;
+  const top=Math.min(H*.28,W<=680?96:115);
+  const ox=W/2-lim(x*zoom,-Math.max(0,1632*zoom-W/2),Math.max(0,1632*zoom-W/2));
+  const oy=lim((top+bottom)/2-y*zoom,bottom-1390*zoom,top+284*zoom);
   camX+=(ox-camX)*factor;camY+=(oy-camY)*factor;
 }
 function pos(p,z=0){
@@ -5424,7 +6421,7 @@ function travel(person,way,dt,speed){
 }
 function walk(dt){
   let x=Number(pressed.has('right'))-Number(pressed.has('left')),y=Number(pressed.has('down'))-Number(pressed.has('up'));
-  let speed=210;
+  let speed=286;
   if(pointer?.drag){
     x=pointer.dx;y=pointer.dy;
     speed*=lim((Math.hypot(x,y)-8)/22,0,1);
@@ -5445,27 +6442,50 @@ function gossip(id){
   if(findCase(id)&&id!==person.id)selectStaff(id);
   else if(sideLines[id])updateBrief(id,tr(sideLines[id]));
 }
-// The marker points to walkable floor. A local action replaces it only in reach.
 function drawGoal(){
-  const target=$('target'),act=$('act'),near=inReach();
-  if(target.hidden!==near)target.hidden=near;
-  if(act.hidden===near)act.hidden=!near;
-  const floor=pos(tasks[step]),bottom=$('brief').offsetTop;
-  if(near){
-    const pad=act.offsetWidth/2+10;
-    const head=pos(actor,actor.h),below=pos(actor).y+46;
-    const height=act.offsetHeight/2,top=Math.min(W<=680?132:151,H*.32);
+  updateZone();
+  const p=localLead(),act=$('act'),bottom=$('brief').offsetTop;
+  if(p!==visibleLead){
+    visibleLead=p;
+    if(p)act.textContent=p.key==='work'?en('Clock in','شروع شیفت'):p.key==='target'?en('Talk to ','حرف بزن با ')+station(p):station(p);
+  }
+  act.hidden=!p;
+  if(p){
+    const pad=act.offsetWidth/2+10,head=pos(actor,actor.h),below=pos(actor).y+49;
+    const height=act.offsetHeight/2,top=Math.min(W<=680?124:151,H*.32);
     const under=head.y-49<top&&below+height+9<bottom;
     act.classList.toggle('below',under);
     act.style.left=lim(head.x,pad,W-pad)+'px';
     act.style.top=lim(under?below:head.y-49,height+10,bottom-height-12)+'px';
-    return;
   }
-  const ax=lim(floor.x,36,W-36),ay=lim(floor.y-52,Math.min(137,H*.32),bottom-45);
-  target.style.left=ax+'px';target.style.top=ay+'px';
-  const rot=Math.abs(floor.x-ax)>8?floor.x<ax?90:-90:0;
-  target.classList.toggle('outside',!!rot);
-  target.querySelector('.arrow').style.transform='rotate('+rot+'deg)';
+  const bounds=[];
+  for(const q of leads){
+    if(q===p)continue;
+    const pt=pos(q),onPin=pinned===q.key,explore=q.number&&!onPin;
+    const x=pt.x,y=pt.y-43;
+    const minY=Math.min(H*.32,W<=680?133:155);
+    let ax=lim(x,30,W-30),ay=lim(y,minY,bottom-39);
+    if(bounds.some(b=>Math.hypot(b[0]-ax,b[1]-ay)<49)){
+      if(ax===30||ax===W-30)ay+=ay>H/2?-54:54;
+      else ax+=ax>W/2?-54:54;
+    }
+    bounds.push([ax,ay]);
+    const outside=Math.hypot(x-ax,y-ay)>6;
+    if(pinned&&!onPin&&outside)continue;
+    const c=ctx;
+    c.save();c.translate(ax,ay+(reduce?0:Math.sin(t*3)*3));
+    c.rotate(outside?Math.atan2(pt.y-ay,pt.x-ax)-PI/2:0);
+    poly(c,[-10,13,0,30,10,13],ink,cream,2);c.restore();
+    c.save();c.translate(ax,ay+(reduce?0:Math.sin(t*3)*3));
+    const col=q.visited?pale:explore?sun:scarlet;
+    if(explore)oval(c,0,0,19,19,col,ink,3);
+    else burst(c,0,0,24,12,col,ink,3);
+    artWords(c,q.visited?'✓':explore?'?':'!',0,2,27,32,explore||q.visited?ink:cream);
+    if(q.number){
+      oval(c,16,-15,10,10,ink,cream,1.4);artWords(c,num(q.number),16,-14,14,16,cream);
+    }
+    c.restore();
+  }
 }
 function draw(){
   const c=ctx;
@@ -5481,19 +6501,20 @@ function draw(){
   }
   c.translate(camX,camY);c.scale(zoom,zoom);
   c.lineJoin='round';c.lineCap='round';
-  c.drawImage(floors[step===3?1:0],-810,-290,1648,1000);
-  if(step<3){
-    const goal=tasks[step],[x,y]=iso(goal.u,goal.v);
-    const r=goal.reach*.93+(reduce?0:3*Math.sin(t*4));
+  drawOfficeBase(c);
+  if(step<3)for(const goal of leads){
+    const [x,y]=iso(goal.u,goal.v),r=goal.reach*.90+(reduce?0:3*Math.sin(t*4));
     oval(c,x,y,r,r*.42,'#fff4bc99',ink,9);
     oval(c,x,y,r,r*.42,null,cream,6);
-    oval(c,x,y,r,r*.42,null,inReach()?teal:scarlet,3.5);
+    oval(c,x,y,r,r*.42,null,localLead()===goal?teal:goal.number&&goal.key!==pinned?'#cf7716':scarlet,3.5);
   }
   const peopleHere=Object.values(people).filter(p=>p!==victim||step!==3||walkout.length);
   const all=fixtures.concat(peopleHere,[actor]).sort((a,b)=>(a.u+a.v)-(b.u+b.v));
   for(const p of all){
     const [x,y]=iso(p.u,p.v);
+    if(x*zoom+camX < -180*zoom || x*zoom+camX> W+180*zoom || y*zoom+camY < -100*zoom || y*zoom+camY > H+220*zoom)continue;
     c.save();c.translate(x,y);
+    if(p.h&&p!==actor&&p!==victim&&Math.abs((p.u-p.v)-(actor.u-actor.v))<39&&Math.abs((p.u+p.v)-(actor.u+actor.v))<180)c.globalAlpha=.43;
     if(p.cache)c.drawImage(p.cache,-165,-212,330,330);
     else if(!p.h)adProp(c,p.id,0,0,t,p.flip);
     else {
@@ -5503,9 +6524,9 @@ function draw(){
         oval(c,0,0,40,15,'#fff4b3a6',ink,7);
         oval(c,0,0,40,15,null,'#fff097',4);
       }
-      const pose=me?(moving?'walk':step===3?'wave':'idle'):p===victim&&step===3?'boxWalk':'idle';
+      const pose=me?(moving?'walk':step===3?'wave':'idle'):p===victim&&step===3?'boxWalk':p.walking?'walk':'idle';
       adPerson(c,p.id,0,0,p.h,t,p.face,pose);
-      if(me&&!moving&&step<3&&!inReach()){
+      if(me&&!moving&&step<3&&!localLead()){
         const ly=-p.h-18+Math.sin(t*3)*2;
         const hint=t<moveHintUntil,w=hint?100:33;
         poly(c,[-w,ly-25,w,ly-25,w,ly-1,7,ly-1,0,ly+8,-8,ly-1,-w,ly-1],ink,cream,2.4);
@@ -5514,7 +6535,7 @@ function draw(){
     }
     c.restore();
   }
-  c.restore();
+  drawOfficeTalk(c);c.restore();
   if(step<3)drawGoal();
   if(pointer){
     oval(c,pointer.x,pointer.y,30,30,'#162e3077',cream,2);
@@ -5524,19 +6545,17 @@ function draw(){
   paintFace();
 }
 function hit(x,y){
-  const task=tasks[step];if(!task)return '';
+  const task=localLead();
   const at=(p,dx,h)=>{
     const a=pos(p);
     return Math.abs(x-a.x)<dx*zoom&&y>a.y-h*zoom&&y<a.y+12*zoom;
   };
-  const lift=pos(liftStop,70);
-  if(Math.abs(lift.x-x)<63*zoom&&Math.abs(lift.y-y)<100*zoom)return 'lift';
-  if(task.item!==undefined&&at(fixtures[task.item],105,154))return 'job';
-  if(task.id==='clock'){
-    const a=pos({u:524,v:0},167);
+  if(task&&task.item!==undefined&&at(fixtures[task.item],105,154))return 'job';
+  if(task?.id==='clock'){
+    const a=pos(clockPoint(floorIndex),167);
     if(Math.hypot(x-a.x,y-a.y)<70*zoom)return 'job';
   }
-  for(const p of Object.values(people))if(at(p,p.id==='boss'?59:42,p.h))return p.id===task.id?'job':p.id;
+  for(const p of Object.values(people))if(at(p,p.id==='boss'?59:42,p.h))return p.id===task?.id?'job':p.id;
   return '';
 }
 world.oncontextmenu=e=>{if(!home&&!scene)e.preventDefault()};
@@ -5561,8 +6580,7 @@ world.onpointerup=e=>{
   if(!pointer||!e.isPrimary)return;
   const {x,y,drag}=pointer;pointer=null;if(drag)return;
   const what=hit(x,y);
-  if(what==='lift')setDestination();
-  else if(what==='job')doJob();
+  if(what==='job')doJob();
   else if(what)gossip(what);
   else if(!inReach())moveHintUntil=t+2.4;
 };
@@ -5586,7 +6604,7 @@ window.onkeydown=e=>{
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Space','Enter'].includes(key))return;
   e.preventDefault();audio();if(e.repeat)return;
   if(scene){
-    if(key==='Escape'&&!['win','credits','loss'].includes(scene))closeScene();
+    if(key==='Escape'&&!['win','credits','loss','dismissed'].includes(scene))closeScene();
     else if(['KeyE','Space','Enter'].includes(key)&&scene!=='loss')$('actions').querySelector('.primary')?.click();
     return;
   }
@@ -5609,6 +6627,7 @@ function tick(now){
       drawTitle(ctx,W,H,reduce?1:t,$('logo'));lastTitle=t;
     }
   }else if(!scene){
+    walkOffice(dt);
     if(step<3)walk(dt);
     else runFinale(dt);
     follow(1-Math.exp(-10*dt));draw();

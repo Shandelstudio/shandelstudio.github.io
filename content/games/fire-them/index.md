@@ -22,12 +22,12 @@ You’re a sales clerk. You haven’t sold a thing all week, but you’ve got 12
 
 ## How to play
 
-Pick anyone on the staff board. Pull two dirty tricks, talk their manager into it, then stamp **FIRED**. Switch coworkers whenever you like. The game remembers how far you got with each one.
+Pick a coworker on the staff board. Follow the gossip, look for evidence and decide how to twist the story. Convince their manager, then stamp **FIRED**. You can keep several schemes going at once.
 
-Drag your finger or mouse to walk. Release to stop. On a keyboard, use **WASD** or the **arrow keys**. Walk up to the red star, then tap the action that appears or press **E**.
+Drag your finger or mouse to walk. Release to stop. On a keyboard, use **WASD** or the **arrow keys**. Walk up to a question mark and tap the action or press **E**. A red star marks your manager, your desk or a spot you pinned yourself.
 
-Use the lift to visit Sales, HR and the Studio. Each floor has its own manager and its own swing tune.
+Sales, HR, the Studio and the staff lounge share one big office. Tap the map beside the staff badge to see where you are. Some coworkers will report you first. If the manager throws out your story, you’ll need fresh evidence.
 
-**Three warnings and you’re fired.** A botched trick can cost you a warning. So can firing someone while two jobs are waiting in your tray. Finish a job at your desk to clear a warning. Guess who did that job yesterday?
+**Three warnings and you’re fired.** A botched trick can cost you a warning. So can firing someone with two jobs waiting. Each person you fire leaves you a call and makes every shift longer. Three spotless shifts clear one warning. Your desk is in the lounge. You used to take breaks there.
 
 Play in English or Persian on your phone or computer. Your progress saves in this browser. Tap the title screen to hear the music.
