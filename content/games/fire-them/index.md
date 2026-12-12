@@ -24,6 +24,6 @@ You’re a sales clerk. You haven’t sold a thing all week, but you’ve got 12
 
 Follow the red star around the office. Pull two dirty tricks on each coworker, take the evidence to the boss, then stamp **FIRED**.
 
-Tap or click the floor to walk. Select the red star to go straight to your next task. On a keyboard, move with **WASD** or the **arrow keys** and press **E** to interact.
+Drag your finger or mouse to walk. Release to stop. On a keyboard, use **WASD** or the **arrow keys**. Walk up to the red star, then tap the action that appears or press **E**.
 
 Play in English or Persian on your phone or computer. Your progress saves in this browser.

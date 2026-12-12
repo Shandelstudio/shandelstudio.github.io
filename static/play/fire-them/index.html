@@ -19,7 +19,8 @@ button:active{translate:1px 3px}button:focus-visible{outline:4px dashed #cb4328;
 button:hover{filter:brightness(1.075)}
 #game{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;touch-action:none}
 #grain,#office,#party{position:absolute;inset:0;width:100%;height:100%}
-#office{touch-action:none;cursor:crosshair}
+#office{touch-action:none;cursor:grab}
+#office:active{cursor:grabbing}
 #grain{z-index:12;opacity:.19;mix-blend-mode:multiply;pointer-events:none}
 #party{z-index:10;pointer-events:none}
 #logo{position:absolute;top:var(--top);left:var(--gap);width:clamp(190px,24vw,390px);pointer-events:none;transform:rotate(-4deg)}
@@ -27,10 +28,9 @@ button:hover{filter:brightness(1.075)}
 .tool{display:grid;place-items:center;background:var(--paper);height:46px;min-width:46px;padding:0 5px;border:2.5px solid var(--ink);border-radius:60%;box-shadow:2px 3px var(--ink)}
 .tool svg,.symbol{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 #language{border-radius:28px;min-width:73px;font-size:17px;font-weight:850;padding-inline:13px}
-#target{position:absolute;width:64px;height:68px;transform:translate(-50%,-56%);animation:bounce 1.4s infinite ease-in-out}
+#target{position:absolute;width:58px;height:62px;transform:translate(-50%,-56%);animation:bounce 1.4s infinite ease-in-out;pointer-events:none}
 #target svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 3px 0 #162e30)}
 #target.outside .arrow path{d:path("M26 51 40 88 54 51")}
-#target:hover{filter:brightness(1.2);scale:1.05}
 #target .arrow{transform-origin:40px 40px}
 @keyframes bounce{50%{margin-top:-6px}}
 #brief{position:absolute;bottom:calc(var(--safe) + 9px);width:min(900px,88vw);left:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);box-shadow:5px 6px var(--ink);min-height:101px;display:flex;gap:20px;align-items:center;padding:15px 19px 15px 0;border-radius:8px 20px 8px 20px;pointer-events:none}
@@ -44,7 +44,9 @@ button:hover{filter:brightness(1.075)}
 #job:lang(en),.primary:lang(en),h1:lang(en){text-transform:uppercase}
 #job:lang(fa){letter-spacing:0;line-height:1.45}
 #dialogue{margin:0;text-wrap:pretty;font-size:clamp(16px,1.45vw,20px);font-weight:680}
-#act{pointer-events:auto;display:flex;align-items:center;gap:10px;min-height:59px;justify-content:center;flex-shrink:0}
+#act{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;min-height:48px;justify-content:center;width:max-content;max-width:calc(100% - 28px);padding:10px 14px 13px;font-size:18px}
+#act:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:11px solid transparent;border-top-color:var(--ink)}
+#act.below:after{top:auto;bottom:100%;transform:translateX(-50%) rotate(180deg)}
 .primary,.secondary{border:2.5px solid var(--ink);border-radius:8px;box-shadow:3px 4px var(--ink);background:var(--red);color:var(--paper);font-size:clamp(17px,1.6vw,21px);font-weight:960;line-height:1.2;padding:13px 20px;min-height:49px}
 .primary:lang(fa),.secondary:lang(fa){line-height:1.45}
 .primary{background:linear-gradient(0deg,#a82c1e 0 5px,var(--red) 5px calc(100% - 3px),#eb6e41 0);padding-bottom:16px}
@@ -88,7 +90,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
   #brief,#brief:lang(fa){bottom:var(--safe);width:calc(100% - 30px);padding:15px 12px 12px;display:grid;grid-template-columns:70px 1fr;gap:10px 13px}
   #portrait{margin:0;width:65px;height:59px}
   #speaker{font-size:12px;padding-inline:7px}
-  #act{grid-column:1/-1;padding-block:7px 10px;min-height:45px}
+  #act{padding:8px 11px 11px;font-size:16px;min-height:46px}
   #dialogue{font-size:16px}
   #veil{padding:10px}
   #panel{padding:20px 10px 17px;box-shadow:3px 4px var(--ink)}
@@ -115,7 +117,7 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
   #actions{margin-top:8px}#actions button{min-height:34px;padding:6px 10px 8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#game.home :is(#roster,#logo,#menu,#brief,#target,#hint),#game:not(.home) #homeActions{display:none}
+#game.home :is(#roster,#logo,#menu,#brief,#target,#act,#hint),#game:not(.home) #homeActions{display:none}
 #game.home #office{cursor:default}
 #game.home #tools{top:max(13px,env(safe-area-inset-top));right:max(13px,env(safe-area-inset-right))}
 #homeActions{position:absolute;width:100%;display:flex;align-items:center;justify-content:center;gap:18px;bottom:max(5.5vh,env(safe-area-inset-bottom));direction:ltr}
@@ -159,11 +161,11 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <button class="tool" id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="soundWave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
 <button class="tool" id="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </div>
-<button id="target"><svg viewBox="0 0 80 80"><g class="arrow"><path d="M29 55 40 79 51 55" fill="#162e30"/></g><path fill="#c53422" stroke="#162e30" stroke-width="3" d="m40 3 7 10 12-6 1 14 14 1-6 12 10 7-11 7 6 12-14-1-1 12-12-6-7 10-7-10-12 6-1-13-13 1 6-12-10-7 11-7-6-12 13-1 2-13 12 6Z"/><path fill="#ffefbe" d="m35 19 14 1-6 25-8-1Zm-2 29h10l-1 10H32Z"/></svg></button>
+<div id="target" aria-hidden="true" hidden><svg viewBox="0 0 80 80"><g class="arrow"><path d="M29 55 40 79 51 55" fill="#162e30"/></g><path fill="#c53422" stroke="#162e30" stroke-width="3" d="m40 3 7 10 12-6 1 14 14 1-6 12 10 7-11 7 6 12-14-1-1 12-12-6-7 10-7-10-12 6-1-13-13 1 6-12-10-7 11-7-6-12 13-1 2-13 12 6Z"/><path fill="#ffefbe" d="m35 19 14 1-6 25-8-1Zm-2 29h10l-1 10H32Z"/></svg></div>
+<button class="primary" id="act" hidden></button>
 <section id="brief">
 <div id="portrait"><canvas id="face" width="260" height="260"></canvas><span id="speaker"></span></div>
 <div id="briefText" aria-live="polite"><h2 id="job"></h2><p id="dialogue"></p></div>
-<button class="primary" id="act"></button>
 </section>
 <div id="hint"></div>
 <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
@@ -1713,19 +1715,24 @@ function stageOffice(){
   order.slice(chapter,chapter+4).forEach((id,i)=>people[id]={id,...seats[(idx+i)%4]});
   victim=people[person.id];
   const points={
-    target:[...victim.approach,...iso(victim.u,victim.v,victim.h+39),-victim.face],
-    copy:[164,216,-25,-78,1,1],
-    boss:[491,284,535,88,1,9],
-    desk:[462,602,-220,331,-1,13],
-    phone:[650,262,516,192,1,9],
-    clock:[459,115,525,-8,1],
-    files:[265,152,175,-67,1,2],
-    coffee:[123,708,-618,131,-1,5]
+    target:[...victim.approach,-victim.face],
+    copy:[164,216,1,1],
+    boss:[548,284,1,9],
+    desk:[480,585,-1,13],
+    phone:[650,262,1,9],
+    clock:[459,115,1],
+    files:[265,152,1,2],
+    coffee:[123,708,-1,5]
   };
   tasks=person.tasks.map(([spot,puzzle])=>{
-    const [u,v,x,y,face,item]=points[spot];
-    return {id:spot==='target'?person.id:spot,puzzle,u,v,sign:[x,y],face,item};
+    const [u,v,face,item]=points[spot];
+    return {id:spot==='target'?person.id:spot,puzzle,u,v,face,item,reach:70};
   });
+  // Two consecutive tasks must never be usable from the same position.
+  for(let i=1;i<tasks.length;i++){
+    const a=tasks[i-1],b=tasks[i],half=range(a,b)/2-3;
+    a.reach=Math.min(a.reach,half);b.reach=Math.min(b.reach,half);
+  }
   buildMap();
 }
 let floors=[],graph=[],blockers=[];
@@ -1897,7 +1904,7 @@ const actionInfo={
  photo:['Take photo','عکس بگیر'],quote:['Edit interview','حرفشو عوض کن'],crop:['Crop photo','عکس رو ببر'],stamp:['Stamp file','مهر بزن'],
  pile:['Add work','کار بریز سرش'],expense:['Move costs','خرج بتراش'],erase:['Erase name','اسم رو پاک کن'],swap:['Swap names','اسم‌ها رو عوض کن'],
  meter:['Set quota','حد نصاب بذار'],rotate:['Copy design','طرح رو کپی کن'],shred:['Shred mail','نامه رو خرد کن'],clock:['Set clock','ساعت رو عوض کن'],
- tick:['Edit record','سند رو عوض کن'],switch:['Cross wires','سیم‌ها رو عوض کن'],tally:['File report','گزارش بساز'],boss:['See the boss','برو پیش رئیس']
+ tick:['Edit record','سند رو عوض کن'],switch:['Cross wires','سیم‌ها رو عوض کن'],tally:['File report','گزارش بساز'],boss:['Talk to boss','با رئیس حرف بزن']
 };
 
 // The switchboard burns. The salesman's smile never falters.
@@ -3074,12 +3081,12 @@ let locked=false,cuts=new Set(),stamped=0;
 function closeScene(){
   scene='';locked=false;stamped=0;stop();
   $('veil').hidden=true;$('panel').scrollTop=0;
-  for(const n of ['tools','brief','target','roster','homeActions'])$(n).inert=false;
+  for(const n of ['tools','brief','act','roster','homeActions'])$(n).inert=false;
 }
 function panel(name,title,sub,hasArt=true){
   stop();locked=false;entered=t;scene=name;$('actions').inert=false;
   $('veil').hidden=false;
-  for(const n of ['tools','brief','target','roster','homeActions'])$(n).inert=true;
+  for(const n of ['tools','brief','act','roster','homeActions'])$(n).inert=true;
   $('panel').dataset.kind=name;$('heading').textContent=title;$('sub').textContent=sub;
   $('art').hidden=!hasArt;$('art').setAttribute('aria-label',title);
   $('note').hidden=true;$('wordButtons').hidden=true;$('actions').replaceChildren();
@@ -3446,8 +3453,11 @@ function loadCase(at){
   $('tools').hidden=false;$('brief').hidden=false;$('party').hidden=true;
   person=findCase(order[chapter]);snapImage=null;stageOffice();
   if(person.tasks.slice(0,step).some(a=>a[1]==='crop'))saveCrop(166);
-  const p=step?tasks[step-1]:{u:434,v:449,face:-1};
+  const start={u:434,v:449,face:-1};
+  if(range(start,tasks[0])<120)Object.assign(start,{u:354,v:526,face:1});
+  const p=step?tasks[step-1]:start;
   Object.assign(actor,{u:p.u,v:p.v,face:p.face});
+  moveHintUntil=0;
   setLanguage();resize();save();
   if(step===3){$('tools').hidden=true;openWin()}
 }
@@ -3480,9 +3490,10 @@ function openMenu(){
 function tutorial(fromMenu,page=0){
   guidePage=page;
   panel('tour',page?en('Follow the star','ستاره رو دنبال کن'):en('Welcome to Sales!','به بخش فروش خوش اومدی!'),
-    page?en('Tap the floor to walk. Tap the red star or the big button to go straight to your next dirty job.','روی زمین بزن تا راه بری. ستارهٔ قرمز یا دکمهٔ پایین صفحه مستقیم می‌برتت سراغ خرابکاری بعدی.'):
+    page?(touch()?en('Drag your finger to walk. Lift it when you reach the red star.','انگشتت رو روی صفحه بکش تا راه بری. به ستارهٔ قرمز که رسیدی، انگشتت رو بردار.'):
+      en('Walk to the red star. Drag the mouse or use WASD or the arrow keys.','با کلیدهای جهت یا WASD برو سمت ستارهٔ قرمز. با کشیدن ماوس هم می‌تونی راه بری.')):
       en('You’re a sales clerk. Get all 12 coworkers fired. It’s the only job you actually enjoy.','توی بخش فروش کار می‌کنی. باید هر ۱۲ تا همکارت رو از شرکت بندازی بیرون. بالاخره یه کاری که دوست داری!'));
-  sayNote(page?(touch()?en('Tap the staff count to see who’s left.','روی تعداد اخراجی‌ها بزن تا ببینی کی مونده.'):en('WASD or arrows to walk. E to act.','با کلیدهای جهت حرکت کن. با E خرابکاری کن.')):
+  sayNote(page?(touch()?en('Tap the button that pops up to do the dirty work.','حالا روی دکمه‌ای که ظاهر می‌شه بزن و دست‌به‌کار شو!'):en('Once you’re close, click the action or press E.','نزدیک که شدی، روی دکمه‌ای که میاد کلیک کن یا E رو بزن.')):
     en('Pull two dirty tricks. Show the boss. Stamp FIRED.','برای هر نفر دو تا پاپوش بدوز، برو پیش رئیس و مهر اخراج رو بزن.'));
   btn('tourNext',page?en('Got it','گرفتم'):en('Next','بعدی'),()=>page?closeScene():tutorial(fromMenu,1));
   if(!page)btn('skip',en('Skip','رد کن'),closeScene,false);
@@ -3506,13 +3517,15 @@ function tourArt(c){
     for(let i=0;i<9;i++)for(let j=0;j<9;j++){
       c.save();c.translate(283,-84);tile(c,68*i,68*j,68,68,(i+j)%2?'#f3d99d':'#d3b875',cream,1);c.restore();
     }
-    const x=83+54*Math.sin((t-entered)*2-1.5)+33;
+    const slide=((t-entered)%3.6)/3.6,progress=lim(slide*1.45-.12,0,1),x=160+162*progress;
     oval(c,x,219,45,13,sun,ink,3);
-    adPerson(c,'you',x,220,164,t,1,'walk');
-    for(let i=0;i<9;i++)oval(c,x+40+i*(343-x)/9,219-i*3,5,3,scarlet,ink,1);
+    adPerson(c,'you',x,220,164,t,1,progress<1?'walk':'idle');
     adProp(c,'copier',425,192,t,1);
     burst(c,428,55,48,12,scarlet,ink,3);mark(c,'!',428,56,58,cream);
-    const a=445+Math.cos(t*3)*8,b=90+Math.cos(t*3)*8;
+    const drag=lim(Math.min(slide,1-slide-.1)*10,0,1);
+    oval(c,73,159,45,45,'#162e30aa',cream,4);
+    const a=73+29*drag,b=159;
+    oval(c,a,b,21,21,cream,ink,3);
     poly(c,[a,b,a+2,b+50,a+12,b+40,a+22,b+58,a+33,b+53,a+23,b+35,a+39,b+35],cream,ink,3);
   }
   c.restore();
@@ -3542,6 +3555,9 @@ function advance(){
   step++;closeScene();updateBrief();save();chime();
 }
 function doJob(){
+  if(home||scene||step>=3)return;
+  if(!inReach()){moveHintUntil=t+2.4;return}
+  audio();clickSfx();actor.face=tasks[step].face;
   const id=tasks[step].puzzle;
   if(id==='photo')openPhoto();
   else if(id==='quote')openQuote();
@@ -3560,7 +3576,8 @@ $('roster').onclick=openStaff;
 const world=$('office'),ctx=world.getContext('2d'),party=$('party'),pc=party.getContext('2d');
 const actor={id:'you',u:434,v:449,h:153,face:-1};
 let ready=false,scene='',step=0,t=0,lang='en',previous=0,entered=0,speaking='you',muted=false;
-let path=[],walkJob='',pressed=new Set(),pointer=null,moving=false,zoom=1,ratio=1,W=0,H=0;
+const pressed=new Set();
+let pointer=null,moving=false,moveHintUntil=0,asideOpen=false,zoom=1,ratio=1,W=0,H=0;
 let camX=0,camY=0,ac=null,master=null,finale=0,walkout=[],stars=[],snapImage=null;
 const en=(a,b)=>lang==='en'?a:b;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -3604,12 +3621,13 @@ function setLanguage(){
   $('sound').ariaLabel=muted?en('Sound on','پخش صدا'):en('Mute','بی‌صدا');
   $('soundWave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
   $('menu').ariaLabel=en('Menu','منو');$('close').ariaLabel=en('Close','بستن');
-  $('office').ariaLabel=en('Office. Tap the floor to move.','دفتر شرکت. روی زمین بزن تا راه بری.');
+  $('office').ariaLabel=en('Office. Drag or use the arrow keys to walk. Press E at the star.','دفتر شرکت. برای حرکت انگشتت رو بکش یا از کلیدهای جهت استفاده کن. کنار ستاره E رو بزن.');
   $('hint').dir=en('ltr','rtl');$('hint').innerHTML=en('<kbd>WASD</kbd> Move<br><kbd>E</kbd> Interact','حرکت با <kbd>WASD</kbd><br>انجام کار با <kbd>E</kbd>');
   prefs();
   if(home)homeText();else updateBrief();
 }
 function updateBrief(id='',lineText=''){
+  asideOpen=!!lineText;
   speaking=id||((step===1||step===3)?person.id:'you');
   $('speaker').textContent=who(speaking);
   const verb=step<3?tr(actionInfo[tasks[step].puzzle]):'';
@@ -3630,9 +3648,8 @@ function updateBrief(id='',lineText=''){
   };
   const [spot='',type='']=person.tasks[step]||[];
   const icon=['photo','crop'].includes(type)?icons.camera:icons[spot]||icons.desktop;
-  $('act').hidden=step===3;$('target').hidden=step===3||!!walkJob;
+  $('act').hidden=true;$('target').hidden=step===3;
   $('act').innerHTML='<svg class="symbol" viewBox="0 0 24 24">'+icon+'</svg><span>'+verb+'</span>';
-  $('target').ariaLabel=verb;
   paintFace();
 }
 function paintFace(){
@@ -3640,8 +3657,7 @@ function paintFace(){
   adBust(f,speaking,0,0,260,t,en(1,-1),false);
 }
 function stop(){
-  path=[];pressed.clear();pointer=null;moving=false;walkJob='';
-  $('target').hidden=step===3;
+  pressed.clear();pointer=null;moving=false;
 }
 function resize(){
   W=$('game').clientWidth;H=$('game').clientHeight;
@@ -3661,7 +3677,7 @@ function follow(factor){
   const [x,y]=iso(spectator.u,spectator.v,56);
   const sx=Math.max(0,795*zoom-W/2),bottom=$('brief').offsetTop;
   const bias=(W<=680&&H>W&&step===0)?lim(1-Math.abs(x+15)/270,0,1):0;
-  const aim=x+lim((tasks[0].sign[0]+15)*.53,-224,224)*bias;
+  const aim=x+lim((tasks[0].u-tasks[0].v+15)*.53,-224,224)*bias;
   const ox=W/2-lim(aim*zoom,-sx,sx);
   let oy=H*.485-204*zoom;
   if(H>W&&W<=680){
@@ -3677,19 +3693,8 @@ function pos(p,z=0){
   const [x,y]=iso(p.u,p.v,z);
   return {x:x*zoom+camX,y:y*zoom+camY};
 }
-function moveTo(job=true,p=null){
-  if(home||scene||step>=3)return;
-  audio();clickSfx();stop();updateBrief();
-  const aim=job?tasks[step]:p;
-  path=route(actor,aim);walkJob=job?aim.id:'';
-  $('target').hidden=job;
-  if(!path.length&&job)arrive();
-}
-function arrive(){
-  if(!walkJob||step===3)return;
-  actor.face=tasks[step].face;walkJob='';
-  if(range(actor,tasks[step])<28)doJob();
-  else updateBrief();
+function inReach(){
+  return !home&&step<3&&range(actor,tasks[step])<=tasks[step].reach;
 }
 function travel(person,way,dt,speed){
   const p=way[0];if(!p)return;
@@ -3700,14 +3705,22 @@ function travel(person,way,dt,speed){
   if(k===1)way.shift();
 }
 function walk(dt){
-  if(path.length){moving=true;travel(actor,path,dt,235);if(!path.length){moving=false;arrive()}return}
   let x=Number(pressed.has('right'))-Number(pressed.has('left')),y=Number(pressed.has('down'))-Number(pressed.has('up'));
-  if(pointer?.drag){x=pointer.dx;y=pointer.dy}
+  let speed=210;
+  if(pointer?.drag){
+    x=pointer.dx;y=pointer.dy;
+    speed*=lim((Math.hypot(x,y)-8)/22,0,1);
+  }
+  if(!speed||(!x&&!y)){moving=false;return}
+  if(asideOpen)updateBrief();
+  moveHintUntil=0;
   const du=x+y/.42,dv=-x+y/.42;
-  const k=dt*190/Math.max(1,Math.hypot(du,dv));
-  moving=!!(x||y);if(x)actor.face=x>0?1:-1;
+  const k=dt*speed/Math.hypot(du,dv);
+  const beforeU=actor.u,beforeV=actor.v;
+  if(x)actor.face=x>0?1:-1;
   if(clear(actor.u+du*k,actor.v))actor.u+=du*k;
   if(clear(actor.u,actor.v+dv*k))actor.v+=dv*k;
+  moving=actor.u!==beforeU||actor.v!==beforeV;
 }
 function gossip(id){
   const aside={
@@ -3727,6 +3740,28 @@ function gossip(id){
   };
   updateBrief(id,aside[id]);
 }
+// The marker points to walkable floor. A local action replaces it only in reach.
+function drawGoal(){
+  const target=$('target'),act=$('act'),near=inReach();
+  if(target.hidden!==near)target.hidden=near;
+  if(act.hidden===near)act.hidden=!near;
+  const floor=pos(tasks[step]),bottom=$('brief').offsetTop;
+  if(near){
+    const pad=act.offsetWidth/2+10;
+    const head=pos(actor,actor.h),below=pos(actor).y+46;
+    const height=act.offsetHeight/2,top=Math.min(W<=680?132:151,H*.32);
+    const under=head.y-49<top&&below+height+9<bottom;
+    act.classList.toggle('below',under);
+    act.style.left=lim(head.x,pad,W-pad)+'px';
+    act.style.top=lim(under?below:head.y-49,height+10,bottom-height-12)+'px';
+    return;
+  }
+  const ax=lim(floor.x,36,W-36),ay=lim(floor.y-52,Math.min(137,H*.32),bottom-45);
+  target.style.left=ax+'px';target.style.top=ay+'px';
+  const rot=Math.abs(floor.x-ax)>8?floor.x<ax?90:-90:0;
+  target.classList.toggle('outside',!!rot);
+  target.querySelector('.arrow').style.transform='rotate('+rot+'deg)';
+}
 function draw(){
   const c=ctx;
   rect(c,0,0,W,H,'#f6e4bc');
@@ -3742,16 +3777,12 @@ function draw(){
   c.translate(camX,camY);c.scale(zoom,zoom);
   c.lineJoin='round';c.lineCap='round';
   c.drawImage(floors[step===3?1:0],-810,-290,1648,1000);
-  if(path.length){
-    let from=actor;
-    for(const p of path){
-      const d=range(from,p);
-      for(let i=8;i<d;i+=16){
-        const [x,y]=iso(from.u+(p.u-from.u)*i/d,from.v+(p.v-from.v)*i/d);
-        oval(c,x,y,4,2.7,'#a92c23',cream,1);
-      }
-      from=p;
-    }
+  if(step<3){
+    const goal=tasks[step],[x,y]=iso(goal.u,goal.v);
+    const r=goal.reach*.93+(reduce?0:3*Math.sin(t*4));
+    oval(c,x,y,r,r*.42,'#fff4bc99',ink,9);
+    oval(c,x,y,r,r*.42,null,cream,6);
+    oval(c,x,y,r,r*.42,null,inReach()?teal:scarlet,3.5);
   }
   const peopleHere=Object.values(people).filter(p=>p!==victim||step!==3||walkout.length);
   const all=fixtures.concat(peopleHere,[actor]).sort((a,b)=>(a.u+a.v)-(b.u+b.v));
@@ -3769,34 +3800,23 @@ function draw(){
       }
       const pose=me?(moving?'walk':step===3?'wave':'idle'):p===victim&&step===3?'boxWalk':'idle';
       adPerson(c,p.id,0,0,p.h,t,p.face,pose);
-      if(me&&!moving&&step<3){
+      if(me&&!moving&&step<3&&!inReach()){
         const ly=-p.h-18+Math.sin(t*3)*2;
-        poly(c,[-33,ly-25,31,ly-25,31,ly-1,7,ly-1,0,ly+8,-8,ly-1,-33,ly-1],ink,cream,2.4);
-        mark(c,en('YOU','تو'),0,ly-12,17,cream,53,950,en('Ad','Vazir'));
+        const hint=t<moveHintUntil,w=hint?100:33;
+        poly(c,[-w,ly-25,w,ly-25,w,ly-1,7,ly-1,0,ly+8,-8,ly-1,-w,ly-1],ink,cream,2.4);
+        mark(c,hint?en('DRAG TO WALK','بکش تا راه بری'):en('YOU','تو'),0,ly-12,17,cream,2*w-10,950,en('Ad','Vazir'));
       }
     }
     c.restore();
   }
   c.restore();
-  if(step<3&&!walkJob){
-    const [x,y]=tasks[step].sign;
-    const tx=x*zoom+camX,ty=y*zoom+camY;
-    const ax=lim(tx,35,W-35),ay=lim(ty,Math.min(110,H*.23),$('brief').offsetTop-50);
-    $('target').style.left=ax+'px';$('target').style.top=ay+'px';
-    const rot=Math.abs(tx-ax)>10?tx<ax?90:-90:0;
-    $('target').classList.toggle('outside',!!rot);
-    $('target').querySelector('.arrow').style.transform='rotate('+rot+'deg)';
-  }
-  if(pointer?.drag){
+  if(step<3)drawGoal();
+  if(pointer){
     oval(c,pointer.x,pointer.y,30,30,'#162e3077',cream,2);
     const k=20/Math.max(20,Math.hypot(pointer.dx,pointer.dy));
     oval(c,pointer.x+pointer.dx*k,pointer.y+pointer.dy*k,13,13,cream,ink,2);
   }
   paintFace();
-}
-function onFloor(x,y){
-  const X=(x-camX)/zoom,Y=(y-camY)/(.42*zoom);
-  return {u:(X+Y)/2,v:(Y-X)/2};
 }
 function hit(x,y){
   const task=tasks[step];if(!task)return '';
@@ -3812,6 +3832,7 @@ function hit(x,y){
   for(const p of Object.values(people))if(at(p,p.id==='boss'?59:42,p.h))return p.id===task.id?'job':p.id;
   return '';
 }
+world.oncontextmenu=e=>{if(!home&&!scene)e.preventDefault()};
 world.onpointerdown=e=>{
   if(home||scene||step===3||e.button||!e.isPrimary)return;
   audio();stop();world.setPointerCapture(e.pointerId);
@@ -3819,7 +3840,13 @@ world.onpointerdown=e=>{
 };
 world.onpointermove=e=>{
   if(home)return;
-  if(!pointer||!e.isPrimary){if(!touch())world.style.cursor=hit(e.clientX,e.clientY)?'pointer':'crosshair';return}
+  if(!pointer||!e.isPrimary){
+    if(!touch()){
+      const what=hit(e.clientX,e.clientY);
+      world.style.cursor=what&&(what!=='job'||inReach())?'pointer':'grab';
+    }
+    return;
+  }
   pointer.dx=e.clientX-pointer.x;pointer.dy=e.clientY-pointer.y;
   if(Math.hypot(pointer.dx,pointer.dy)>10)pointer.drag=true;
 };
@@ -3827,10 +3854,12 @@ world.onpointerup=e=>{
   if(!pointer||!e.isPrimary)return;
   const {x,y,drag}=pointer;pointer=null;if(drag)return;
   const what=hit(x,y);
-  if(what==='job')moveTo();else if(what)gossip(what);else moveTo(false,onFloor(x,y));
+  if(what==='job')doJob();
+  else if(what)gossip(what);
+  else if(!inReach())moveHintUntil=t+2.4;
 };
-world.onpointercancel=()=>stop();
-$('act').onclick=$('target').onclick=()=>moveTo();
+world.onpointercancel=world.onlostpointercapture=()=>{pointer=null};
+$('act').onclick=doJob;
 $('menu').onclick=()=>{audio();openMenu()};
 $('language').onclick=()=>{lang=en('fa','en');setLanguage();resize()};
 $('close').onclick=()=>{if(!locked)closeScene()};
@@ -3854,11 +3883,12 @@ window.onkeydown=e=>{
   if(home){if(['Space','Enter','KeyE'].includes(key))play();return}
   if(step===3)return;
   if(key==='Escape'){openMenu();return}
-  if(keyMap[key]){path=[];walkJob='';$('target').hidden=false;pressed.add(keyMap[key])}
-  else moveTo();
+  if(keyMap[key])pressed.add(keyMap[key]);
+  else doJob();
 };
 window.onkeyup=e=>pressed.delete(keyMap[e.code]);
-window.onblur=()=>{pressed.clear();pointer=null};
+window.onblur=stop;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.onresize=resize;
 function tick(now){
   const dt=lim((now-previous)/1000,0,.065);previous=now;
