@@ -9,9 +9,9 @@ With a focus on community and player engagement, Shandel continuously explores n
 
 ## Latest game
 
-**[Fire Them]({{< relref "/games/fire-them" >}})**
+**[Fire Them!]({{< relref "/games/fire-them" >}})**
 
-You’re an office worker. Get 12 coworkers fired to keep your job. What will you tell the boss? Play on your phone or computer.
+You work in sales. Your best pitch? Why the boss should fire all 12 of your coworkers. Play in English or Persian on your phone or computer.
 
 [Explore our games]({{< relref "/games" >}})
 

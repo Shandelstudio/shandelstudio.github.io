@@ -1,11 +1,11 @@
 ---
-title: "Fire Them"
-description: "A dark office comedy about getting your coworkers fired and keeping your own job."
+title: "Fire Them!"
+description: "A dark office comedy in English and Persian. Play a sales clerk on a mission to get all 12 coworkers fired."
 catalogGenre: "Dark comedy"
 catalogImage: "screenshots/fire-them.webp"
-catalogImageAlt: "Ben jumps back, Maya winces and Ruth raises her hands as their clothes catch fire."
+catalogImageAlt: "A grinning sales clerk holds a lit match as three coworkers flee the flames under the Fire Them! logo."
 catalogPlatform: "Browser"
-catalogSummary: "You work in this office. Get 12 coworkers fired to keep your job. The boss wants names."
+catalogSummary: "You work in sales. Your best pitch? Why the boss should fire all 12 of your coworkers."
 showDate: false
 showAuthor: false
 showReadingTime: false
@@ -16,12 +16,14 @@ showTaxonomies: false
 showBreadcrumbs: true
 ---
 
-You’re an office worker trying to get 12 coworkers fired. Ben plays chess at lunch. Show the boss the whole photo, or leave out the sandwich and call it work time.
+You’re a sales clerk. You haven’t sold a thing all week, but you’ve got 12 coworkers and a very convincing smile. Time to get them all fired.
 
 {{< button href="/play/fire-them/" >}}Play in browser{{< /button >}}
 
 ## How to play
 
-Swipe left or right, tap a reply or use the arrow keys. Each coworker comes up three times, with other people in between. After their third card, the boss fires them if they have at least two bad notes.
+Follow the red star around the office. Pull two dirty tricks on each coworker, take the evidence to the boss, then stamp **FIRED**.
 
-Keep your job for 24 weeks and get at least 12 coworkers fired. If Boss, Team or Work drops to 0, or HR risk reaches 100, you’re fired too.
+Tap or click the floor to walk. Select the red star to go straight to your next task. On a keyboard, move with **WASD** or the **arrow keys** and press **E** to interact.
+
+Play in English or Persian on your phone or computer. Your progress saves in this browser.
