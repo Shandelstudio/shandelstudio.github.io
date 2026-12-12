@@ -148,6 +148,59 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 }
 @media(max-width:370px){#homeActions button{font-size:16px}#roster{padding:6px}}
 @media(max-height:440px){#roster{top:auto;bottom:12px;left:10px;right:auto;max-width:85px;font-size:12px}#roster svg{display:none}#homeActions.solo .primary{padding-block:5px 10px;font-size:23px;min-width:134px}#brief,#brief:lang(fa){width:calc(100% - 142px);left:auto;right:12px;transform:none}}
+#statusBar{position:absolute;top:calc(var(--top) + 57px);right:var(--gap);display:flex;align-items:center;gap:7px;direction:ltr}
+#statusBar button{position:static;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0 10px;background:var(--ink);color:var(--paper);border:2px solid var(--paper);box-shadow:1px 2px var(--ink);border-radius:8px;font-size:16px;font-weight:900;line-height:1.1;white-space:nowrap}
+#statusBar .symbol{display:block;flex:none;width:21px;height:21px}
+#statusBar .full{background:#ad2f22;color:#fff5d3}
+#statusBar .tracked{box-shadow:0 0 0 3px var(--sun),0 0 0 5px var(--ink)}
+#floorName:lang(fa){direction:rtl}
+#game.home #statusBar{display:none}
+#game.home #sound.listen{background:#ffca57}
+#game.home #sound.listen svg{animation:listen 2.6s ease-in-out infinite}
+@keyframes listen{0%,15%,100%{transform:rotate(0)}4%,12%{transform:rotate(-11deg)}8%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#game.home #sound.listen svg{animation:none}}
+#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+#board h3{grid-column:1/-1;padding:4px 12px;border-radius:4px;font-size:16px;color:var(--paper);margin:1px 0 0;text-align:start}
+#board .badge{border-radius:5px;border:2px solid var(--ink);background:#fff6db;box-shadow:1px 2px var(--ink);font-size:16px;line-height:1.45;font-weight:900;overflow:hidden}
+#board .badge canvas{display:block;width:100%;height:clamp(39px,8.5vh,76px);object-fit:contain;background:#b0c7aa}
+#board [aria-pressed=true]{border-color:var(--red);background:var(--sun);box-shadow:0 0 0 1px var(--red)}
+#board [aria-pressed=true] canvas{background:#ffc648}
+#board :disabled,#actions :disabled{cursor:default;opacity:.68}
+#panel[data-kind=staff]{max-width:510px}
+#panel[data-kind=staff] #sub{margin:6px auto;font-size:16px}
+#panel[data-kind=lift] #actions,#panel[data-kind=tray] #actions{display:grid;gap:9px}
+#panel[data-kind=lift] #actions button{font-size:17px;min-height:40px;padding:8px 10px}
+#panel[data-kind=lift] #art{max-width:370px;margin:auto}
+#panel[data-kind=incident] #art{cursor:pointer}
+#panel[data-kind=interview] #actions{display:grid;gap:10px;width:100%}
+#panel[data-kind=interview] #actions button{font-size:clamp(16px,1.7vw,19px);text-align:start;text-wrap:pretty;padding:10px 14px;border-inline-start:9px solid var(--red)}
+#panel[data-kind=interview] #actions button:hover{background:#ffdb85}
+#panel[data-kind=interview] #art{cursor:default;max-width:465px;margin:auto}
+#panel[data-kind=interview] #sub{font-weight:840}
+#panel[data-kind=duty] #art{cursor:pointer}
+#panel[data-kind=rules] #art,#panel[data-kind=loss] #art,#panel[data-kind=lift] #art{cursor:default}
+#warningNote{padding:6px 9px;background:#ffe0ae;border:2px solid var(--rust);border-radius:6px;color:#802819;font-size:16px;font-weight:900;margin:10px auto 2px}
+#panel[data-kind=loss]{background:#f9ddad}
+#panel[data-kind=tray] #sub,#panel[data-kind=rules] #sub{white-space:pre-line}
+#panel[data-kind=tray] #actions,#panel[data-kind=rules] #actions{margin-top:12px}
+@media(max-width:740px),(max-height:540px){
+  #statusBar{top:calc(var(--top) + 50px);gap:5px}
+  #statusBar button{padding:0 7px;font-size:14px;min-height:34px;height:35px;gap:4px}
+  #statusBar .symbol{width:17px;height:17px}
+  #board .badge,#board h3{font-size:14px}
+}
+@media(max-width:490px){
+  #statusBar{inset-inline:10px;justify-content:space-between;gap:5px}
+  #statusBar button{font-size:clamp(12px,3.7vw,16px);padding:0 4px;flex:auto}
+  #statusBar .symbol{width:16px;height:16px}
+}
+@media(max-height:440px){
+  #brief,#brief:lang(fa){width:91vw;left:50%;right:auto;transform:translateX(-50%)}
+  #statusBar{top:var(--top);right:calc(var(--gap) + 170px)}
+  #statusBar button{padding:0 5px;font-size:13px}
+  #statusBar .symbol{width:14px;height:14px}
+}
+@media(max-height:440px) and (max-width:655px){#statusBar{top:calc(var(--top) + 45px);right:var(--gap)}}
 </style>
 </head>
 <body>
@@ -155,7 +208,12 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <canvas id="office" aria-label="Office"></canvas>
 <img id="logo" alt="Fire Them!" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDkzIiBoZWlnaHQ9IjE2OCIgdmlld0JveD0iMCAwIDQ5MyAxNjgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRmlyZSBUaGVtISIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbC1ydWxlPSJldmVub2RkIj4KICA8ZGVmcz4KICAgIDxwYXRoIGlkPSJib3dsIiBkPSJNNDQgNjkgTDQ4IDc2IFEzMiA5OSAxMSA5MSBDLTggODIgMCA0NSAyNCA0MCBDNTAgMzMgNTIgNjggMTcgNzIgUTIyIDg5IDQ0IDY5WiIvPgogICAgPHBhdGggaWQ9ImNvdW50ZXIiIGQ9Ik0xNiA2NCBDMTYgNTYgMjEgNDcgMjcgNDcgQzM2IDQ3IDMwIDU5IDE2IDY0WiIvPgogICAgPGcgaWQ9ImxldHRlcnMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwIDQyKSByb3RhdGUoLTQuOCkgc2tld1goLTEwKSBzY2FsZSguODk5IDEpIj4KICAgICAgPCEtLSBGaXJlIC0tPgogICAgICA8cGF0aCBkPSJNMCAzMCBDNSAxMSAxMSA2IDI3IDYgUTY0IDQgODIgMSBRNzggMTcgNjQgMTkgTDQ3IDIzIEw0NSA0MyBMNTUgNDAgUTUzIDU2IDQzIDU3IEwzOSA4OCBRMzcgOTcgMTcgOTkgTDIwIDYwIEw2IDYxIFE5IDQ3IDIxIDQ2IEwyMyAyNiBRMTEgMjYgMCAzMFoiLz4KICAgICAgPHBhdGggZD0iTTY2IDUyIFE3NiA1MSA4NSA0OCBMODIgNzcgUTgxIDg0IDg4IDc3IEw4NyA4NyBDNzYgMTAyIDU4IDk4IDYyIDc4WiBNNjggMzQgQzcwIDIxIDkyIDIwIDg4IDM0IEM4NSA0NiA2NSA0OSA2OCAzNFoiLz4KICAgICAgPHBhdGggZD0iTTk0IDk0IEw5OCA0NiBRMTA2IDQ2IDExNSA0MCBMMTE0IDUzIFExMjYgMzMgMTMyIDQxIEMxMzYgNDUgMTMwIDU3IDEyNyA2MSBRMTI1IDU1IDEyMiA1NyBRMTE4IDU4IDExNSA3MCBMMTEzIDkyIFExMDUgOTEgOTQgOTRaIi8+CiAgICAgIDx1c2UgeGxpbms6aHJlZj0iI2Jvd2wiIHg9IjEzNyIvPgogICAgICA8IS0tIFRoZW0hIC0tPgogICAgICA8cGF0aCBkPSJNMTk5IDM1IEMyMDEgMTYgMjExIDEwIDIzMyAxMCBRMjcwIDEwIDMwNSA0IFEyOTkgMjIgMjg3IDIzIEwyNTUgMjcgTDI1MSA4NSBRMjQ4IDk1IDIyOSA5NiBMMjMwIDI5IFEyMDkgMjkgMTk5IDM1WiIvPgogICAgICA8cGF0aCBkPSJNMjYxIDk0IEwyNjYgMzUgUTI3NSAzNSAyODYgMzEgTDI4MyA1MiBRMjkxIDM4IDMwNiA0MCBDMzI2IDQxIDMwNCA4MSAzMTQgNzggTDMxOSA3NSBMMzE4IDg1IEMzMTIgOTQgMzAyIDk3IDI5NSA5MCBRMjg5IDg1IDI5NiA2MCBDMjk4IDQ5IDI4MyA2NSAyODIgNzIgTDI4MCA5MSBRMjcyIDkxIDI2MSA5NFoiLz4KICAgICAgPHVzZSB4bGluazpocmVmPSIjYm93bCIgeD0iMzI1Ii8+CiAgICAgIDxwYXRoIGQ9Ik0zODAgOTQgTDM4MyA0NSBRMzkxIDQ1IDQwMSA0MCBMNDAwIDUzIEM0MDcgMzkgNDI3IDMzIDQyOSA1MSBDNDM5IDM1IDQ2MiAzNSA0NTggNTIgUTQ1MSA4NiA0NTcgNzggTDQ2NCA3MSBMNDYzIDgyIEM0NjAgOTQgNDM5IDEwMCA0MzYgODYgUTQzNCA4MiA0MzggNjIgQzQ0MyA0NSA0MjcgNjEgNDI3IDcyIEw0MjUgOTEgUTQxMyA5MSA0MDYgOTQgTDQwOSA2MSBDNDExIDQ2IDQwMCA2MiA0MDAgNzMgTDM5OSA5MSBRMzkwIDkxIDM4MCA5NFoiLz4KICAgICAgPHBhdGggZD0iTTQ3NiA2NCBMNDgyIDkgTDUxMiA1IEw0OTIgNjAgWiBNNDcyIDg1IEM0NzMgNjkgNTAwIDY1IDQ5NSA4NCBDNDkyIDk1IDQ3MSAxMDAgNDcyIDg1WiIvPgogICAgICA8cGF0aCBkPSJNNDIgMTE0IFE2NyA5OSAxMzcgMTAxIFEzMzkgMTA3IDQ3MyAxMDAgUTM5MyAxMTggMTkwIDExNyBRODIgMTE1IDQyIDExNFoiLz4KICAgIDwvZz4KICA8L2RlZnM+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgeD0iMiIgeT0iNSIgZmlsbD0iIzE2MmUzMCIgc3Ryb2tlPSIjMTYyZTMwIiBzdHJva2Utd2lkdGg9IjE0Ii8+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgZmlsbD0iIzE2MmUzMCIgc3Ryb2tlPSIjMTYyZTMwIiBzdHJva2Utd2lkdGg9IjEzIi8+CiAgPHVzZSB4bGluazpocmVmPSIjbGV0dGVycyIgZmlsbD0iI2ZmZWRjNCIgc3Ryb2tlPSIjZmZlZGM0IiBzdHJva2Utd2lkdGg9IjgiLz4KICA8dXNlIHhsaW5rOmhyZWY9IiNsZXR0ZXJzIiBmaWxsPSIjY2Q0MDJhIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgNDIpIHJvdGF0ZSgtNC44KSBza2V3WCgtMTApIHNjYWxlKC44OTkgMSkiPgogICAgPHVzZSB4bGluazpocmVmPSIjY291bnRlciIgeD0iMTM3IiBmaWxsPSIjZmZlZGM0Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNjb3VudGVyIiB4PSIzMjUiIGZpbGw9IiNmZmVkYzQiLz4KICAgIDxwYXRoIGZpbGw9IiMxNjJlMzAiIHN0cm9rZT0iIzE2MmUzMCIgc3Ryb2tlLXdpZHRoPSIxLjQiIGQ9Ik0xMzQgMTggUTE1NCAxNyAxNTUgLTkgUTE1NiAxNiAxNzUgMTYgUTE1NSAxNyAxNTUgMzIgUTE1NCAxOCAxMzQgMThaIi8+CiAgICA8cGF0aCBmaWxsPSIjZWRhOTM1IiBzdHJva2U9IiNlZGE5MzUiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTk5IDIwIFExMTIgMTkgMTEzIDYgUTExNSAxOCAxMjYgMTggUTExNCAyMCAxMTQgMzIgUTExMiAyMCA5OSAyMFoiLz4KICAgIDxwYXRoIGZpbGw9IiNlZGE5MzUiIHN0cm9rZT0iI2VkYTkzNSIgc3Ryb2tlLXdpZHRoPSIxLjMiIGQ9Ik0zMzIgMTcgUTM1MSAxNSAzNTcgLTQgUTM1NCAxNSAzNzUgMTQgUTM1NSAxNyAzNTIgMzEgUTM1MSAxNSAzMzIgMTdaIi8+CiAgICA8cGF0aCBmaWxsPSIjMTYyZTMwIiBzdHJva2U9IiMxNjJlMzAiIHN0cm9rZS13aWR0aD0iMS4yIiBkPSJNNTAzIDk3IFE1MTYgOTUgNTE5IDc5IFE1MTkgOTIgNTM1IDk0IFE1MTggOTYgNTE4IDExMiBRNTE2IDk3IDUwMyA5N1oiLz4KICAgIDxwYXRoIGZpbGw9IiNlZGE5MzUiIGQ9Ik0xNjQgMTEzIFEzNDkgMTEyIDQ0MSAxMDQgUTM4MyAxMTYgMTY0IDExM1oiLz4KICAgIDxwYXRoIGZpbGw9IiNmZmQyOGMiIGQ9Ik04IDIxIFExNCAxMSAyNyAxMCBMNjIgNyBRMTQgMTIgOCAyMVogTTIwOSAyMyBRMjEyIDE1IDIzNiAxNCBMMjc3IDEyIFEyMjYgMTUgMjA5IDIzWiBNNDg1IDEzIEw0ODggMTIgTDQ4MSA1MloiLz4KICA8L2c+Cjwvc3ZnPgo=">
 <div id="homeActions"><button class="primary" id="play">Play</button><button class="secondary" id="over" hidden>Start over</button></div>
-<button id="roster" hidden><svg viewBox="0 0 26 24" class="symbol"><path d="M2 4h22v17H2Z M6 16q3-6 6 0 M15 10h5M15 14h5"/><circle cx="9" cy="10" r="2"/></svg><span id="count"></span></button>
+<nav id="statusBar" hidden>
+<button id="floorBtn"><svg class="symbol" viewBox="0 0 24 24"><path d="m3 10 6-6 6 6m-6-5v14m0-5 6 6 6-6m-6-9v14"/></svg><span id="floorName"></span></button>
+<button id="roster"><svg viewBox="0 0 26 24" class="symbol"><path d="M2 4h22v17H2Z M6 16q3-6 6 0 M15 10h5M15 14h5"/><circle cx="9" cy="10" r="2"/></svg><span id="count"></span></button>
+<button id="backlog"><svg class="symbol" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5v8H3zM5 13V6h12v7M9 3h11v10M8 10h6"/></svg><span id="load"></span></button>
+<button id="cautions"><svg class="symbol" viewBox="0 0 24 24"><path d="M12 2 1 21h22ZM12 9v5m0 3v.5"/></svg><span id="flags"></span></button>
+</nav>
 <div id="tools">
 <button class="tool" id="language">فارسی</button>
 <button class="tool" id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="soundWave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
@@ -171,7 +229,8 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
 <button class="tool" id="close">×</button><h1 id="heading"></h1>
 <p id="sub"></p><canvas id="art" width="1120" height="564"></canvas>
-<div id="wordButtons" hidden></div><div id="note" role="status" hidden></div>
+<div id="board" hidden></div><div id="wordButtons" hidden></div><div id="note" role="status" hidden></div>
+<div id="warningNote" role="status" hidden></div>
 <div id="actions"></div>
 </section></div>
 <canvas id="party" hidden></canvas>
@@ -388,7 +447,9 @@ const [adPerson,adBust] = (()=>{
     hank: ['mahogany',ochre,'#913f28',red,black,teal,'coveralls'],
     rose: ['umber','#df5747',burg,cyan, plum,'#733039','skirt'],
     ed:   ['apricot','#a0c5af',shade,burg,dust,silver,'uniform'],
-    vera: ['copper',violet,plum,gold, silver,white,'skirt']
+    vera: ['copper',violet,plum,gold, silver,white,'skirt'],
+    hr: ['mahogany','#abd6be',teal,burg,'#5d2426','#b54831','skirt'],
+    director: ['copper','#714666',plum,'#f57336',white,silver,'suit']
   };
   const faces={
     gus:  'M-43 33 L34 29 L40 48 Q61 82 41 105 L13 114 Q-27 113 -39 86 Z',
@@ -400,7 +461,9 @@ const [adPerson,adBust] = (()=>{
     hank: 'M-38 41 L22 19 L42 41 L38 66 L44 90 L34 108 L5 114 L-25 103 L-35 74 Z',
     rose: 'M-40 42 L16 24 L37 36 L38 57 Q53 95 13 112 Q-18 108 -31 82 Z',
     ed:   'M-41 35 Q-7 -17 36 23 L40 44 L36 63 Q58 83 30 105 Q19 121 -17 105 Q-38 93 -40 71 Z',
-    vera: 'M-35 36 L8 18 L34 33 L37 54 L33 68 L39 77 L21 111 L-2 104 L-28 73 Z'
+    vera: 'M-35 36 L8 18 L34 33 L37 54 L33 68 L39 77 L21 111 L-2 104 L-28 73 Z',
+    hr: 'M-38 42 L-1 19 L30 30 L37 56 Q56 76 36 94 L21 108 L0 104 L-28 85 Z',
+    director:'M-37 30 L19 13 L36 28 L38 54 L29 76 L38 86 L24 113 L-5 103 L-30 73 Z'
   };
   const paths=new Map();
   function render(c,id,t,pose,bust,grin=false){
@@ -431,7 +494,22 @@ const [adPerson,adBust] = (()=>{
       if(w){c.lineWidth=w;c.strokeStyle=col;c.stroke()}
     }
     function hairstyle(){
-      if(id==='gus'){
+      if(id==='hr'){
+        // A high lacquered roll with a pearl comb.
+        p('M-42 64 Q-63 48 -54 29 Q-53 10 -35 12 Q-25 -1 5 5 Q31 -1 43 17 Q57 37 38 42 Q19 46 7 30 Q-2 48 -21 52 L-22 65 L-29 61 Z',hair,3.8);
+        p('M-50 38 Q-49 8 -16 14 Q6 0 35 14 Q22 13 8 18 Q22 18 32 29 Q7 25 2 21 Q-10 36 -38 36 Q-15 28 -9 18 Q-32 17 -50 38 Z',glint);
+        p('M-48 43 Q-19 45 5 27 Q0 42 -25 49 L-22 64 L-34 61 Z M16 32 Q42 42 43 23 Q53 44 25 40Z',plum);
+        s('M-23 15 L-9 13 M17 11 Q31 8 39 22 M-32 31 L-17 23',2,rose);
+        for(let j=0;j<4;j++)e(-45+j*3,38+j*5,3.4,3.4,milk,1.2);
+      }else if(id==='director'){
+        // Swept white quiff and a pencil tucked behind one ear.
+        p('M-42 69 L-52 53 L-48 55 Q-67 28 -32 21 L-44 13 Q-18 18 14 6 Q41 -4 53 7 Q60 2 64 2 Q61 31 31 35 L11 29 L18 26 L-24 37 L-19 70 L-30 63 Z',hair,3.5);
+        p('M-45 49 Q-54 29 -24 29 L-12 24 Q-4 26 24 14 L14 21 Q42 22 59 9 Q49 31 27 30 L14 26 L24 23 L-28 36 L-25 53Z',glint);
+        s('M-37 36 L-40 52 M-29 30 Q-18 22 -2 23 M20 12 Q37 3 47 10',1.7,dust);
+        p('M-36 66 L-64 39 L-66 30 L-58 34 L-31 60Z',gold,2.4);
+        p('M-66 30 L-61 32 L-65 36Z',ink);
+        s('M-57 40 L-42 56',1.7,burnt);
+      }else if(id==='gus'){
         p('M-42 73 Q-57 64 -54 35 L-23 29 L-27 66 L-35 59 Z',hair,3);
         p('M-32 53 L-31 37 L-45 41 L-41 49 L-34 42 Z',glint);
         p('M-55 40 L-59 25 Q-34 -3 -7 4 Q28 5 37 23 L43 33 L-15 39 L-42 47Z',teal,3.3);
@@ -501,6 +579,10 @@ const [adPerson,adBust] = (()=>{
       }
     }
     function hairBehind(){
+      if(id==='hr'){
+        p('M-43 32 Q-60 50 -54 73 L-62 78 Q-44 95 -22 89 L21 82 L48 75 L42 37 Z',hair,3.3);
+        s('M-47 47 Q-50 71 -56 76 M-44 57 Q-44 74 -48 79',2.4,glint);
+      }
       if(id==='maya'){
         p('M-32 95 Q-67 95 -50 78 Q-68 54 -47 43 Q-50 13 -15 12 L24 17 Q58 14 44 61 Q63 85 38 89 Q43 107 18 107Z',hair,3);
         p('M-42 80 Q-51 89 -57 83 Q-51 95 -38 89Z M35 86 Q44 93 47 82 Q42 86 39 76',glint);
@@ -533,6 +615,10 @@ const [adPerson,adBust] = (()=>{
       c.restore();
       hairstyle();
       ear(-32,68,.91);
+      if(id==='hr'){
+        e(-32,79,4,4,gold,1.6);
+        p('M-32 82 Q-19 98 -31 98 Q-43 98 -32 82Z',milk,2);
+      }
       if(id==='ivy')p('M-31 77 L-24 90 L-30 101 L-39 90 Z',gold,2.3);
       if(id==='vera'){e(-31,80,6,6,gold,1.8);e(-32,79,2.8,2.8,milk)}
       if(id==='maya')e(-32,80,4.7,4.7,milk,1.8);
@@ -545,11 +631,11 @@ const [adPerson,adBust] = (()=>{
         p('M-14 -3 L-6 -9 L8 -7 L11 4 L3 11 L-11 8 Z',cheek);
         if(panic)shock(-1,.5,10.4,10.3,x>0?-1:1);
         else if(blink&&!grin)s('M-12 0 Q-3 4 9 1',2.6);
-        else if(id==='vera'||id==='ivy'){
+        else if(id==='vera'||id==='ivy'||id==='hr'){
           p('M-15 -4 Q1 -1 10 0 Q-3 13 -15 -4 Z',white,1.9);
           e(x<0?4:-3,2,3.4,3.4,ink);
           p('M-19 -10 L-9 -5 L-12 -10 L11 1 L-11 -2Z',ink);
-        }else if(id==='frank'||id==='hank'||id==='gus'){
+        }else if(id==='frank'||id==='hank'||id==='gus'||id==='director'){
           p('M-11 -1 Q-1 -5 10 -1 Q9 6 0 6 Q-7 6 -11 -1Z',white,1.9);
           e(x<0?3:-2,1,3.8,4.2,ink);
           s('M-13 -2 Q-2 -6 10 -1',2.4);
@@ -565,7 +651,18 @@ const [adPerson,adBust] = (()=>{
         else p('M-16 -12 L-3 -16 L11 -11 L10 -6 L-7 -11Z',ink,1.2);
         c.restore();
       }
-      if(id==='maya'){
+      if(id==='hr'){
+        p('M-28 44 L12 49 Q18 68 1 69 Q-20 69 -28 44 Z M17 49 L50 39 Q48 65 32 66 Q17 68 17 49Z','#fff6d62c',4.6,burg);
+        s('M-28 44 L12 49 L18 49 L50 39',3.2,red);
+        s('M-23 52 L-32 56 M12 54 L17 54',4,burg);
+        s('M-18 50 L-13 51 M-14 54 L-9 54 M39 47 L44 45',2,white);
+        e(-24,47,1.9,1.9,gold);e(46,44,1.9,1.9,gold);
+      }else if(id==='director'){
+        s('M-31 58 L-21 53 M14 53 L17 53',5.2,ink);
+        e(-4,55,17,17,'#15556787',4.7);
+        e(31,53,14.5,16,'#15556787',4.7);
+        s('M-16 51 L-9 44 M-15 57 L-6 47 M28 48 L33 42 M31 50 L37 43',2.2,white);
+      }else if(id==='maya'){
         s('M-26 59 L-17 53 M12 56 L17 56',4,teal);
         e(-3,56,15,15,'#fffddc16',4.4,teal);
         e(30,54,12,14,'#fffddc18',4.4,teal);
@@ -587,6 +684,11 @@ const [adPerson,adBust] = (()=>{
         p('M12 53 Q18 51 27 63 Q41 67 35 76 Q20 82 10 73 L9 69',cheek,2.4);
         e(26,69,5,2,skin);
         s('M9 74 L17 76 M-22 68 L-16 71',1.3,deep);
+      }else if(id==='director'){
+        p('M15 56 L33 72 L12 76 L8 72',base,2.4);
+        p('M-7 81 Q4 69 18 77 Q31 70 44 79 L22 82 L18 80 L10 82Z',white,2);
+        p('M-25 65 L-9 91 L13 99 L37 91 L26 112 L29 124 L11 118 L-12 105 Z',hair,3);
+        p('M-19 81 L3 103 L15 106 L28 100 L20 108 L24 118 L3 111Z',glint);
       }else if(skirt){
         p('M14 57 L23 72 L13 76 L9 73',base,1.9);
         p('M11 71 L20 71 L14 75 Z',low);
@@ -609,7 +711,14 @@ const [adPerson,adBust] = (()=>{
         s('M-6 -4 L-5 1 M3 -4 L4 1 M11 -5 L11 0',.9,peach);
         c.restore();
       }
-      else if(id==='frank'){
+      else if(id==='hr'){
+        p('M-5 82 L8 84 L13 82 L18 84 L31 80 Q24 97 10 93Z',burg,1.8,deep);
+        s('M-1 84 Q15 89 28 82',2.4,milk);
+        e(35,77,1.9,2,deep);
+      }else if(id==='director'){
+        s('M-2 84 Q16 94 32 83 M-4 88 L1 83',2.7,ink);
+        s('M4 92 L15 93',1.4,deep);
+      }else if(id==='frank'){
         p('M-9 77 Q12 83 41 76 L29 92 Q14 102 3 91Z',ink,2.5);
         p('M-4 80 Q17 84 38 78 L32 86 Q15 91 2 86Z',white);
         p('M12 92 Q19 88 25 92 Q19 97 12 92Z',red);
@@ -806,7 +915,15 @@ const [adPerson,adBust] = (()=>{
       if(skirt){
         p('M-19 115 L-51 133 L-53 160 L-28 204 L-38 220 Q10 236 44 222 L35 204 Q73 166 42 130 L21 113 Z',coat,5.5);
         p('M-49 137 L-29 148 L-17 198 L-26 210 L37 217 L18 227 L-34 219 L-25 202 Z',lining);
-        if(id==='ivy'){
+        if(id==='hr'){
+          p('M-23 113 L16 171 L40 126 L19 112 L8 124 L-10 111Z',accent,3);
+          p('M-19 113 L-42 133 L-25 139 L-36 146 L18 182 Z M32 119 L18 174 L48 140 L37 139 L45 131Z',milk,3);
+          for(let j=0;j<7;j++)e(-14+j*6,121+Math.sin(j*.5)*9,3.8,3.8,white,1.3);
+          p('M-27 161 L-4 158 L-2 186 L-26 189Z',milk,2.5);
+          p('M-28 162 L-5 158 L-4 167 L-27 170Z',burg,1.4);
+          s('M-21 174 L-11 173 M-21 180 L-7 178',2,ink);
+          s('M-27 201 L34 201',3.4,teal);
+        }else if(id==='ivy'){
           p('M-22 105 L24 110 L27 130 L-18 143 L-28 136Z',ink,3);
           s('M-14 154 L31 143 M-9 168 L44 157 M-4 184 L44 174 M0 200 L38 190',6,cyan);
           p('M-24 119 L28 119 L16 144 L-9 144 L-50 161 L-46 146 L-60 142 L-26 134Z',accent,3);
@@ -838,6 +955,18 @@ const [adPerson,adBust] = (()=>{
         p('M-30 201 L39 201 L42 215 L-34 215Z',ink,2);
         p('M1 201 L26 201 L26 215 L1 215 Z',gold,2);
         p('M7 205 L23 205 L23 211 L7 211 Z',ink);
+        return;
+      }
+      if(id==='director'){
+        p('M-30 116 L-63 131 L-45 205 L-62 285 L-2 290 L11 273 L23 284 L54 275 L44 204 L58 131 L31 117Z',coat,5);
+        p('M-59 136 L-34 177 L-36 238 L-23 268 L7 270 L-5 287 L-58 281 L-42 199Z',lining);
+        p('M-20 113 L13 98 L28 119 L37 145 L10 246 L-30 154 Z',ink,3);
+        p('M-29 114 L-54 137 L-30 141 L-43 154 L10 245Z M31 114 L10 244 L55 151 L42 143 L56 135Z','#a16a82',3);
+        p('M-24 106 Q6 126 31 110 L40 134 L19 146 L39 218 L22 205 L9 227 L4 149 L-25 129 Z',accent,3.3);
+        p('M-18 118 Q4 137 34 119 L18 136 L-6 132Z M9 148 L17 149 L24 196Z',burg);
+        s('M-21 113 Q-2 123 10 119 M12 143 L15 147 M14 162 L16 188',2.2,gold);
+        s('M-42 222 L-9 226 M10 243 L10 265',3);
+        for(const y of [242,258])e(5,y,3.9,3.9,gold,1.6);
         return;
       }
       if(id==='frank'){
@@ -1246,12 +1375,71 @@ function adProp(c,id,x,y,t=0,flip=1) {
       }
     });
   }
+  function personnelDesk(h){
+    // In-tray of personnel folders, alternating covers and tab positions.
+    for(let j=0;j<4;j++){
+      const z=h+j*7,u=-84+(j%2)*4;
+      block(u,-21,z,44,46,6,H,T,j===3?Y:j===1?R:M,1.6);
+      top(u+3+j*8,24,z+6,11,5,j===3?Y:j===1?R:M,K,1.3);
+    }
+    writing(-77,-15,h+29,26,32);
+    block(-19,-15,h+2,37,39,2,H,T,H,1);
+    face(-19,23,h+3,37,2,P,K,1);
+    line([[-13,-7,h+4],[9,-7,h+4]],K,1.8);
+    for(const i of [0,4,8])line([[-13,i,h+4],[8,i,h+4]],S,1.2);
+    line([[-9,3,h+5],[7,19,h+5]],R,3.5);
+    line([[7,3,h+5],[-9,19,h+5]],R,3.5);
+    // Oversized red rubber stamp.
+    block(16,7,h+1,25,18,6,D,K,W);
+    local(28,16,h+7,()=>{
+      path([[-8,0],[-4,-9],[-12,-16,-11,-23,0,-24],[12,-23,12,-14,5,-9],[7,0]],R,K,2.3);
+      path([[-5,-17],[-3,-23,5,-20]],null,pink,2);
+      oval(0,0,8,3,G,K,1.2);
+    });
+  }
+  function artDesk(h){
+    // Paint pot, four brushes, poster sketches and loose colour swatches.
+    local(-67,-14,h,()=>{
+      oval(0,0,18,6,D,null);
+      path([[-13,-26],[13,-26],[10,0],[2,5,-6,4,-10,0]],G);
+      oval(0,-26,13,4,K);
+      for(let i=0;i<4;i++){
+        const x=i*12-18,y=-53-[0,12,4,7][i];
+        path([[i*4-7,-24],[x,y]],null,K,4);
+        path([[i*4-7,-24],[x,y]],null,[T,pink,M,Y][i],1.9);
+        path([[x,y],[x-6,y-5],[x-5,y-12],[x+4,y-12],[x+4,y-4]],i%2?R:M,K,1.6);
+        path([[x-3,y-4],[x+3,y-4]],null,P,2);
+      }
+      path([[-9,-20],[-7,-7]],null,Y,3);
+    });
+    top(-36,-19,h+1,66,43,H,K,1.4);
+    for(let i=0;i<5;i++)top(-35+i*10,11,h+2,9,10,[K,M,R,G,'#6b3f62'][i],K,1.2);
+    top(-29,-15,h+2,28,21,'#274457',K,1.3);
+    dot(-13,-6,h+3,6,R,K,1);
+    line([[6,-12,h+3],[23,-12,h+3]],K,2.8);
+    line([[6,-7,h+3],[18,-7,h+3]],S,1.7);
+    line([[6,-2,h+3],[22,-2,h+3]],S,1.7);
+    line([[23,7,h+4],[38,30,h+4]],K,4);
+    line([[23,7,h+4],[36,27,h+4]],Y,2);
+  }
   function desk(executive){
     const a=executive?92:78,b=executive?44:39,h=executive?67:63;
+    const office=executive&&typeof floorIndex!=='undefined'?floorIndex:0;
+    const front=[W,'#76a696','#336174'][office],sideColour=[D,S,'#354154'][office];
+    const drawer=[A,'#aac3a7','#518890'][office],trim=[B,H,G][office];
     shadow(2*a-10,2*b-9);
     for(const i of [-1,1])for(const j of [-1,1])spindle(i*(a-12),j*(b-10),0,16,i*3,j*3);
-    block(-a+7,-b+6,executive?9:32,a*2-14,b*2-17,executive?50:24,W,D,A);
-    if(executive){
+    block(-a+7,-b+6,executive?9:32,a*2-14,b*2-17,executive?50:24,front,sideColour,drawer);
+    if(office){
+      face(-51,b-11,14,102,36,sideColour,K,1.7);
+      face(-47,b-11,18,94,28,office===1?'#87394d':'#1e3943',trim,1.3);
+      local(0,b-11,31,()=>{
+        c.transform(1,.42,0,1,0,0);c.fillStyle=P;
+        c.textAlign='center';c.textBaseline='middle';c.direction='ltr';
+        c.font='950 19px Ad,sans-serif';c.fillText(office===1?'HR':'STUDIO',0,0,82);
+        if(office===1){shine(-31,0,7,Y);shine(31,0,7,Y)}
+      });
+    }else if(executive){
       face(-51,b-11,14,102,36,E,K,1.7);face(-48,b-11,17,96,30,W,D,1.5);
       grain(-45,b-11,20,27,E);grain(17,b-11,41,26,E);
       for(let u=-20;u<=20;u+=20)shape([[u,b-11,42],[u+7,b-11,32],[u,b-11,22],[u-7,b-11,32]],u?T:Y,D,1.4);
@@ -1259,27 +1447,31 @@ function adProp(c,id,x,y,t=0,flip=1) {
       handle(-7,b-10,44,14);
     }
     for(const u of [-a+6,a-39]){
-      block(u,-b+4,11,33,2*b-8,h-19,W,D,B);
+      block(u,-b+4,11,33,2*b-8,h-19,front,sideColour,trim);
       for(let i=0;i<2;i++){
         const z=13+i*21;
-        face(u+1,b-3,z,31,20,A,K,1.6);
-        line([[u+3,b-3,z+18],[u+29,b-3,z+18]],B,1.6);
+        face(u+1,b-3,z,31,20,drawer,K,1.6);
+        line([[u+3,b-3,z+18],[u+29,b-3,z+18]],trim,1.6);
         handle(u+11,b-3,z+10);
       }
       dot(u+17,b-3,h-13,1.55,K);
-      side(u+33,-b+9,15,2*b-18,h-28,'#7b3a2d',D,1);
+      side(u+33,-b+9,15,2*b-18,h-28,office?front:'#7b3a2d',sideColour,1);
     }
-    block(-a,-b,h-8,a*2,b*2,8,W,D,B,2.4);
+    block(-a,-b,h-8,a*2,b*2,8,front,sideColour,trim,2.4);
     line([[-a+2,b,h-2],[a-2,b,h-2]],Y,1.8);
-    top(-a+4,-b+4,h,2*a-8,2*b-8,executive?A:'#e6a362',W,1.3);
-    for(const i of [0,1,2])line([[-a+8,23+i*3,h],[-a+32+i*3,23+i*3,h]],A,1.3);
+    top(-a+4,-b+4,h,2*a-8,2*b-8,executive?[A,'#c7d9b7','#619ca4'][office]:'#e6a362',front,1.3);
+    for(const i of [0,1,2])line([[-a+8,23+i*3,h],[-a+32+i*3,23+i*3,h]],drawer,1.3);
     if(executive){
-      top(-44,-29,h,85,58,S,K,2);
+      top(-44,-29,h,85,58,office===1?'#ab5963':S,K,2);
       top(-41,-26,h,79,52,null,T,1.2);
-      lamp(-64,-14,h);
-      writing(-16,-15,h+2,27,37,true);
-      line([[19,-8,h+3],[25,15,h+3]],K,3.5);
-      line([[19,-8,h+3],[20,-5,h+3]],Y,2.5);
+      if(office===1)personnelDesk(h);
+      else if(office===2)artDesk(h);
+      else{
+        lamp(-64,-14,h);
+        writing(-16,-15,h+2,27,37,true);
+        line([[19,-8,h+3],[25,15,h+3]],K,3.5);
+        line([[19,-8,h+3],[20,-5,h+3]],Y,2.5);
+      }
       phone(61,-8,h+1);
       face(-30,34,h,48,11,Y,K,1.8);
       line([[-23,34,h+6],[10,34,h+6]],W,2.5);
@@ -1543,29 +1735,40 @@ function pattern(c,x,y,w,h,col,step=5,dot=1.3){
   }
 }
 const size=780,wall=272;
+const officePaint=[
+  {left:'#96baa1',right:'#edd293',lower:'#50796a',wood:'#a2623f',moulding:'#b8703a',light:sky,far:'#6a9991',near:'#4e7d77',blind:'#cfad67',sign:'#ad3527'},
+  {left:'#e5c4b8',right:'#efceb5',lower:'#685364',wood:'#6e4159',moulding:'#97464d',light:'#f1c59f',far:'#b17e79',near:'#695568',blind:'#cd8e7c',sign:'#87394d'},
+  {left:'#366069',right:'#628584',lower:'#213e4d',wood:'#293446',moulding:'#357078',light:'#395671',far:'#2b455c',near:'#152f3a',blind:'#699189',sign:'#205469'}
+];
 function street(c,x,w,seed){
+  const paint=officePaint[floorIndex];
   c.save();c.translate(x,0);
   rect(c,-4,-256,w+12,173,'#18312d');
   rect(c,-2,-254,w+6,168,'#d19350',ink);
   rect(c,1,-251,w,161,cream,ink,1.6);
   c.save();c.beginPath();c.rect(6,-246,w-10,150);c.clip();
-  rect(c,0,-250,w,154,sky);
-  oval(c,w*.7,-206,36,36,'#ffe6a0');
-  for(const [cx,cy] of [[32,-182],[182,-199],[118,-218]]){
-    oval(c,cx,cy,37,5,cream);oval(c,cx+8,cy-4,17,6,cream);oval(c,cx-7,cy-3,10,5,cream);
+  rect(c,0,-250,w,154,paint.light);
+  if(floorIndex===2){
+    for(const [cx,cy] of [[30,-203],[55,-223],[116,-195],[183,-203],[99,-177],[241,-185]])shine(c,cx,cy,5,cream);
+    oval(c,w*.77,-201,19,19,cream);oval(c,w*.77+9,-207,17,17,paint.light);
+  }else{
+    oval(c,w*.7,-206,36,36,'#ffe6a0');
+    for(const [cx,cy] of [[32,-182],[182,-199],[118,-218]]){
+      oval(c,cx,cy,37,5,cream);oval(c,cx+8,cy-4,17,6,cream);oval(c,cx-7,cy-3,10,5,cream);
+    }
   }
   const R=rng(seed);
   for(let row=0;row<2;row++){
     let i=0;
     while(i<w){
       const h=Math.round(29+R()*64-row*19),b=14+Math.floor(R()*36),y=-90-h;
-      const col=row?'#4e7d77':'#6a9991';
+      const col=row?paint.near:paint.far;
       rect(c,i,y,b,h,col);
       rect(c,i+2,y-7,b*.47,8,col);
       if(R()<.5)line(c,[i+6,y,i+6,y-23],col,1.6);
       rect(c,i+2,y+2,4,h,'#fff2c44e');
       for(let j=9;j<b-4;j+=7)for(let py=y+6;py<-95;py+=11)
-        rect(c,i+j,py,4,6,R()<.4?'#e6dcad':'#1835325c');
+        rect(c,i+j,py,4,6,R()<.4?(floorIndex===2?'#ffca79':'#e6dcad'):'#1835325c');
       i+=b+1;
     }
   }
@@ -1577,12 +1780,12 @@ function street(c,x,w,seed){
   rect(c,0,-159,w,5,cream,ink,1.6);
   c.restore();
   for(let i=0;i<4;i++){
-    rect(c,-2,-252+i*10,w+6,7,'#cfad67',ink,1.7);
+    rect(c,-2,-252+i*10,w+6,7,paint.blind,ink,1.7);
     rect(c,0,-251+i*10,w+2,2,cream);
   }
   line(c,[15,-251,15,-178],ink,1.4);oval(c,15,-176,2.5,5,ink);
   rect(c,-7,-96,w+16,12,ink);
-  rect(c,-8,-98,w+16,8,'#dd9959',ink);
+  rect(c,-8,-98,w+16,8,paint.moulding,ink);
   c.restore();
 }
 function atomicClock(c,x,y){
@@ -1604,59 +1807,164 @@ function wallAd(c,x,gone=false){
   rect(c,4,4,150,161,cream,ink,2);
   c.beginPath();c.rect(8,8,142,153);c.clip();
   rect(c,8,8,142,153,sun);rays(c,77,95,172,19,'#ffe59a');
-  adBust(c,gone?'you':person.id,20,31,119,1,1,true);
-  rect(c,5,6,150,36,scarlet);
-  mark(c,['SMILE!','WORK!','TRUST!','CARE!'][chapter%4],79,25,34,cream,130);
+  adBust(c,gone||!person?'you':person.id,20,31,119,1,1,true);
+  rect(c,5,6,150,36,officePaint[floorIndex].sign);
+  mark(c,['SMILE!','TRUST!','CREATE!'][floorIndex],79,25,34,cream,130);
   rect(c,5,133,150,34,ink);
   mark(c,'IT’S COMPANY',79,141,12.6,cream,131);
   mark(c,'POLICY',79,155,15,cream,125);
   c.restore();
 }
 function door(c,open){
-  c.save();c.translate(293,0);
-  rect(c,0,-226,128,226,'#954b2d',ink,3);
-  rect(c,6,-220,116,220,open?ink:'#b96d38',ink,2);
-  if(!open){
-    rect(c,17,-204,94,99,ink);rect(c,20,-201,88,92,pale);
-    for(let i=0;i<13;i++)rect(c,21+i*7,-201,2,92,'#fff7d244');
-    rect(c,26,-174,76,31,scarlet,ink,2);
-    mark(c,'EXIT',64,-158,23,cream,63);
-    rect(c,17,-84,94,69,'#985637',ink,1.4);rect(c,20,-81,90,64,'#b56938');
-    rect(c,97,-99,11,22,sun,ink);oval(c,100,-94,7,7,sun,ink,1.8);
-  }else{rect(c,12,-211,102,207,'#284541');rect(c,70,-211,42,207,'#426455')}
+  const paint=officePaint[floorIndex];
+  c.save();c.translate(352,0);
+  // Brass lift surround, illuminated marquee and a call button on the jamb.
+  rect(c,-76,-222,152,222,ink,ink,3);
+  rect(c,-73,-219,146,218,'#c58442',ink,2);
+  for(const side of [-1,1]){
+    rect(c,side*68-3,-216,5,213,'#ffdd8e');
+    rect(c,side*63-1,-215,2,212,'#96562e');
+  }
+  rect(c,-60,-208,120,207,ink,ink,2);
+  if(open){
+    rect(c,-52,-201,105,190,'#375051');
+    rect(c,-43,-192,86,158,'#587568',ink);
+    rect(c,-32,-178,64,8,cream,ink);
+    rect(c,-47,-77,94,5,sun,ink);
+    poly(c,[-52,-11,-43,-33,43,-33,52,-11],'#c5aa7a',ink);
+    for(const x of [-58,52])rect(c,x,-204,6,198,pale,ink);
+  }else{
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      rect(c,1,-204,57,199,'#7f9e90',ink,2);
+      rect(c,5,-202,47,196,'#bdc9ae',ink,1.4);
+      poly(c,[5,-189,52,-168,52,-145,5,-172],'#fff8db80');
+      poly(c,[5,-165,52,-140,52,-132,5,-158],'#fffad980');
+      rect(c,10,-137,36,126,'#95ab9c',ink,1.5);
+      for(const x of [17,24,31,38])line(c,[x,-130,x,-19],'#e3dfb1',1.5);
+      poly(c,[2,-109,26,-82,2,-55],sun,ink,2);
+      poly(c,[3,-97,16,-82,3,-67],paint.sign,ink,1.5);
+      c.restore();
+    }
+  }
+  rect(c,-63,-5,126,6,'#e7b969',ink,1.7);
+  rect(c,-66,-253,132,42,'#fee4a2',ink,3);
+  rect(c,-61,-248,122,32,paint.sign,ink,2);
+  mark(c,'LIFT',-3,-231,25,cream,64);
+  poly(c,[-55,-225,-44,-240,-33,-225],floorIndex===2?'#c78f77':'#fff27b',ink,1);
+  poly(c,[33,-240,44,-225,55,-240],floorIndex===0?'#c78f77':'#fff27b',ink,1);
+  rect(c,80,-123,19,45,'#f3c877',ink,2.2);
+  oval(c,89,-111,5.5,5.5,cream,ink);oval(c,89,-91,5.5,5.5,scarlet,ink);
+  c.restore();
+}
+function officeSign(c){
+  const paint=officePaint[floorIndex];
+  c.save();c.translate(26,-244);
+  rect(c,5,6,204,145,'#15333361');
+  rect(c,0,0,204,145,cream,ink,3.8);
+  rect(c,6,6,192,133,paint.sign,ink,1.8);
+  for(const x of [12,192])for(const y of [12,133])oval(c,x,y,2.5,2.5,sun,ink,1);
+  const cx=102;
+  line(c,[21,41,68,41,73,47],sun,3);line(c,[131,47,136,41,183,41],sun,3);
+  line(c,[23,49,65,49],cream,1.6);line(c,[139,49,181,49],cream,1.6);
+  oval(c,cx,43,30,30,sun,ink,2.5);oval(c,cx,43,25,25,cream,ink,1.5);
+  mark(c,'0'+(floorIndex+1),cx,44,27,ink,41);
+  mark(c,['SALES','HR','STUDIO'][floorIndex],cx,98,47,cream,172);
+  mark(c,['HIT YOUR QUOTA','HUMAN RESOURCES','CREATIVE DEPT.'][floorIndex],cx,126,12,'#ffda87',156);
+  c.restore();
+}
+function archiveWall(c){
+  c.save();c.translate(438,-249);
+  rect(c,0,0,283,163,'#783749',ink,4);
+  for(let a=0;a<4;a++)for(let b=0;b<3;b++){
+    const x=5+a*69,y=6+b*51;
+    rect(c,x,y,65,48,'#a75254',ink,2);
+    rect(c,x+1,y+1,63,3,'#ea9881');
+    rect(c,x+10,y+6,45,17,'#edb871',ink,2);
+    rect(c,x+14,y+10,37,9,cream);
+    const n=a+4*b;
+    mark(c,String.fromCharCode(65+n*2)+'–'+String.fromCharCode(n===11?90:66+n*2),x+33,y+15,8.5,ink,30);
+    rect(c,x+17,y+32,31,6,ink);
+    rect(c,x+17,y+29,31,5,sun,ink,1.5);
+  }
+  rect(c,-6,159,296,8,'#e0aa72',ink,2);
+  c.restore();
+}
+function studioWall(c){
+  c.save();c.translate(438,-248);
+  rect(c,0,0,290,160,'#cb8250',ink,4);rect(c,6,6,278,148,'#cd995f',ink);
+  pattern(c,11,12,269,138,'#87522b44',6,1.1);
+  // A draft, a colour study and a client note pinned over the artwork.
+  for(const [x,y,w,h,r] of [[18,19,102,116,-.055],[139,11,118,87,.078],[133,95,113,47,-.083]]){
+    c.save();c.translate(x,y);c.rotate(r);
+    rect(c,5,6,w,h,'#192c3044');
+    rect(c,0,0,w,h,x===133?'#ffdf80':cream,ink,2);
+    if(x===18){
+      rect(c,7,9,88,97,'#1f4754');
+      oval(c,51,52,31,31,'#f6a634');
+      poly(c,[15,89,36,52,55,74,69,40,91,94],scarlet,ink);
+      shine(c,39,30,13,cream);
+      mark(c,'RADIO',52,92,17,cream,74);
+    }else if(x===139){
+      for(let i=0;i<6;i++)rect(c,9+(i%3)*34,13+Math.floor(i/3)*30,31,27,[ink,scarlet,teal,sun,'#a15b73','#9dc7bd'][i],ink,1.7);
+    }else mark(c,'TRY AGAIN',56,25,17,ink,99);
+    oval(c,w/2,5,5,5,scarlet,ink,1.6);
+    c.restore();
+  }
+  c.restore();
+}
+function executivePrint(c){
+  c.save();c.translate(616,-242);
+  rect(c,6,5,127,148,'#162e3044');rect(c,0,0,127,148,cream,ink,3);
+  rect(c,6,6,115,136,floorIndex?officePaint[floorIndex].sign:teal);
+  if(floorIndex===1){
+    mark(c,'HR',63,29,40,cream,103);
+    poly(c,[14,76,37,57,67,52,94,60,112,74,90,91,67,97,34,89],cream,ink,2);
+    oval(c,64,74,19,21,sun,ink,2.5);oval(c,64,74,10,13,ink);
+    oval(c,59,69,4,4,cream);
+    mark(c,'WE CARE',63,115,21,cream,106);
+    mark(c,'WE WATCH',63,133,12,cream,105);
+  }else if(floorIndex===2){
+    mark(c,'MAKE IT',63,25,23,cream,102);
+    mark(c,'BIGGER!',63,51,29,cream,102);
+    burst(c,63,98,37,14,sun,ink,2);oval(c,63,98,21,21,scarlet,ink);
+    shine(c,63,98,19,cream);
+  }else{
+    mark(c,'WE ARE',63,27,23,cream,103);
+    mark(c,'FAMILY',63,54,30,cream,103);
+    for(const [x,y,k] of [[33,91,.8],[93,91,.8],[63,83,1]]){
+      oval(c,x,y,14*k,15*k,sun,ink,1.6);
+      poly(c,[x-22*k,123,x-15*k,y+14*k,x+15*k,y+14*k,x+22*k,123],sun,ink,1.6);
+    }
+    mark(c,'NO EXCEPTIONS',63,134,10,cream,104);
+  }
   c.restore();
 }
 function walls(c,gone){
+  const paint=officePaint[floorIndex];
   for(const side of [-1,1]){
     c.save();c.transform(1,side*.42,0,1,side<0?-size:0,side<0?size*.42:0);
-    rect(c,0,-wall,size,wall,side<0?['#96baa1','#e7bb99','#8bb3b9','#b4bc92'][chapter%4]:['#edd293','#abc5b2','#efba8c','#dfad99'][chapter%4],ink,3);
+    rect(c,0,-wall,size,wall,side<0?paint.left:paint.right,ink,3);
     for(let i=8;i<size;i+=18)rect(c,i,-wall,3,200,side<0?'#eeedb730':'#c8915126');
-    rect(c,-1,-wall,size+2,10,'#b67040',ink,3);
-    rect(c,0,-78,size,78,side<0?'#50796a':'#a2623f',ink,2);
+    rect(c,-1,-wall,size+2,10,paint.moulding,ink,3);
+    rect(c,0,-78,size,78,side<0?paint.lower:paint.wood,ink,2);
     for(let i=4;i<size;i+=35){
       rect(c,i,-70,3,67,'#142f314d');rect(c,i+3,-70,2,67,'#f6d88a66');
     }
-    rect(c,0,-82,size,9,'#b8703a',ink);rect(c,0,-81,size,2,'#f3c67a');
+    rect(c,0,-82,size,9,paint.moulding,ink);rect(c,0,-81,size,2,'#f3c67a');
     rect(c,0,-12,size,12,'#75482f',ink);
     rect(c,-3,-wall,12,wall,ink);
     if(side<0){
-      street(c,39,174,716);
+      officeSign(c);
       wallAd(c,266,gone);
-      street(c,444,273,214);
+      if(floorIndex===1)archiveWall(c);
+      else if(floorIndex===2)studioWall(c);
+      else street(c,444,273,214);
       rect(c,762,-wall,20,wall,ink);
     }else{
       street(c,41,211,214);door(c,gone);
       atomicClock(c,524,-167);
-      c.save();c.translate(616,-242);
-      rect(c,6,5,127,148,'#162e3044');rect(c,0,0,127,148,cream,ink,3);
-      rect(c,6,6,115,136,teal);mark(c,'WE ARE',63,27,23,cream,103);
-      mark(c,'FAMILY',63,54,30,cream,103);
-      for(const [x,y,k] of [[33,91,.8],[93,91,.8],[63,83,1]]){
-        oval(c,x,y,14*k,15*k,sun,ink,1.6);
-        poly(c,[x-22*k,123,x-15*k,y+14*k,x+15*k,y+14*k,x+22*k,123],sun,ink,1.6);
-      }
-      mark(c,'NO EXCEPTIONS',63,134,10,cream,104);
-      c.restore();
+      executivePrint(c);
       rect(c,771,-wall,11,wall,ink);
     }
     c.restore();
@@ -1671,23 +1979,89 @@ function rug(c,u,v,w,h,color,accent){
     const [x,y]=iso(u+a,v+b);poly(c,[x-5,y,x,y-2.5,x+5,y,x,y+2.5],accent+'75');
   }
 }
+function officeFloor(c){
+  if(floorIndex===2){
+    // Alternating oak blocks in the design department.
+    const shades=['#d99059','#e5a667','#e2a064','#e6ad70','#d9955b'];
+    const R=rng(84);
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++)for(let k=0;k<5;k++){
+      const across=(i+j)%2,u=i*130+(across?0:k*26),v=j*130+(across?k*26:0);
+      tile(c,u,v,across?130:26,across?26:130,shades[Math.floor(R()*shades.length)],'#bd7347',1.2);
+      const grain=R()*68+3;
+      tile(c,u+(across?grain:6),v+(across?6:grain),across?56:2,across?2:56,'#ffd58780');
+      tile(c,u+(across?96-grain:18),v+(across?18:96-grain),across?32:2,across?2:32,'#98462c40');
+    }
+  }else if(floorIndex===1){
+    const R=rng(79);
+    for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+      const u=i*78,v=j*78;
+      tile(c,u,v,78,78,(i+j)%2?'#acc9b8':'#c3d6be','#729988',1.2);
+      for(let d=0;d<20;d++){
+        const x=u+6+R()*65,y=v+6+R()*65;
+        tile(c,x,y,1+R()*4,2,d%2?'#3e686347':'#fff8cd94');
+      }
+      if(i&&j){
+        const [x,y]=iso(u,v);
+        poly(c,[x-18,y,x,y-8,x+18,y,x,y+8],cream,'#608376',1.4);
+        poly(c,[x-10,y,x,y-4.5,x+10,y,x,y+4.5],'#8f4c58');
+      }
+    }
+  }else for(let i=0;i<12;i++)for(let j=0;j<12;j++)
+    tile(c,65*i,65*j,65,65,(i+j)%2?'#e2c27f':'#f7dfab','#cba46b',1);
+}
+function executiveRug(c){
+  if(!floorIndex){rug(c,446,24,311,276,'#ac4631','#edc274');return}
+  c.save();c.translate(...iso(602,168));c.transform(1,.42,-1,.42,0,0);
+  if(floorIndex===1){
+    oval(c,3,6,161,151,'#162e3055');oval(c,0,0,161,151,'#7c354c',ink,2.5);
+    oval(c,0,0,155,145,'#ab5963','#f6cd8f',2.4);
+    oval(c,0,0,136,126,'#8b3c50','#f6cd8f',2.2);
+    oval(c,0,0,121,111,null,'#f6cd8f88',2);
+    c.scale(1,.94);
+    for(let i=0;i<32;i++){
+      c.rotate(PI/16);poly(c,[145,-8,150,0,145,8,140,0],cream);
+    }
+  }else{
+    rect(c,-150,-134,306,282,'#162e3055');rect(c,-153,-141,306,282,'#284a5e',ink,3);
+    rect(c,-146,-133,292,266,null,sun,2);
+    for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+      const x=i*70-140,y=j*84-126;
+      const col=['#e66c43','#eab857','#4f9094','#91c1ac'][(i+j)%4];
+      if(j%2)poly(c,[x,y,x+70,y,x,y+84],col);
+      else poly(c,[x,y+84,x+70,y,x+70,y+84],col);
+      shine(c,x+35,y+42,12,cream);
+    }
+  }
+  c.restore();
+}
 function floorArt(c,gone){
   c.save();c.lineJoin='round';
   for(let k=0;k<4;k++)tile(c,14+5*k,14+4*k,size,size,'#71462514',null,1,-23-k);
   tile(c,0,0,size,size,ink,ink,4,-18);
   poly(c,[...iso(0,size),...iso(size,size),...iso(size,size,-18),...iso(0,size,-18)],'#bb6a39',ink,3);
   poly(c,[...iso(size,0),...iso(size,size),...iso(size,size,-18),...iso(size,0,-18)],'#83482e',ink,3);
-  for(let i=0;i<12;i++)for(let j=0;j<12;j++)
-    tile(c,65*i,65*j,65,65,((i+j)%2?['#e2c27f','#94b7aa','#c99571','#b3af8c']:['#f7dfab','#dddfb5','#f5d59e','#efdeb3'])[chapter%4],'#cba46b',1);
+  officeFloor(c);
   tile(c,0,0,size,size,null,ink,4);
-  for(const k of [16,21])tile(c,k,k,size-2*k,size-2*k,null,'#925632',1.7);
-  for(let i=0;i<4;i++){
+  for(const k of [16,21])tile(c,k,k,size-2*k,size-2*k,null,officePaint[floorIndex].wood,1.7);
+  if(floorIndex===0)for(let i=0;i<4;i++){
     const a=61+i*78;
     poly(c,[...iso(0,a),...iso(0,a+58),...iso(420,a+170),...iso(420,a+112)],'#fffadc6b');
   }
+  if(floorIndex===2){
+    tile(c,0,0,size,size,'#41264826');
+    for(let j=0;j<3;j++){
+      const a=43+j*72;
+      poly(c,[...iso(a,0),...iso(a+67,0),...iso(a+314,529),...iso(a+245,529)],'#fef1bd56');
+    }
+  }
   tile(c,0,0,47,size,'#23332c26');tile(c,0,0,size,40,'#23332c23');
-  rug(c,446,24,311,276,['#ac4631','#873931','#30675f','#914636'][chapter%4],'#edc274');
-  rug(c,48,533,214,211,'#477b69','#ffdd91');
+  executiveRug(c);
+  rug(c,48,533,214,211,['#477b69','#6c4560','#275667'][floorIndex],'#ffdd91');
+  // All three steps converge on the real lift landing.
+  tile(c,291,3,122,38,officePaint[floorIndex].sign,ink,1.5);
+  for(const x of [312,352,392]){
+    line(c,[...iso(x-10,29),...iso(x,16),...iso(x+10,29)],cream,4);
+  }
   walls(c,gone);
   c.restore();
 }
@@ -1710,33 +2084,37 @@ const fixtures=[
   ['desk',659,539,156,78,-1],['chair',591,578,50,50,-1]
 ].map(([id,u,v,w,d,flip=1])=>({id,u,v,w:flip<0?d:w,d:flip<0?w:d,flip}));
 function stageOffice(){
-  people={boss:{id:'boss',u:609,v:83,h:161,face:-1}};
-  const idx=['ruth','ben','gus'].includes(person.id)?0:chapter%4;
-  order.slice(chapter,chapter+4).forEach((id,i)=>people[id]={id,...seats[(idx+i)%4]});
+  const manager=departments[floorIndex].manager;
+  people={[manager]:{id:manager,u:609,v:83,h:161,face:-1}};
+  departments[floorIndex].ids.forEach((id,i)=>{
+    if(progress[id]!==3||id===person.id)people[id]={id,...seats[i]};
+  });
   victim=people[person.id];
+  planStops();
+  buildMap();
+}
+function planStops(){
   const points={
-    target:[...victim.approach,-victim.face],
-    copy:[164,216,1,1],
-    boss:[548,284,1,9],
-    desk:[480,585,-1,13],
-    phone:[650,262,1,9],
-    clock:[459,115,1],
-    files:[265,152,1,2],
-    coffee:[123,708,-1,5]
+    target:[...(victim?.approach||seats[0].approach),-(victim?.face||1)],
+    copy:[164,216,1,1],boss:[548,284,1,9],desk:[480,585,-1,13],
+    phone:[650,262,1,9],clock:[459,115,1],files:[265,152,1,2],coffee:[123,708,-1,5]
   };
   tasks=person.tasks.map(([spot,puzzle])=>{
     const [u,v,face,item]=points[spot];
-    return {id:spot==='target'?person.id:spot,puzzle,u,v,face,item,reach:70};
+    const id=spot==='target'?person.id:spot==='boss'?departments[floorIndex].manager:spot;
+    return {id,puzzle,u,v,face,item,reach:70};
   });
-  // Two consecutive tasks must never be usable from the same position.
   for(let i=1;i<tasks.length;i++){
     const a=tasks[i-1],b=tasks[i],half=range(a,b)/2-3;
     a.reach=Math.min(a.reach,half);b.reach=Math.min(b.reach,half);
   }
-  buildMap();
+  if(step<3){
+    if(tracking==='work'&&inbox.length)tasks[step]=workStop;
+    else if(tracking==='lift'||floorOf(person.id)!==floorIndex)tasks[step]=liftStop;
+  }
 }
 let floors=[],graph=[],blockers=[];
-const pitch=12,cols=65;
+const gridPitch=12,cols=65;
 function buildMap(){
   graph=[];
   for(let k=0;k<2;k++){
@@ -1760,15 +2138,15 @@ function buildMap(){
     const p=nodeAt(i);
     if(!clear(p.u,p.v))continue;
     graph[i]=[];
-    for(let a=-pitch;a<=pitch;a+=pitch)for(let b=-pitch;b<=pitch;b+=pitch)
+    for(let a=-gridPitch;a<=gridPitch;a+=gridPitch)for(let b=-gridPitch;b<=gridPitch;b+=gridPitch)
       if((a||b)&&clear(p.u+a,p.v)&&clear(p.u,p.v+b)&&clear(p.u+a,p.v+b))
-        graph[i].push(i+(a+b*cols)/pitch);
+        graph[i].push(i+(a+b*cols)/gridPitch);
   }
 }
 function clear(u,v){
   return u>=22&&v>=22&&u<=758&&v<=758&&!blockers.some(q=>Math.abs(q.u-u)<q.w/2+16&&Math.abs(q.v-v)<q.d/2+16);
 }
-function nodeAt(i){return {u:i%cols*pitch,v:Math.floor(i/cols)*pitch}}
+function nodeAt(i){return {u:i%cols*gridPitch,v:Math.floor(i/cols)*gridPitch}}
 function direct(p,q){
   const steps=Math.ceil(range(p,q)/4);
   for(let i=1;i<=steps;i++)if(!clear(p.u+(q.u-p.u)*i/steps,p.v+(q.v-p.v)*i/steps))return false;
@@ -1796,115 +2174,142 @@ function route(start,goal){
   return path;
 }
 
-// A row holds the two actions, the three floor lines, the boss, the charge, the goodbye and the payoff.
+// Dialogue follows the case, never the order in which people leave.
+// Two tasks, player / coworker / player, manager, charge, goodbye, payoff.
 const roster=[
 ['ben','Ben|بِن',48,'target photo','copy quote',
-'I want my face on that poster. All I need is one photo of Ben without a smile.|عکس من باید بره رو اون پوستر. فقط یه عکس از بِن می‌خوام که لبخند نزده باشه.',
-'You’ll print what I actually said, right?|همون چیزایی که گفتم رو چاپ می‌کنی دیگه؟',
-'A picture’s worth a thousand words. I only needed four.|می‌گن یه عکس اندازهٔ هزار کلمه می‌ارزه. من با چهار کلمه کارو تموم کردم.',
-'He’s been here twelve years. I’d fire him myself, but we’re very close. You do it.|دوازده ساله اینجاست. خودم اخراجش می‌کردم، ولی خیلی با هم صمیمی‌ایم. تو زحمتشو بکش.',
+'Ben needs a friend. I need a photo of him looking miserable.|بِن گوش شنوا می‌خواد. منم یه عکس از قیافهٔ زارش می‌خوام.',
+'What I said about the new software stays between us, right?|هر چی راجع به نرم‌افزار جدید گفتم، بین خودمون می‌مونه دیگه؟',
+'I cut out the bit about the software. Now he hates the whole company.|نرم‌افزار رو از وسط حرفش برداشتم. حالا از کل شرکت متنفره.',
+'I wrote that software. Let me log in and fire him. Oh, it crashed again.|اون نرم‌افزار رو خودم نوشتم. بذار برم تو سیستم اخراجش کنم... اِ، بازم پرید.',
 '“I hate this company.”|«از این شرکت متنفرم.»',
-'I left you my good pen. For when it’s your turn to sign.|خودکار خوبمو برات گذاشتم. یه روز تو هم باید این برگه رو امضا کنی.',
-'Your raise? A free copy of the poster.|اضافه‌حقوق تو؟ یه نسخهٔ رایگان از پوستر.'],
+'Mom asked if I’d made a friend at work. I told her about you.|مامانم پرسید سر کار رفیق پیدا کردی؟ از تو براش گفتم.',
+'You’re on tech support. The boss is still trying to log in.|پشتیبانی افتاد گردن تو. رئیس هنوز نتونسته وارد سیستم بشه.'],
 ['ruth','Ruth|روث',45,'target crop','files stamp',
-'Ruth gets a paid break. I get a picture of her doing nothing.|روث بابت استراحتش پول می‌گیره. منم از بیکار بودنش عکس می‌گیرم.',
-'My break was approved. You signed the slip for me.|استراحتم مجاز بود. خودت برگه‌ش رو امضا کردی.',
-'A whole minute off the clock. I rounded up to a day.|یه دقیقه کار نکرده بود. رُندش کردم به یه روز.',
-'She’s never missed a day. I hate to break a streak. Go on.|تا حالا یه روزم غیبت نکرده. حیفه رکوردش بشکنه. کلاً بفرستش خونه.',
-'Absent all day|غیبت تمام‌وقت',
-'My lunch is in the fridge. You might as well have that too.|ناهارم توی یخچاله. اونم بردار مال تو.',
-'You get her break. Both minutes.|وقت استراحت روث رسید به تو. هر دو دقیقه‌ش.'],
-['gus','Gus|گاس',32,'desk pile','coffee crop',
-'Gus mops the floor at night. Let’s give him a second shift on paper.|گاس شبا تی می‌کشه. روی کاغذ یه شیفت دیگه هم بهش بدیم.',
-'That’s a lot of floors. Mind if I sit for a second?|خیلی طبقه‌ست. بذار یه لحظه بشینم.',
-'A man sitting down. In a building full of chairs. Disgusting.|نشسته روی صندلی. توی ساختمونی که پُرِ صندلیه. واقعاً شرم‌آوره.',
-'He washed my car at six. What’s he been doing since seven?|ساعت شیش ماشینمو شست. از هفت به بعد چه غلطی می‌کرده؟',
-'Off duty on duty|استراحت سر شیفت',
-'Careful by the lift. Floor’s still wet.|جلوی آسانسور حواست باشه. هنوز خیسه.',
-'You get a key to the executive washroom. And a mop.|کلید دستشویی مدیرها رو بهت دادن. با یه تی.'],
+'Ruth gets a ten-minute break. With the right crop, I can make it permanent.|روث ده دقیقه استراحت داره. یه کم عکسو ببرم، دیگه لازم نیست برگرده.',
+'I got you a coffee too. Why are you moving it out of the shot?|واسه تو هم قهوه گرفتم. چرا می‌ذاریش بیرون کادر؟',
+'Here’s a photo of Ruth at work. Proof she wasn’t at work.|اینم عکس روث توی شرکت، واسه اثبات اینکه امروز شرکت نبوده.',
+'We nearly bought her a watch for perfect attendance. Good save.|نزدیک بود واسه حضور منظمش یه ساعت بخریم. خوب شد رسیدی.',
+'Absent all day|یک روز غیبت',
+'Drink yours in the stairwell. No cameras there.|تو قهوه‌تو تو راه‌پله بخور. اونجا دوربین نداره.',
+'You’re on reception. Your break is from one to one.|پذیرش با توئه. ساعت استراحتت از یک تا خودِ یکه.'],
+['gus','Gus|گاس',32,'desk pile','coffee break',
+'Gus has two hands and five new jobs. I believe in him.|گاس دو تا دست داره، پنج تا کار. یکم بهش ایمان داشته باشیم.',
+'One sip, please. I’ve warmed this up three times already.|بذار یه قلپ بخورم، قربونت. از صبح سه بار گرمش کردم.',
+'He rolled his eyes at the bell. I’ll put down “rude to customers.”|زنگ زدم، چپ‌چپ نگام کرد. می‌نویسم «برخورد بد با مشتری».',
+'He’s the whole cleaning crew? We can cut a whole department with one stamp!|کل خدمات خودشه؟ چه خوب! با یه مهر، یه واحدو جمع می‌کنیم.',
+'Rude to customers|بدرفتاری با مشتری',
+'Mind your step by the elevator. I just mopped there.|جلوی آسانسور مواظب باش سُر نخوری. تازه تی کشیدم.',
+'You finally get a key to the executive bathroom. Here’s your mop.|بالاخره کلید دستشویی مدیرها رو بهت دادن. اینم تی.'],
 ['maya','Maya|مایا',59,'files expense','copy erase',
-'The boss bought a gold toilet. Maya’s budget looks a little light.|رئیس توالت طلا خریده. بودجهٔ مایا هم زیادی دست‌نخورده مونده.',
-'Keep his signature on those receipts. I’m not paying for that seat.|امضای رئیس رو فاکتورا بمونه‌ها. من پول اون توالتو نمی‌دم.',
-'The boss is going to be furious when he sees what he bought.|رئیس بفهمه خودش چی خریده، حسابی عصبانی می‌شه.',
-'Who spends that much on a toilet? And why is mine still cold?|کی این‌همه پول توالت می‌ده؟ پس چرا مال من هنوز سرده؟',
+'The boss bought a gold toilet. Whose budget has room? Oh, hi, Maya.|رئیس توالت طلا خریده. تو بودجهٔ کی جا داریم؟ اِ، سلام مایا!',
+'You got his signature, right? Last time it came out of my pay.|امضای رئیس رو گرفتی دیگه؟ دفعهٔ پیش از حقوقم کم کردن.',
+'No signature. Just a $190 bill and a woman who reuses tea bags.|امضا پاک شد. موند ۱۹۰ دلار خرج و مایایی که یه چای کیسه‌ای رو سه بار دم می‌کنه.',
+'I’ll deal with this personally. Slide the form under the door.|خودم شخصاً رسیدگی می‌کنم. برگه رو از زیر در بده تو.',
 'Unauthorized spending|خرج بدون مجوز',
-'You’ll find the real books under the fake ones.|دفترای واقعی زیر اون تقلبی‌هاست.',
-'You get a tax deduction. The boss keeps the toilet.|سهم تو یه معافیت مالیاتیه. توالت مال رئیس موند.'],
+'I put in all your overtime. Check they pay you every penny.|اضافه‌کاری‌هاتو کامل رد کردم. حواست باشه یه قرون کم ندن.',
+'Your first job in payroll is to cut your own overtime.|اولین کارت تو حسابداری اینه که اضافه‌کاری خودتو حذف کنی.'],
 ['frank','Frank|فرانک',67,'desk swap','copy meter',
-'Frank sold a thousand radios. I sold one. To my mother.|فرانک هزار تا رادیو فروخته. من یکی. اونم به مامانم.',
-'You can keep the commission on the one your mom bought.|پورسانت اون یکی که مامانت خرید مال خودت.',
-'We swapped numbers. Now he owes me a radio.|آمارمونو جابه‌جا کردم. حالا یه رادیو هم بهم بدهکاره.',
-'A thousand radios? I always said you had a face for radio.|هزار تا رادیو؟ همیشه می‌گفتم با این قیافه باید بری تو رادیو.',
-'Below quota|فروش زیر حد نصاب',
-'Tell your mom I fixed the antenna.|به مامانت بگو آنتنشو درست کردم.',
-'Your first commission pays for your mother’s refund.|با اولین پورسانتت پول مامانت رو پس دادن.'],
-['ivy','Ivy|آیوی',53,'copy rotate','desk erase',
-'Ivy drew the new logo. I’m about to make a tiny contribution.|آیوی لوگوی جدید رو کشیده. منم می‌خوام یه تغییر کوچولو بدم.',
-'Just leave my name on it. It’s the first thing I’ve ever signed.|فقط اسممو پاک نکن. اولین کارمه که پاشو امضا کردم.',
-'It took her three months. Took me half an eraser.|سه ماه طول کشید تا کشیدش. واسه من نصف پاک‌کن خرج داشت.',
-'She says she drew it. Funny, it looks just like yours.|می‌گه خودش کشیده. عجیبه، عین کار توئه.',
+'Frank sold a thousand radios. I sold one. Mom wants a refund.|فرانک هزار تا رادیو فروخت. من یکی. مامانم می‌خواد همونو پس بده.',
+'Hey, your mom called. I told her I’d take a look at that radio.|راستی مامانت زنگ زد. گفتم یه نگاه به رادیوش می‌ندازم.',
+'I took his sales and raised his target. Poor guy barely sold one.|فروشاشو زدم به اسم خودم. حالا با این هدف فروش سنگین، طفلی فقط یکی فروخته.',
+'You sold a thousand? Good thing we stopped paying commission.|هزار تا فروختی؟ چه خوب شد پورسانت رو قطع کردیم!',
+'Missed sales target|فروش زیر حد نصاب',
+'Tell your mom it was just a loose wire. No charge.|به مامانت بگو یه سیمش شُل بود. قابلی نداشت.',
+'Next month, you get to match your own record. A thousand radios.|ماه بعد باید به اندازهٔ بهترین ماهت بفروشی. یعنی همین ماه. هزار تا!'],
+['ivy','Ivy|آیوی',53,'copy rotate','desk tick',
+'Ivy asked me for a copy of her logo. I think I’ll keep the original.|آیوی گفت یه کپی از لوگوش بگیرم. اصلشو واسه خودم نگه می‌دارم.',
+'Dad’s saving a spot in his shop window for the first box with my logo.|بابام تو ویترین مغازه‌ش جا باز کرده واسه اولین جعبه‌ای که لوگوم روشه.',
+'My staff number’s on the design. Looks like she’s been copying me for months.|طرح رو با کد پرسنلی خودم ثبت کردم. پس این چند ماه داشته از رو دست من می‌کشیده!',
+'She even copied the coffee stain. That’s your mug, all right.|حتی جای لیوان قهوه‌تم کپی کرده! آره، قشنگ معلومه لیوان توئه.',
 'Stolen design|سرقت طرح',
-'You can keep the pencils. I’ve seen you try to draw.|مدادا مال تو. نقاشی کشیدنت رو دیدم، لازمت می‌شه.',
-'Your logo is on every box. Including hers.|لوگوی تو روی همهٔ کارتن‌هاست. حتی کارتن خودش.'],
-['omar','Omar|عمر',37,'files shred','clock stamp',
-'Omar’s invited to a meeting about missing mail. Well, he was.|عمر رو به جلسهٔ نامه‌های گمشده دعوت کردن. البته تا همین الان.',
-'If anything comes for me, slide it under my door.|اگه چیزی برام رسید از زیر در بنداز تو.',
-'No invitation. No Omar. I love a well-run meeting.|نه دعوت‌نامه‌ای، نه عمری. عاشق جلسهٔ منظمم.',
-'Send his notice by mail. Actually, better give it to him now.|نامهٔ اخراجشو پست کن. نه، ولش کن. همین الان بده دستش.',
+'I’ll tell Dad they picked my design. That part’s true.|به بابام می‌گم طرحمو انتخاب کردن. این تیکه‌ش که راسته.',
+'Your first design job is to put the logo on the box she takes home.|اولین سفارش طراحی‌ت اینه که لوگو رو بزنی روی کارتن وسایل آیوی.'],
+['omar','Omar|عمر',37,'desk cc','files shred',
+'Meeting eight is about better communication. I’ll leave Omar off the email.|جلسهٔ هشت واسه بهبود ارتباطاته. بذار اسم عمر رو از رونوشت ایمیل بردارم.',
+'No email yet. Could you check the time on my paper invite?|واسه من ایمیلی نیومد. می‌شه از رو دعوت‌نامهٔ کاغذیم ساعتشو بگی؟',
+'Both copies shredded. A room full of witnesses saw him miss the meeting.|هر دو نسخه رو خرد کردم. یه اتاق پُرِ شاهد دارم که عمر نیومده.',
+'You left him off by mistake? It happens. Take him off payroll too.|اشتباهی اسمش جا افتاده؟ پیش میاد. از لیست حقوق هم خطش بزن.',
 'Missed the meeting|غیبت در جلسه',
-'Your birthday card’s in the top drawer. Everybody signed.|کارت تولدت تو کشوی بالاست. همه امضا کردن.',
-'His last delivery is the bill for postage.|آخرین نامه‌ش صورتحساب هزینهٔ پسته.'],
-['june','June|جون',51,'clock clock','desk tick',
-'June runs every meeting. I run the clock.|جون جلسه‌ها رو می‌گردونه. من عقربه‌ها رو.',
-'I set a second alarm. I’m never late.|دوتا ساعت کوک کردم. من هیچ‌وقت دیر نمی‌رسم.',
-'Right on time. For a meeting that ended an hour ago.|سر وقت رسید. سرِ جلسه‌ای که یه ساعت پیش تموم شد.',
-'We’ll need a meeting to discuss all these meetings. Leave her out.|باید یه جلسه بذاریم دربارهٔ این‌همه جلسه. اونو دعوت نکن.',
-'Late again|تأخیر مکرر',
-'Should I put my exit interview in your calendar?|جلسهٔ تسویه‌مو توی تقویمت بذارم؟',
-'An hour opens up. Your boss books it.|یه ساعتت خالی شد. رئیس برات جلسه گذاشت.'],
-['hank','Hank|هنک',55,'target pile','files meter',
-'Hank fixed my typewriter. Now I can type all his repair orders.|هنک ماشین تحریرمو درست کرد. حالا می‌تونم براش سفارش تعمیر بزنم.',
-'If I skip dinner I can fix six of these by morning.|شام نخورم تا صبح شیش‌تاشو درست می‌کنم.',
-'I’ve filed a complaint about the time it takes to file complaints.|شکایت کردم که چرا ثبت شکایت این‌قدر طول می‌کشه.',
-'Fire him before he fixes the punch clock. I like it slow.|قبل از اینکه ساعت ورود رو درست کنه اخراجش کن. عقب باشه بهتره.',
-'Repairs overdue|تعمیرات عقب‌افتاده',
-'The spare ribbon’s in your drawer. You’ll be typing a lot.|نوار زاپاس توی کشوته. قراره زیاد تایپ کنی.',
-'You’re now the entire repair department.|از این لحظه کل واحد تعمیرات خودتی.'],
+'Could you copy me on the goodbye email? I’d like to see what they say.|ایمیل خداحافظی‌مو واسه خودمم بفرست. دلم می‌خواد ببینم چی می‌نویسن.',
+'You get his inbox. You’re invited to a meeting that ended yesterday.|ایمیل‌هاش رسید به تو. به جلسه‌ای دعوت شدی که دیروز تموم شده.'],
+['june','June|جون',51,'clock clock','desk late',
+'June’s never late. I’ll tell her the nine o’clock meeting got moved to ten thirty.|جون یه بارم دیر نرسیده. بهش بگم جلسهٔ نُه افتاده ده و نیم.',
+'I wrote it down while we were on the phone. See? Ten thirty.|همون موقع که زنگ زدی یادداشت کردم. ببین، ده و نیم.',
+'She was late once. I made it a daily event.|یه بار دیر رسید. تو گزارش من، هر روز هفته.',
+'She stays late every night? Did we ask her to?|هر شب تا دیروقت می‌مونه؟ مگه ما ازش خواستیم؟',
+'Always late|تأخیر مکرر',
+'Tell me the real time for my exit interview. Bus fare adds up.|فقط ساعت تسویه‌مو درست بگو. پول کرایه ندارم هی بیام و برم.',
+'You run the morning meeting now. It starts before the building opens.|جلسهٔ صبح با توئه. یه ساعت قبل از اینکه در شرکت رو باز کنن.'],
+['hank','Hank|هنک',55,'target focus','files reject',
+'Hank needs five quiet minutes. I’ve got three quick questions.|هنک پنج دقیقه سکوت می‌خواد. منم فقط سه تا سؤال کوچولو دارم.',
+'Hear that? It works! Check the back for me, will you?|صداشو می‌شنوی؟ درست شد! یه نگاه به پشتشم می‌ندازی؟',
+'I blew up the photo of the crooked screw. Can’t even see the radio now.|عکس اون یه پیچ کج رو این‌قدر بزرگ کردم که دیگه رادیو توش نیست.',
+'Sure, some people buy a radio to hear music. I like to look at the screws.|قبول، یه عده رادیو می‌خرن که آهنگ گوش بدن. من دوست دارم پیچاشو نگاه کنم.',
+'Shoddy repairs|تعمیر ناقص',
+'Keep the screwdriver. Dad said if I learned a trade I’d always have work.|پیچ‌گوشتی مال تو. بابام می‌گفت آدم فنی هیچ‌وقت بیکار نمی‌مونه.',
+'Every radio comes with a lifetime warranty. Your lifetime.|همهٔ رادیوها گارانتی مادام‌العمر دارن. تا وقتی تو زنده‌ای.'],
 ['rose','Rose|رز',41,'phone switch','copy tally',
-'Rose answers every call. Let’s give the empty desk a turn.|رز همهٔ تلفنا رو جواب می‌ده. یه بارم بذار میز خالی جواب بده.',
-'Quiet today. I finally got to hear myself think.|امروز چه ساکته. بالاخره صدای فکرامو شنیدم.',
-'Three missed calls. All from me. I’m a very important client.|سه تا تماس بی‌جواب. هر سه‌تاش خودم بودم. مشتری مهمی‌ام.',
-'She can take one last call. Tell her it’s for her.|یه تلفن دیگه جواب بده تمومه. بگو با خودش کار دارم.',
+'Rose never misses a call. I found a desk that never takes one.|رز یه زنگم از دست نمی‌ده. یه میز خالی پیدا کردم که اصلاً جواب نمی‌ده.',
+'Is my line dead? I promised that man I’d call him back today.|خط من قطعه؟ به اون آقاهه قول دادم امروز کارشو راه بندازم.',
+'One angry man said “Hello?” three times. I filed a complaint for each one.|یه نفر سه بار گفت «الو؟» واسه هر کدوم یه شکایت ثبت کردم.',
+'You know the customer? Good. You can have all three of him.|مشتری رو می‌شناسی؟ چه بهتر. هر سه‌تاش مال تو.',
 'Calls unanswered|تماس‌های بی‌جواب',
-'If my kid rings, tell him I’m coming home early.|بچه‌م زنگ زد بگو امروز زود می‌رم خونه.',
-'The phone on your desk starts ringing.|تلفن روی میز تو شروع می‌کنه به زنگ زدن.'],
-['ed','Ed|اِد',64,'desk rotate','files swap',
-'Ed designed a new radio. I designed a new name for the inventor.|اِد رادیو ساخته. منم یه اسم جدید واسه مخترعش ساختم.',
-'I wrote your name in the thank-you note.|اسمت رو توی تشکر آخر گزارش نوشتم.',
-'I moved my name up a page. Right to the top.|اسممو یه صفحه آوردم جلوتر. درست بالای صفحه.',
-'We can’t have two inventors. That’s two Christmas hams.|دو تا مخترع نمی‌خوایم. شب عید باید دوتا عیدی بدیم.',
-'False credit|ادعای مالکیت',
-'That switch you liked? I named it after you. Two faces.|اون کلیده که خوشت اومد؟ اسمشو گذاشتم اسم تو. دوروئه.',
-'Your patent is approved. The company owns it.|اختراعت ثبت شد. به اسم شرکت.'],
-['vera','Vera|ورا',72,'target tick','copy tally',
-'Vera from HR kept all eleven complaints about me. Just one name left to change.|ورا تو کارگزینی هر یازده تا شکایت از منو نگه داشته. فقط یه اسم باید عوض شه.',
-'It’s all in your file. I even kept the pen Ben left you.|همه‌ش توی پرونده‌ته. حتی خودکاری که بِن برات گذاشت.',
-'Eleven witnesses. Shame none of them work here anymore.|یازده تا شاهد. حیف که هیچ‌کدوم دیگه اینجا کار نمی‌کنن.',
-'Someone has to process her dismissal. Congratulations. You’re HR.|یکی باید کارای اخراجشو انجام بده. تبریک می‌گم. کارگزینی هم افتاد گردن تو.',
-'Eleven complaints|یازده شکایت',
-'Here’s your pen back. I left one form on your desk.|بیا، اینم خودکارت. یه برگه روی میزت گذاشتم.',
-'You’re employee of the month. Every month.|کارمند نمونهٔ ماه شدی. هر ماه.']
+'If my kid calls, tell him I’ll pick him up today. He’ll be thrilled.|پسرم زنگ زد بگو امروز خودم می‌رم دنبالش. چقدر ذوق می‌کنه.',
+'Your first caller has been on hold for 47 minutes.|اولین مشتریت ۴۷ دقیقه‌ست پشت خطه.'],
+['ed','Ed|اِد',64,'copy dupe','desk credit',
+'Ed says his radio is one of a kind. Let’s check last year’s catalog.|اِد می‌گه رادیوش تکه. بذار یه سر به کاتالوگ پارسال بزنم.',
+'If I freeze up in front of the director, will you take over for a minute?|اگه جلوی مدیر هول شدم، یه دقیقه تو به جام حرف می‌زنی؟',
+'He asked for a minute. I took the whole pitch.|گفت یه دقیقه جاش حرف بزنم. دیدم حیفه، کل طرح رو به اسم خودم ارائه دادم.',
+'It’s an old idea. But when you said it, it sounded like my idea.|طرحش قدیمیه. ولی تو که گفتی، حس کردم ایدهٔ خودمه.',
+'Out of ideas|نداشتن خلاقیت',
+'Funny. When you said “I’ve got this,” I actually felt better.|چه جالب. گفتی «بسپارش به من»، واقعاً خیالم راحت شد.',
+'The client wants a live demo. Ed kept the batteries.|مشتری می‌خواد روشنش کنی. باتری‌ها پیش اِده.'],
+['vera','Vera|ورا',72,'desk tags','copy rumor',
+'Vera sent me all three reports. I’ll ask where they are in the group chat.|ورا هر سه تا گزارشو برام فرستاده. بذار تو گروه شرکت بپرسم پس کو؟',
+'I’ll send them again. Between us, they really should fix this system.|دوباره می‌فرستم. بین خودمون باشه، این سیستمو واقعاً باید درست کنن.',
+'By the time the story reached HR, Vera was plotting a coup.|تا حرفش رسید به گوش منابع انسانی، ورا شده بود مغز متفکر کودتا.',
+'Our door is always open. Show her the way out.|درِ منابع انسانی همیشه بازه. نشونش بده از کجا بره بیرون.',
+'Plotting a revolt|توطئه علیه شرکت',
+'I thought “between us” meant two people.|فکر می‌کردم «بین خودمون» یعنی من و تو.',
+'Your reports are due. Somebody just tagged the whole company.|گزارش‌هات کو؟ یکی همین الان کل شرکت رو تگ کرد.']
 ].map(([id,name,pay,a,b,...lines])=>({id,name:name.split('|'),pay,tasks:[a.split(' '),b.split(' '),['boss','boss']],lines:lines.map(s=>s.split('|'))}));
 const castNames=Object.fromEntries(roster.map(p=>[p.id,p.name]));
-Object.assign(castNames,{you:['You','تو'],boss:['Boss','رئیس']});
+Object.assign(castNames,{you:['You','تو'],boss:['Boss','رئیس'],hr:['HR chief','مدیر منابع انسانی'],director:['Creative director','مدیر هنری']});
 const tr=pair=>en(...pair);
 const who=id=>tr(castNames[id]);
 const findCase=id=>roster.find(x=>x.id===id);
 const actionInfo={
- photo:['Take photo','عکس بگیر'],quote:['Edit interview','حرفشو عوض کن'],crop:['Crop photo','عکس رو ببر'],stamp:['Stamp file','مهر بزن'],
- pile:['Add work','کار بریز سرش'],expense:['Move costs','خرج بتراش'],erase:['Erase name','اسم رو پاک کن'],swap:['Swap names','اسم‌ها رو عوض کن'],
- meter:['Set quota','حد نصاب بذار'],rotate:['Copy design','طرح رو کپی کن'],shred:['Shred mail','نامه رو خرد کن'],clock:['Set clock','ساعت رو عوض کن'],
- tick:['Edit record','سند رو عوض کن'],switch:['Cross wires','سیم‌ها رو عوض کن'],tally:['File report','گزارش بساز'],boss:['Talk to boss','با رئیس حرف بزن']
+ photo:['Take photo','عکس بگیر'],quote:['Edit quote','حرفشو عوض کن'],crop:['Crop photo','عکسو ببر'],stamp:['Stamp absent','غیبت بزن'],
+ pile:['Add work','کار بریز سرش'],expense:['Move costs','خرج بتراش'],erase:['Erase signature','امضا رو پاک کن'],swap:['Swap names','اسم‌ها رو عوض کن'],
+ meter:['Set quota','هدف فروش بذار'],rotate:['Copy logo','کپی بگیر'],shred:['Shred mail','نامه رو خرد کن'],clock:['Change time','ساعتو عوض کن'],
+ tick:['Claim design','ثبتش کن'],switch:['Cross wires','سیم‌ها رو عوض کن'],tally:['File complaints','شکایت ثبت کن'],
+ cc:['Edit CC','رونوشتو عوض کن'],late:['Copy late slip','تأخیر رو کپی کن'],tags:['Tag Vera','ورا رو تگ کن'],rumor:['Spread gossip','شایعه بساز'],
+ break:['Ring bell','زنگ بزن'],focus:['Ask questions','سؤال بپرس'],reject:['Find fault','ایراد بگیر'],dupe:['Find a match','مشابهشو پیدا کن'],credit:['Take the stage','جاشو بگیر'],
+ boss:['Talk to boss','با رئیس حرف بزن'],hr:['Talk to HR','به منابع انسانی بگو'],director:['Talk to director','به مدیر هنری بگو']
+};
+const leftovers={
+ ben:['Take support calls','تلفن پشتیبانی رو بردار'],ruth:['Log visitors','اسم مهمونا رو ثبت کن'],gus:['Mop the floor','زمین رو تی بکش'],
+ maya:['File pay slips','فیش حقوقی بایگانی کن'],frank:['Take sales calls','تلفن فروش رو بردار'],ivy:['Print the logo','لوگو رو چاپ کن'],
+ omar:['Sort the mail','نامه‌ها رو مرتب کن'],june:['File meeting notes','صورت‌جلسه‌ها رو مرتب کن'],hank:['Fix a radio','رادیو رو تعمیر کن'],
+ rose:['Answer calls','تلفنا رو جواب بده'],ed:['Build the demo','نمونه رو سر هم کن'],vera:['File reports','گزارش‌ها رو بایگانی کن']
+};
+const sideLines={
+ boss:['We’re a family. That’s why nobody gets paid to help out.','اینجا یه خانواده‌ایم. مگه آدم واسه کمک به خانواده پول می‌گیره؟'],
+ hr:['Your complaint is anonymous. Just sign here.','شکایتت بی‌نام ثبت می‌شه. اینجا رو امضا کن.'],
+ director:['I want something nobody’s ever seen. Like our competitor’s ad.','یه چیزی می‌خوام که کسی تا حالا ندیده باشه. عین تبلیغ رقیبمون.'],
+ ben:['Got a minute? I could use a friend.','یه دقیقه وقت داری؟ یه چیزی رو دلمه.'],
+ ruth:['I do the smiling for everyone on this floor.','لبخند زدن کل این طبقه با منه.'],
+ gus:['They got a robot vacuum. I do the corners.','یه جاروبرقی هوشمند خریدن. گوشه‌هاش با منه.'],
+ maya:['The boss’s dog got a raise. He comes when he’s called.','سگ رئیس اضافه‌حقوق گرفت. می‌گن هر وقت صداش می‌کنن، میاد.'],
+ frank:['The trick is to let the customer talk. Try it sometime.','فوت کوزه‌گری اینه که بذاری طرف مقابل هم حرف بزنه. یه بار امتحان کن.'],
+ ivy:['They want a bigger logo. I asked for a bigger box.','گفتن لوگو بزرگ‌تر شه. گفتم جعبه رو بزرگ کنین.'],
+ omar:['My favorite part of the job? Letters that say “Thank you.”','می‌دونی با کدوم نامه‌ها حال می‌کنم؟ اونایی که توش نوشته «ممنون».'],
+ june:['I booked us ten minutes to talk about shorter meetings.','ده دقیقه وقت گرفتم دربارهٔ کوتاه‌تر شدن جلسه‌ها حرف بزنیم.'],
+ hank:['I fixed the coffee machine. Now it cries when you press a button.','قهوه‌سازو درست کردم. حالا فقط وقتی دکمه‌شو می‌زنی گریه می‌کنه.'],
+ rose:['I know the hold music so well I sing it to my kid.','آهنگ پشت خط رو این‌قدر شنیدم که شبا واسه بچه‌م می‌خونم.'],
+ ed:['This dial turns down the volume. I’m making one for meetings.','با این پیچ صدا کم می‌شه. دارم یکی هم واسه جلسه‌ها می‌سازم.'],
+ vera:['I was going to reply in the group chat. Then I got some work done.','می‌خواستم تو گروه جواب بدم. به جاش یه کم کار کردم.']
 };
 
 // The switchboard burns. The salesman's smile never falters.
@@ -2103,6 +2508,446 @@ const drawTitle=(()=>{
   };
 })();
 
+// A tiny radio play for the title. Bake it once so the animation only needs
+// one looping source, even when all three employees are singing at once.
+const {titleAudio,stopTitleSound}=(()=>{
+  let score=null,live=null;
+  const playing=new Set();
+  function bake(){
+    const sr=22050,n=sr*13,b=ac.createBuffer(2,n,sr),L=b.getChannelData(0),R=b.getChannelData(1);
+    const rand=rng(8706),noise=()=>rand()*2-1;
+    for(const ch of [L,R]){
+      let rumble=0,roar=0,pop=0,tail=0;
+      for(let i=0;i<n;i++){
+        const air=noise();
+        rumble+=.029*(air-rumble);roar+=.18*(air-roar);
+        if(rand()<.00095)pop=.06+rand()**4*.64;
+        if(rand()<.00012)tail=.38+rand()*.56;
+        ch[i]=(.68*rumble+.097*roar+.014*air)*(.84+.16*Math.sin(i*8/sr))
+          +pop*noise()+tail*roar;
+        pop*=.961;tail*=.993;
+      }
+    }
+    // Resonances of three different open vowels. The buzzy glottal source
+    // and the breath noise pass through the same vocal tract.
+    function formant(freq,bw,gain){
+      const w=2*Math.PI*freq/sr,r=Math.exp(-Math.PI*bw/sr);
+      const a=2*r*Math.cos(w),m=r*r,k=2*(1-r)*Math.sin(w)*gain;
+      let x=0,y=0;
+      return v=>{const z=k*v+a*x-m*y;y=x;x=z;return z};
+    }
+    function cry(at,sec,who,pitches,level=1){
+      const [f1,f2,f3,pan,shake]=[
+        [835,1310,2760,-.38,6.6],[675,1080,2480,.44,5.2],[955,1530,3150,.04,7.8]
+      ][who];
+      const mouth=formant(f1,139,1),throat=formant(f2,173,.73),edge=formant(f3,290,.38);
+      let phase=0;
+      const start=Math.floor(at*sr),len=Math.floor(sec*sr);
+      for(let j=0;j<len;j++){
+        const s=j/sr,u=j/len,v=u*(pitches.length-1),i=Math.floor(v),f=v-i;
+        const wavering=Math.sin(2*Math.PI*s*shake+1.6*u*u);
+        const hz=pitches[i]+(pitches[i+1]-pitches[i])*f*f*(3-2*f);
+        phase=(phase+hz/sr*(1+.057*wavering+.055*noise()))%1;
+        const pulse=phase*2-1+.36*noise()+.045*Math.sin(phase*6.283);
+        const env=Math.min(1,s*38,(1-u)*5)*(.9+.1*wavering);
+        const sample=level*env*(mouth(pulse)+throat(pulse)+edge(pulse)+pulse*.052);
+        L[start+j]+=sample*(1-pan);R[start+j]+=sample*(1+pan);
+      }
+    }
+    cry(.025,.67,0,[199,502,463,511,401,164]);
+    cry(.235,.94,1,[128,342,328,266,247,346,144],1.17);
+    cry(.59,.36,2,[348,614,451,248],.74);
+    cry(1.39,.65,2,[231,571,539,416,178],.73);
+    cry(3.56,1.29,1,[128,286,242,163,219,249,137],1.1);
+    cry(4.44,.45,0,[195,352,268,140],.87);
+    cry(5.01,.79,0,[291,424,401,310,190],.81);
+    cry(7.58,1.25,2,[341,475,504,435,361,245],.7);
+    cry(8.43,.86,1,[173,240,289,246,135],1.12);
+    cry(10.84,1.08,0,[198,365,402,312,346,148],.83);
+    for(let i=0;i<n;i++){
+      const echo=(i+n-3798)%n;
+      L[i]=Math.tanh(L[i]+.13*R[echo]);
+      R[i]=Math.tanh(R[i]+.13*L[echo]);
+    }
+    return b;
+  }
+  function start(){
+    const source=ac.createBufferSource(),gain=ac.createGain(),start=ac.currentTime;
+    const part={source,gain,start};
+    source.buffer=score;source.loop=true;
+    gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.87,start+.034);
+    source.connect(gain);gain.connect(master);
+    source.onended=()=>{
+      source.disconnect();gain.disconnect();playing.delete(part);
+      if(live===part)live=null;
+    };
+    source.start();playing.add(part);return part;
+  }
+  function fade(part,seconds){
+    const now=ac.currentTime,g=part.gain.gain;
+    if(seconds>0){
+      // Preserve the short attack when Play is also the audio unlock gesture.
+      const hold=Math.max(part.start+.034,now+seconds*.31);
+      g.linearRampToValueAtTime(.87,hold);g.linearRampToValueAtTime(0,hold+seconds*.69);
+      part.source.stop(hold+seconds*.69+.01);
+    }else{
+      part.gain.disconnect();part.source.stop();playing.delete(part);
+    }
+  }
+  function titleAudio(){
+    if(!home||!ready||muted||document.hidden)return;
+    try{
+      audio(); // Also retries resume() on the first permitted user gesture.
+      if(!ac||!master||live||ac.state==='closed')return;
+      score??=bake();live=start();
+    }catch{/* An unavailable audio device must never block the title screen. */}
+  }
+  function stopTitleSound(seconds=.2){
+    if(muted||document.hidden||seconds<=0){
+      live=null;for(const part of playing)fade(part,0);return;
+    }
+    if(!live)return;
+    if(seconds>=.75&&ac.currentTime-live.start>.22){
+      // Give the Play button a final yelp even during a quiet part of the loop.
+      fade(live,.09);live=start();
+    }
+    fade(live,seconds);live=null;
+  }
+  function unlock(e){
+    if(e.isTrusted&&!e.repeat&&home&&!e.target?.closest?.('#sound'))titleAudio();
+  }
+  for(const name of ['pointerdown','pointerup','keydown'])document.addEventListener(name,unlock,true);
+  document.addEventListener('visibilitychange',()=>document.hidden?stopTitleSound(0):titleAudio());
+  window.addEventListener('pagehide',()=>stopTitleSound(0));
+  window.addEventListener('pageshow',()=>titleAudio());
+  return {titleAudio,stopTitleSound};
+})();
+
+// The company orchestra. Original 16-bar cues, written in concert C and transposed
+// for each department. Each space separates a swung eighth; '-' holds, '.' rests.
+const officeScore=(()=>{
+  const charts=[
+    {name:'The Customer Is Always Fired',key:5,bpm:136,lead:'cup',reply:'vibes',
+      changes:'C6 C#o Dm G7 Em A7 Dm G7 F6 Fm6 Em A7 Dm G7 C6 G7',
+      tune:[
+        '. G A - . G E D','C# - . . . E G A','F - A c - . . A','B - . G E D . .',
+        '. E G B d - B G','C# E . . . . . .','A - . F D F A c','B - - . . . . .',
+        'c - A . . G F A','Ab - . F D - . .','G B d - . B G E','A - . . G E C# .',
+        'D F A c - A . F','E D B - . A G F','E - . G A - . .','. . . . D F Ab B'
+      ]},
+    {name:'Strictly Confidential',key:2,bpm:116,lead:'reed',reply:'pluck',
+      changes:'Cm6 Cm6 Fm6 Bo Cm6 Eb7 Dh Gb AbM Gb Cm6 Ah Fm6 Dh Gb Cm6',
+      tune:[
+        'C . . G . . Eb D','C - . A G - . .','F . Ab - . D F .','B - . . . . . .',
+        '. G c - Eb . D C','Bb - G . . . . .','D . F Ab - . F .','B - . G Ab G F D',
+        'Eb - G - c - . .','B - . Ab G . F .','Eb G . c - . . .','A . . Eb . G F Eb',
+        'D - F . Ab - . .','. . D F Ab c - .','B . Ab G . . D .','C - - . . . . .'
+      ]},
+    {name:'Wet Paint',key:3,bpm:151,lead:'vibes',reply:'reed',
+      changes:'CM E7 Am A7 Dm G7 CM C7 FM F#o Em Eb7 Dm G7 C6 G7',
+      tune:[
+        '. E G B d - . G','Ab B . d e - . .','c - . E A G . E','C# - E . . . . G',
+        'F A . c e - d c','B - D . G . A B','G - . E D - . .','. . G A Bb c . .',
+        'A - c e - . c A','F# - . . Eb . c .','B G E - . G B .','Bb . G . Db F G Bb',
+        'A F D . . . A c','B d . B G F D .','E G . A c - - .','. . . . . D F B'
+      ]},
+    {name:'A Bright Future in Sales!',key:0,bpm:164,lead:'cup',reply:'vibes',
+      changes:'C6 A7 Dm G7 C6 F7 Dm G7 F6 F#o C6 A7 Dm G7 C6 G7',
+      tune:[
+        'G - . E A G . c','C# - E G . A . G','F A c - . A F D','B - . . . . . .',
+        '. E G c - G A c','Eb - . F A c . .','A - F D . F G A','B - - . . G . .',
+        'c - . A . F A c','d - c . A F# Eb .','E G A c . . G E','C# . E G A - . .',
+        'D F A c . A F D','G A B d - . B G','c - G . E - . .','. . . . D - F Ab'
+      ]}
+  ];
+  const tones={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const types={'6':[4,9,14],M:[4,11,14],m:[3,7,10],m6:[3,9,14],
+    '7':[4,10,14],b:[4,10,13],o:[3,6,9],h:[3,6,10]};
+  function pitch(s){
+    return tones[s[0].toUpperCase()]+(s[0]===s[0].toLowerCase()?12:0)
+      +(s[1]==='b'?-1:s[1]==='#'?1:0);
+  }
+  for(const chart of charts){
+    chart.beat=60/chart.bpm;
+    chart.chords=chart.changes.split(' ').map(name=>{
+      const type=name==='Gb'?'b':name.replace(/^[A-G][b#]?/,'');
+      return {root:chart.key+pitch(name==='Gb'?'G':name),voicing:types[type]};
+    });
+  }
+  const sr=22050,tau=2*Math.PI;
+  const random=rng(1956),noise=()=>random()*2-1;
+  let bank,bed=null,tag=null,quietUntil=0;
+  // A short sample per player. The attack, changing harmonics and slight
+  // pitch instability are printed into the samples, not new oscillators per note.
+  function instruments(){
+    const kit={};
+    function print(name,root,length,sample){
+      const pcm=new Float32Array(Math.ceil(length*sr)),hz=440*2**((root-69)/12);
+      for(let i=0;i<pcm.length;i++){
+        const s=i/sr;
+        pcm[i]=sample(s,hz)*Math.min(1,(length-s)*20);
+      }
+      kit[name]={root,pcm};
+    }
+    const sin=Math.sin,exp=Math.exp;
+    print('bass',39,1.16,(s,f)=>{
+      const p=tau*(s*f+.066*(1-exp(-s*73)));
+      return (1-exp(-s*380))*(.78*sin(p)*exp(-3.8*s)
+        +.54*sin(2*p+.17)*exp(-6*s)+.38*sin(3*p)*exp(-9*s)
+        +(.27*sin(4*p)+.15*sin(7*p)+noise()*.26)*exp(-46*s));
+    });
+    print('pluck',59,.8,(s,f)=>{
+      const p=tau*(s*f+.023*sin(32*s));
+      return (1-exp(-s*750))*exp(-8*s)*(sin(p)+.48*sin(2*p)
+        +(.37*sin(3.007*p)+.28*sin(5*p)+.1*noise())*exp(-16*s));
+    });
+    print('vibes',72,1.98,(s,f)=>{
+      const p=tau*s*f;
+      return (1-exp(-s*570))*(sin(p)*exp(-2.35*s)*(.9+.1*sin(34*s))
+        +.34*sin(p*3.99)*exp(-8*s)+.22*sin(p*9.86)*exp(-38*s));
+    });
+    for(const brass of [true,false]){
+      let phase=0;
+      print(brass?'cup':'reed',68,1.85,(s,f)=>{
+        const attack=1-exp(-s*67),wobble=sin(35*s);
+        phase+=tau*f/sr*(1-(brass?.094:.032)*exp(-51*s)
+          +.009*wobble*(1-exp(-8*s))+.002*noise());
+        const p=phase,edge=.52+.48*exp(-11*s);
+        const voice=brass?.58*sin(p)+.46*sin(2*p)+edge*(.52*sin(3*p)+.41*sin(4*p)+.32*sin(5*p)+.14*sin(7*p)):
+          .9*sin(p)+.13*sin(2*p)+edge*(.47*sin(3*p)+.24*sin(5*p)+.13*sin(7*p));
+        return attack*(voice+.023*noise())*(.94+.06*wobble)*(.74+.26*exp(-5*s));
+      });
+    }
+    let prev=0;
+    print('brush',60,.42,s=>{
+      const x=noise(),h=x-prev;prev=x;
+      return (h*.55+x*.32)*(1-exp(-s*140))*exp(-8*s)*(.8+.2*sin(37*s));
+    });
+    print('hat',60,.18,s=>{
+      const x=noise(),h=x-prev;prev=x;
+      return (h*.42+.17*sin(24107*s)*sin(30112*s))*exp(-26*s);
+    });
+    print('kick',60,.27,s=>sin(tau*(53*s+1.18*(1-exp(-44*s))))*exp(-20*s));
+    return kit;
+  }
+  // Render one bar ahead of the playhead. Long notes can ring over the bar line.
+  // This keeps the mobile audio graph down to a few short buffers and two gains.
+  function take(length,parts){
+    const buffer=ac.createBuffer(1,Math.ceil(sr*length),sr),out=buffer.getChannelData(0);
+    function hit(name,key,at,level,hold=2,bend=0){
+      const {root,pcm}=bank[name],speed=2**((key-root)/12);
+      const offset=Math.max(0,Math.floor(at*sr)),len=Math.min(out.length-offset,Math.floor(hold*sr));
+      const tail=Math.min(.085*sr,len*.34);
+      let p=0;
+      for(let i=0;i<len&&p<pcm.length-1;i++){
+        const k=p|0,fall=Math.max(0,1-(len-i)/(len*.47));
+        out[offset+i]+=(pcm[k]+(pcm[k+1]-pcm[k])*(p-k))*level*Math.min(1,(len-i)/tail);
+        p+=speed*(1+bend*fall*fall);
+      }
+    }
+    parts(hit);
+    // Narrow, warm optical soundtrack with a short studio room reflection.
+    let prev=0,dc=0;
+    for(let i=0;i<out.length;i++){
+      const dry=out[i]+(i>1370?out[i-1370]*.12:0)+(i>2311?out[i-2311]*.077:0);
+      prev+=.78*(dry-prev);dc+=.011*(prev-dc);
+      out[i]=Math.tanh(1.16*(prev-dc));
+    }
+    return buffer;
+  }
+  function bar(song,number){
+    const chart=charts[song],q=chart.beat,i=number%16,chorus=Math.floor(number/16);
+    const {root,voicing}=chart.chords[i],next=chart.chords[(i+1)%16].root;
+    const spooky=song===1,title=song===3,bridge=i>=8&&i<12;
+    const sparse=!title&&chorus%3===1&&i<8;
+    const turn=i%4===3,walking=!spooky||bridge;
+    const beat=k=>q*((k>>1)+(k%2?.635:0));
+    const low=p=>p>44?p-12:p;
+    return take(q*4+1.05,hit=>{
+      const r=low(36+root),dest=low(36+next);
+      const bass=[r,low(r+voicing[0]),low(r+(voicing[1]===6?6:7)),dest+(dest>r?-1:1)];
+      if(chorus%2)bass[1]=low(r+7);
+      for(let j=0;j<4;j++){
+        const at=j*q;
+        if(!(j%2)||walking||turn){
+          hit('bass',bass[j],at,.37+(j===0?.07:0)+noise()*.022,q*(walking?.97:1.39));
+        }
+        if(!(j%2))hit('kick',58,at,.17);
+        else hit('brush',60+noise(),at+.012,.146+noise()*.014);
+        hit('hat',59+noise(),at+.005,(j%2?.087:.051));
+        if(j%2&&!spooky)hit('hat',61,beat(2*j+1),.047);
+      }
+      // Pizzicato string section playing close voicings on the offbeats.
+      const punches=turn?[1,4,7]:spooky?[2,6]:i%2?[2,5]:[1,4];
+      for(const k of punches){
+        if(sparse&&k===4)continue;
+        voicing.forEach((n,j)=>{
+          const p=48+root+n;
+          hit('pluck',p>70?p-12:p,beat(k)+j*.004,.107+noise()*.019,q*.65);
+        });
+      }
+      const line=chart.tune[i].split(' ');
+      const echo=(i%4===1||bridge)!==(chorus%2===1);
+      const lead=echo?chart.reply:chart.lead;
+      if(!sparse||turn||i===0){
+        for(let j=0;j<8;j++){
+          const s=line[j];
+          if(!s||s==='.'||s==='-')continue;
+          let end=j+1;while(line[end]==='-')end++;
+          const p=60+chart.key+pitch(s),at=beat(j)+.012+noise()*.006;
+          const sustain=beat(end)-beat(j),volume=.243+noise()*.022+(j===0?.03:0);
+          const ring=lead==='vibes',fall=!ring&&end-j>1&&turn;
+          hit(lead,p,at,volume,ring?sustain+.49:sustain*.88,fall?-.13:0);
+          if(title&&i%4===0&&!(j%2))hit('reed',p-12,at+.008,.147,sustain*.8);
+        }
+      }else if(i%2===0){
+        [voicing[0],voicing[1],voicing[2]].forEach((n,j)=>hit('vibes',60+root+n,beat(2+j),.158,.59));
+      }
+      if(turn&&!sparse){
+        hit('brush',57,beat(6),.108);hit('hat',63,beat(7),.083);
+      }
+    });
+  }
+  function ending(won){
+    return take(2.45,hit=>{
+      if(won){
+        [60,64,69,67,76].forEach((n,j)=>{
+          const at=[.02,.145,.24,.485,.76][j],last=j===4;
+          hit('cup',n,at,.37,last?.56:.132,last?-.165:0);
+          hit('vibes',n+12,at,.245,.66);
+          hit('bass',[36,40,45,43,36][j],at,.41,.4);
+        });
+        for(const n of [60,64,69,74])hit('pluck',n,.76,.24);
+        hit('brush',56,.76,.32);hit('kick',55,.76,.58);
+        hit('vibes',84,1.265,.24,1.05);
+      }else{
+        for(const [j,n] of [64,62,61,54].entries()){
+          const at=j*.299,last=j===3;
+          hit('cup',n,at,.41,last?1.03:.255,last?-.35:-.088);
+          hit('reed',n-5,at,.25,last?.91:.235,last?-.32:-.073);
+          hit('bass',n-24,at,.46,last?.85:.28);
+        }
+        hit('brush',48,.897,.32);hit('kick',54,1.91,.5);hit('pluck',47,1.91,.44);
+      }
+    });
+  }
+  function channel(key,level){
+    const bus=ac.createGain();bus.gain.value=level;bus.connect(master);
+    return {key,bus,level,nodes:new Set(),number:0,at:ac.currentTime+.025};
+  }
+  function volume(group,value){
+    if(!group||value===group.level)return;
+    group.bus.gain.setTargetAtTime(value,ac.currentTime,.046);group.level=value;
+  }
+  function play(group,buffer,at){
+    const node=ac.createBufferSource();
+    node.buffer=buffer;node.connect(group.bus);group.nodes.add(node);
+    node.onended=()=>{
+      node.disconnect();group.nodes.delete(node);
+      if(!group.nodes.size&&group!==bed){
+        group.bus.disconnect();if(group===tag)tag=null;
+      }
+    };
+    node.start(at);
+  }
+  function retire(group,now=false){
+    if(!group)return;
+    volume(group,0);
+    if(now||!group.nodes.size)group.bus.disconnect();
+    for(const node of group.nodes)node.stop(ac.currentTime+(now?0:.16));
+  }
+  function silence(){
+    retire(bed,true);retire(tag,true);bed=tag=null;quietUntil=0;
+  }
+  function available(){return ac&&master&&!muted&&!document.hidden&&ac.state==='running'}
+  function sync(){
+    if(!available()){if(bed||tag)silence();return}
+    const key=home?3:floorIndex;
+    if(scene==='loss'){if(bed){retire(bed);bed=null}return}
+    bank??=instruments();
+    if(!bed||bed.key!==key){
+      retire(bed);bed=channel(key,0);
+      if(home&&tag){retire(tag);tag=null;quietUntil=0}
+    }
+    const time=ac.currentTime;
+    const level=home?.77:step===3?.32:scene?.235:.515;
+    volume(bed,time<quietUntil?.044:level);
+    if(bed.at>time+.38)return;
+    if(bed.at<time-.11)bed.at=time+.018;
+    play(bed,bar(key,bed.number++),bed.at);
+    bed.at+=charts[key].beat*4;
+  }
+  function sting(won){
+    if(!available())return;
+    bank??=instruments();
+    retire(tag);tag=channel(-1,.91);
+    quietUntil=ac.currentTime+(won?1.64:2.22);
+    volume(bed,.044);
+    play(tag,ending(won),tag.at);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+  window.addEventListener('pagehide',silence);
+  return {sync,sting};
+})();
+
+// Short original Foley cues. The mechanics share a little filtered noise but
+// each has its own combination of metal resonances, impacts and release times.
+const officeFx=(()=>{
+  let dust,lastStep=0,heel=0;
+  function noise(at,len,frequency,level,Q=.8){
+    if(!dust){
+      dust=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+      const samples=dust.getChannelData(0),prng=rng(7321);
+      for(let i=0;i<samples.length;i++)samples[i]=prng()*2-1;
+    }
+    const s=ac.createBufferSource(),filter=ac.createBiquadFilter(),g=ac.createGain(),start=ac.currentTime+at;
+    s.buffer=dust;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=Q;
+    g.gain.setValueAtTime(.001,start);g.gain.linearRampToValueAtTime(level,start+.003);
+    g.gain.exponentialRampToValueAtTime(.0001,start+len);
+    s.connect(filter);filter.connect(g);g.connect(master);
+    s.start(start,Math.random()*(.98-len),len);
+  }
+  function ring(hz,at,amp=.22){
+    [1,2.008,2.73,4.04].forEach((r,i)=>note(hz*r,at,.78/(1+i*.48),amp/(1+i*.95),'sine',hz*r*.998));
+    noise(at,.036,3600,amp);
+  }
+  function clack(at,weight=1){
+    noise(at,.054,2150,.57*weight);noise(at+.034,.051,780,.33*weight);
+    note(281,at,.064,.21*weight,'sine',119);
+    note(1450+Math.random()*75,at+.032,.092,.063*weight,'sine');
+  }
+  function cue(id){
+    if(muted||!ac||ac.state!=='running'||document.hidden)return;
+    switch(id){
+      case 'step':
+        if(ac.currentTime-lastStep<.225)return;
+        lastStep=ac.currentTime;heel=1-heel;
+        noise(0,.095,390+heel*80,.24);note(127+heel*18,0,.09,.087,'sine',70);
+        noise(.047,.074,1230,.078);break;
+      case 'phone':
+        for(let i=0;i<8;i++){const at=i*.061+(i>3?.15:0);ring(i%2?1040:842,at,.082)}
+        break;
+      case 'lift':noise(0,.45,380,.32);ring(747,.075);ring(996,.16,.19);break;
+      case 'shutter':
+        clack(0,1.18);noise(.044,.13,4950,.36);clack(.116,.69);note(340,.108,.16,.123,'triangle',880);break;
+      case 'type':
+        [0,.08,.154,.248,.304,.419].forEach((at,i)=>clack(at,i%2?.58:.82));
+        ring(1318,.48,.15);noise(.542,.2,670,.35);break;
+      case 'drawer':noise(0,.29,1400,.29);clack(.115);noise(.15,.22,900,.31);break;
+      case 'stamp':
+        noise(0,.11,140,.95);noise(.008,.17,997,.61);
+        note(143,0,.26,.79,'sine',39);note(247,.017,.12,.35,'triangle',97);
+        clack(.157,.57);break;
+      case 'tape':clack(0,.9);noise(.038,.64,5100,.155);note(146,.03,.13,.17,'triangle',413);break;
+      case 'tear':for(let i=0;i<8;i++)noise(.043*i,.147,440+i*241,.44);break;
+      case 'clear':clack(0,.65);ring(985,.05,.16);ring(1242,.135,.12);break;
+      case 'alert':noise(0,.24,288,.4);note(284,0,.205,.3,'triangle',212);note(215,.175,.31,.31,'triangle',93);break;
+      default:clack(0,.68);
+    }
+  }
+  return cue;
+})();
+
 // Each contraption works with a tap alone as well as a continuous drag.
 // Keep the mechanism, its hit testing and the winning layout together.
 const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
@@ -2123,7 +2968,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     rect(c,x,y,w,h,col,ink,2.6);
     for(let i=0;i<7;i++)oval(c,x+9+(w-18)*i/6,y+7,2.1,2.1,'#987a55');
   }
-  function err(s){sayNote(s);note(166,.01,.2,.27,'triangle',68)}
+  function err(s){strike(s)}
   function clear(){sayNote('')}
   function tickle(){clear();note(540,0,.08,.22,'triangle',180)}
   function clickCard(x,y){
@@ -2520,7 +3365,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
 const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
   const ivory='#fff8df',navy='#194765',blue='#287287',gold='#ffcf65',shadow='#162e305c';
   let current,gesture;
-  function bad(text){sayNote(text);note(192,.01,.25,.21,'triangle',62)}
+  function bad(text){strike(text)}
   function changed(){sayNote('');note(420,0,.09,.27,'triangle',129)}
   function at(c,x,y,s,fn){
     c.save();c.translate(x,y);c.scale(s,s);fn(c);c.restore();
@@ -2876,9 +3721,8 @@ function openTrick(id){
       en('Tap the '+(first==='gus'?'mop':'wrench')+' orders as they pass. Give '+name+' five jobs at once.','سفارش‌های '+(first==='gus'?'نظافت':'تعمیر')+' رو روی نوار بزن. پنج‌تاشو بنداز گردن '+name+'.'),en('Assign jobs','کار بده')],
     meter:[en('Aim higher!','بالاتر، بالاتر!'),
       en('Stop the needle in the red zone twice. Set a quota nobody could meet.','دو بار عقربه رو توی قسمت قرمز نگه دار. یه حد نصاب بذار که هیچ‌کس بهش نرسه.'),en('Stop needle','نگه دار')],
-    tick:[en('Carbon copy','رونوشت برابر اصل'),
-      first==='june'?en('Punch the three late dates shown above into June’s clean time sheet.','سه تاریخ بالای برگه رو به‌عنوان تأخیر توی کارنامهٔ سفید جون سوراخ کن.'):
-      en('Punch Vera’s three-digit staff number onto your complaint file. Keep the same order.','شمارهٔ سه‌رقمی ورا رو به ترتیب روی پروندهٔ شکایت‌های خودت بزن.'),en('File it','ثبت کن')],
+    tick:[en('Whose logo?','لوگو مال کیه؟'),
+      en('Put your staff number on Ivy’s design. Tap the digits shown, left to right.','شمارهٔ پرسنلی خودت رو پای طرح آیوی بزن. سه رقم بالا رو از چپ به راست وارد کن.'),en('Claim it','بزن به اسم خودت')],
     tally:[en('On the record','مستند و معتبر'),
       first==='rose'?en('One angry customer. Make it look like three. Set the counter to 03.','یه مشتری شاکیه. بکنش سه تا. شمارنده رو بذار روی ۰۳.'):
       en('Move all eleven complaints into Vera’s file. Set the counter to 11.','هر یازده شکایت رو بنداز توی پروندهٔ ورا. شمارنده رو بذار روی ۱۱.'),en('Submit','ثبت گزارش')]
@@ -2892,6 +3736,17 @@ function openTrick(id){
 }
 function trickError(s){sayNote(s);note(182,0,.2,.26,'triangle',64)}
 function frameGood(){return trick.x>=146&&trick.x<=186}
+function chessBreak(c,x,y,s=1){
+  c.save();c.translate(x,y);c.scale(s,s);
+  rect(c,-87,-3,174,53,'#834526',ink,3);
+  for(let j=0;j<8;j++)for(let i=0;i<8;i++)rect(c,-80+20*i,j*6,20,6,(i+j)%2?ink:cream);
+  for(const [i,j,white] of [[0,1,1],[3,1,1],[5,3,0],[4,6,1],[2,5,0],[7,6,0],[6,0,0]]){
+    const px=-70+20*i,py=3+6*j,fill=white?cream:'#383442';
+    poly(c,[px-8,py,px-3,py-9,px+3,py-9,px+8,py],fill,ink,2);
+    oval(c,px,py-13,6,6,fill,ink,2);
+  }
+  c.restore();
+}
 function saveCrop(x){
   snapImage=sheet(440,440);
   const c=snapImage.getContext('2d');
@@ -2899,28 +3754,31 @@ function saveCrop(x){
   rect(c,0,0,220,220,'#8ab3a3');
   rect(c,0,175,220,45,'#ae6737',ink,3);
   adBust(c,person.id,161-x,12,203,0,1);
+  chessBreak(c,110,174,.83);
 }
 function needleX(){return 278+207*Math.sin((t-entered)*2.55+trick.shift)}
 function checkTrick(){
   const a=trick;
   switch(a.id){
     case 'crop':
-      if(!frameGood())return trickError(a.x<146?en('Slide right. The break sign is showing.','برو راست. تابلو هنوز پیداست.'):en('Slide left. I can see the coffee.','برو چپ. قهوه پیداست.'));
+      if(!frameGood())return strike(a.x<146?en('Slide right. The break sign is showing.','برو راست. تابلو هنوز پیداست.'):en('Slide left. I can see the coffee.','برو چپ. قهوه پیداست.'));
       saveCrop(a.x);flash();break;
     case 'stamp':
-      if(a.card!==a.active)return trickError(en('That won’t get anyone fired. Try the red box.','با این کسی اخراج نمی‌شه. خونهٔ قرمز رو بزن.'));break;
+      if(a.card===-1)return trickError(en('Choose a box first.','اول یه خونه انتخاب کن.'));
+      if(a.card!==a.active)return strike(en('That won’t get anyone fired. Try the red box.','با این کسی اخراج نمی‌شه. خونهٔ قرمز رو بزن.'));break;
     case 'pile':
       if(a.n<5)return trickError(en('Keep going. Five jobs ought to do it.','هنوز جا داره. پنج تا کار بده بهش.'));break;
     case 'meter':{
       const x=needleX();
-      if(x<a.zone||x>a.zone+105)return trickError(en('Missed! Stop while the needle is in the red.','نشد! عقربه که رفت روی قرمز بزن.'));
+      if(x<a.zone||x>a.zone+105)return strike(en('Missed! Stop while the needle is in the red.','نشد! عقربه که رفت روی قرمز بزن.'));
       if(!a.n){a.n++;a.zone=a.zone>255?105:354;note(660);sayNote(en('One more!','یه بار دیگه!'));return}
       break;
     }
     case 'tick':
-      if(!a.goal.every((i,k)=>a.stamps[k]===i))return trickError(en('Match all three numbers, left to right.','هر سه تا عدد رو از چپ به راست بزن.'));break;
+      if(a.stamps.length!==3)return trickError(en('Enter three digits.','سه رقم رو وارد کن.'));
+      if(!a.goal.every((i,k)=>a.stamps[k]===i))return strike(en('Match all three numbers, left to right.','هر سه تا عدد رو از چپ به راست بزن.'));break;
     case 'tally':
-      if(a.n!==countOf())return trickError(en('Wrong number. Even we can count.','عدد اشتباهه. دیگه شمردن که بلدیم.'));break;
+      if(a.n!==countOf())return strike(en('Wrong number. Even we can count.','عدد اشتباهه. دیگه شمردن که بلدیم.'));break;
   }
   advance();
 }
@@ -2951,7 +3809,7 @@ function trickTap(x,y){
       if(y<113||y>257)return;
       const q=belt().find(p=>Math.abs(p.x-x)<56&&!a.hits.has(p.i));
       if(!q||a.n===5)return;
-      if(q.type!==(person.id==='gus'?1:0))return trickError(en('Wrong job. Look for the matching tool.','کارش این نیست. ابزار بالای صفحه رو پیدا کن.'));
+      if(q.type!==(person.id==='gus'?1:0))return strike(en('Wrong job. Look for the matching tool.','کارش این نیست. ابزار بالای صفحه رو پیدا کن.'));
       a.hits.add(q.i);a.n++;
       if(reduce||a.n===5)entered=t;
       if(reduce)a.hits.clear();
@@ -2998,6 +3856,7 @@ function trickArt(c){
     rect(c,10,56,136,94,scarlet,ink,4);
     words(en('ON','وقت'),78,83,29,112,cream);words(en('BREAK','استراحت'),78,123,31,123,cream);
     adBust(c,person.id,167,36,203,t,1);
+    chessBreak(c,269,207);
     oval(c,472,233,64,18,cream,ink,3);
     oval(c,505,186,37,28,cream,ink,4);oval(c,507,186,24,17,teal,ink,2);
     rect(c,422,156,85,71,cream,ink,3);oval(c,465,157,43,11,'#6f3525',ink,3);
@@ -3076,21 +3935,458 @@ function trickArt(c){
   }
 }
 
+// Nine small office machines. All gestures use the 560 × 282 artboard.
+let incident;
+const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp}=(()=>{
+  const paper='#fff7dc',gold='#ffcd60',navy='#194557',rust='#a04327',rose='#ee9472';
+  const clock=()=>reduce?0:t-entered;
+  const inside=(x,y,cx,cy,w,h)=>Math.abs(x-cx)<=w/2&&Math.abs(y-cy)<=h/2;
+  const rnd=n=>Math.floor(Math.random()*n);
+  function change(hz=480){
+    sayNote('');note(hz,0,.095,.26,'triangle',hz*.49);
+  }
+  function card(c,x,y,w,h,col=paper,edge=ink){
+    rect(c,x+3,y+4,w,h,'#162e3080');rect(c,x,y,w,h,col,edge,3);
+  }
+  function word(c,msg,x,y,size,max,color=ink){artWords(c,msg,x,y,size,max,color)}
+  function tick(c,x,y,r,check=true){
+    oval(c,x,y,r,r,check?teal:scarlet,ink,2);
+    if(check)line(c,[x-r*.56,y,x-r*.14,y+r*.44,x+r*.6,y-r*.4],paper,r*.3);
+    else for(const j of [-1,1])line(c,[x-r*.45,y-j*r*.45,x+r*.45,y+j*r*.45],paper,r*.3);
+  }
+  function speaker(c,x,y,r){
+    oval(c,x,y,r,r,ink,ink,2);
+    for(let j=-3;j<4;j++){
+      const w=r*Math.sqrt(1-j*j/16)*.89;
+      line(c,[x-w,y+r*j/4,x+w,y+r*j/4],gold,r*.12);
+    }
+  }
+  function button(c,x,y,w,h,words,hot=false){
+    card(c,x-w*.5,y-h*.5,w,h,hot?scarlet:cream);
+    word(c,words,x,y+1,25,w-12,hot?paper:ink);
+  }
+  function backdrop(c,color){
+    rect(c,1,1,558,280,color,ink,3);
+    pattern(c,6,6,548,270,'#302a271f',6,1.5);
+  }
+  function cc(){
+    const list=shuffle(['omar','june','ben','ivy']),off=new Set();
+    return {
+      title:en('Reply almost all','ارسال به تقریباً همه'),
+      help:en('Tap Omar to drop him from the CC list. Everyone else gets the meeting invite.','روی عمر بزن تا اسمش از رونوشت حذف شه. بقیه باید دعوت‌نامه بگیرن.'),
+      label:en('Send invite','بفرست'),omar:list.indexOf('omar'),
+      up(x,y){
+        const i=list.findIndex((_,k)=>inside(x,y,82+132*k,160,129,181));
+        if(i<0)return;
+        if(off.has(i))off.delete(i);else off.add(i);
+        change(off.has(i)?295:570);
+      },
+      submit(){
+        if(!off.size)return sayNote(en('Still a full house. Tap a name.','هنوز همه تو فهرستن. روی یه اسم بزن.'));
+        if(off.size!==1||!off.has(this.omar))return strike(en('Someone checked the CC list. Only Omar should be missing.','یکی رونوشت رو چک کرد. فقط اسم عمر باید جا بیفته.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,navy);
+        card(c,11,10,536,257,cream);
+        for(let j=0;j<16;j++){
+          const x=17+j*32;
+          poly(c,[x,260,x+12,250,x+31,250,x+19,260],j%2?navy:scarlet);
+        }
+        toolIcon(c,2,48,39,.74);
+        word(c,en('MEETING  #8','جلسهٔ شمارهٔ ۸'),240,40,29,302);
+        word(c,en('CC','رونوشت'),471,41,23,115,scarlet);
+        line(c,[22,65,537,65],ink,2);
+        list.forEach((id,i)=>{
+          const x=82+132*i,dropped=off.has(i);
+          card(c,x-56,81,112,151,dropped?rose:paper);
+          rect(c,x-49,88,98,95,dropped?'#dbab89':pale,ink,1);
+          adBust(c,id,x-46,90,92,t,i<2?1:-1);
+          word(c,who(id),x,208,27,99);
+          if(dropped){
+            line(c,[x-51,178,x+51,89],scarlet,8);
+            line(c,[x-50,214,x+50,201],scarlet,5);
+          }
+          tick(c,x+39,102,15,!dropped);
+        });
+      }
+    };
+  }
+  function late(){
+    const copies=new Set(),src=rnd(5);
+    function inkDay(x,y){
+      const i=Math.round((x-72)/104);
+      if(i<0||i>4||y<58||y>250||i===src||copies.has(i))return;
+      copies.add(i);change(370+62*copies.size);
+    }
+    return {
+      title:en('A perfect record','سابقه‌دارش کن'),
+      help:en('June missed one meeting. Drag across the week or tap the other days to copy that 10:30.','جون فقط یه جلسه رو از دست داد. روی بقیهٔ روزها بکش یا بزن تا همه بشن ۱۰:۳۰.'),
+      label:en('File week','ثبت هفته'),late:src,
+      down:inkDay,move:inkDay,up:inkDay,
+      submit(){
+        if(copies.size<4)return sayNote(en('Still punctual on a few days.','هنوز چند روز به‌موقع اومده.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,'#aa643d');
+        card(c,11,10,536,258,cream);
+        rect(c,13,12,532,48,ink);
+        word(c,en('JUNE  /  TIME CARD','کارت ورود جون'),199,37,27,328,paper);
+        word(c,en('LATE','تأخیر')+'  '+(1+copies.size)+'/5',450,37,23,175,gold);
+        const days=en(['MON','TUE','WED','THU','FRI'],['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه']);
+        for(let i=0;i<5;i++){
+          const x=72+i*104,isCopy=copies.has(i),red=i===src||isCopy;
+          rect(c,x-48,67,96,184,i===src?'#ffe098':paper,ink,2);
+          word(c,days[i],x,93,22,89);
+          oval(c,x,146,34,34,cream,ink,3);
+          for(let j=0;j<12;j++){
+            const a=PI*j/6;
+            oval(c,x+28*Math.sin(a),146-28*Math.cos(a),1.75,1.75,ink);
+          }
+          line(c,[x-(red?14:19),146-(red?14:0),x,146,x,146+(red?22:-22)],red?scarlet:ink,4);
+          oval(c,x,146,4,4,ink);
+          c.save();c.translate(x,211);c.rotate(isCopy?-.075:0);
+          rect(c,-43,-20,86,40,red?scarlet:teal,ink,2);
+          mark(c,red?'10:30':'9:00',0,2,28,cream,77);
+          c.restore();
+        }
+      }
+    };
+  }
+  function tags(){
+    const sent=new Set();
+    return {
+      title:en('Just following up','فقط خواستم پیگیری کنم'),
+      help:en('Vera sent all three reports. Pick the team chat and tag her for each one anyway.','ورا هر سه گزارش رو فرستاده. گروه شرکت رو انتخاب کن و برای هر سه‌تا تگش کن.'),
+      label:en('Post reminders','پیگیری کن'),team:false,
+      up(x,y){
+        if(y<75){this.team=x>=280;change();return}
+        const i=Math.round((y-103)/66);
+        if(x<369||i<0||i>2)return;
+        if(sent.has(i))sent.delete(i);else sent.add(i);
+        change(450+sent.size*85);
+      },
+      submit(){
+        if(sent.size<3)return sayNote(en('All three reports need a public reminder.','برای هر سه‌تا یه یادآوری بفرست.'));
+        if(!this.team)return strike(en('Private chat. Vera replied with all three receipts.','خصوصی فرستادی. ورا هر سه رسید رو برات فرستاد.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,navy);
+        button(c,145,42,246,49,en('Private chat','پیام خصوصی'),!this.team);
+        button(c,415,42,246,49,en('Team chat','گروه شرکت'),this.team);
+        const files=en(['Payroll','Overtime','Leave'],['حقوق','اضافه‌کاری','مرخصی']);
+        files.forEach((name,i)=>{
+          const cy=103+i*66,on=sent.has(i);
+          rect(c,20,cy-27,354,56,paper,ink,2);
+          adBust(c,'vera',27,cy-24,49,t);
+          word(c,name,157,cy+2,25,146);
+          tick(c,250,cy,14);
+          word(c,en('SENT','ارسال شد'),316,cy+2,20,97,teal);
+          button(c,461,cy,153,54,on?en('@ Vera','ورا @'):en('+ Tag','تگ کن'),on);
+        });
+      }
+    };
+  }
+  function rumor(){
+    const spins=[
+      en('We should fix the system.','بهتره سیستم رو درست کنیم.'),
+      en('The system is broken.','این سیستم خرابه.'),
+      en('She wants to bring it down!','می‌خواد سیستم رو به هم بریزه!')
+    ];
+    const knobs=[[248,140],[360,90],[472,140]];
+    return {
+      title:en('The office grapevine','از خودم شنیدم'),
+      help:en('Vera told you in private. Turn the gossip dial all the way to the red mark.','ورا اینو فقط به تو گفته. عقربهٔ شایعه رو ببر تا آخر، روی قرمز.'),
+      label:en('Pass it on','پخش کن'),spin:0,
+      move(x,y){
+        if(x<178||y>209)return;
+        const i=x<310?0:x<410?1:2;
+        if(i===this.spin)return;
+        this.spin=i;change(350+i*160);
+      },
+      up(x,y){this.move(x,y)},
+      submit(){
+        if(this.spin<2)return strike(en('They took her suggestion. You made her look good.','پیشنهادش رو قبول کردن. واسه‌ش پله شدی.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,'#b76b43');
+        rect(c,16,12,529,250,navy,ink,4);
+        oval(c,103,106,76,76,gold,ink,4);
+        adBust(c,'vera',39,44,129,t);
+        for(let i=0;i<3;i++)line(c,[169+i*9,77-i*5,175+i*12,89-i*4],gold,4);
+        word(c,en('GOSSIP','شایعه'),359,39,26,288,paper);
+        const p=knobs[this.spin];
+        c.beginPath();c.arc(360,193,110,PI*1.14,PI*1.86);c.strokeStyle=cream;c.lineWidth=18;c.stroke();
+        knobs.forEach(([x,y],i)=>{
+          oval(c,x,y,25,25,[pale,sun,scarlet][i],ink,3);
+          mark(c,['−','+','!'][i],x,y+1,34,i<2?ink:paper);
+        });
+        const d=Math.hypot(p[0]-360,p[1]-192);
+        line(c,[360,192,p[0]+(360-p[0])*30/d,p[1]+(192-p[1])*30/d],ink,13);
+        line(c,[360,192,p[0]+(360-p[0])*30/d,p[1]+(192-p[1])*30/d],gold,7);
+        oval(c,360,191,31,31,rust,ink,4);oval(c,360,191,19,19,gold,ink,2);
+        card(c,25,211,509,53,cream);
+        word(c,spins[this.spin],279,239,26,487,this.spin===2?scarlet:ink);
+      }
+    };
+  }
+  function coffeeBreak(){
+    const lift=()=>reduce?1:lim(.45-1.35*Math.cos(clock()*2.15),0,1);
+    return {
+      title:en('Not even a sip','نذاشتی یه قلپ بخوره'),
+      help:en('When Gus raises his cup and the light turns red, tap the bell to call him back.','تا گاس فنجون رو آورد بالا و چراغ قرمز شد، زنگ رو بزن که برگرده سر کار.'),
+      upNow:()=>lift()>.91,
+      up(x,y){
+        if(!inside(x,y,424,188,218,161))return;
+        note(1230,0,.51,.33,'sine',1220);note(1880,.01,.39,.11);
+        if(!this.upNow())return strike(en('Too soon. He heard you coming. Wait for red.','زود زنگ زدی. دستت رو خوند. صبر کن قرمز شه.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,pale);
+        const k=lift(),go=this.upNow();
+        rect(c,3,207,554,72,'#ad6137',ink,3);
+        oval(c,141,133,111,111,gold,ink,3);
+        adBust(c,'gus',33,21,217,t);
+        oval(c,217,245,70,12,cream,ink,3);
+        c.save();c.translate(216-39*k,201-79*k);c.rotate(-k*.18);
+        oval(c,44,12,23,23,cream,ink,4);oval(c,46,11,10,11,rust,ink,2);
+        rect(c,-45,-18,90,72,cream,ink,4);
+        oval(c,0,-18,45,11,'#633425',ink,3);
+        rect(c,-43,7,86,13,scarlet);
+        c.restore();
+        rect(c,322,22,202,70,ink,ink,3);
+        oval(c,359,56,22,22,go?scarlet:'#546863',paper,3);
+        word(c,go?en('RING!','بزن!'):en('WAIT','صبر کن'),452,58,27,127,paper);
+        if(go)for(const side of [-1,1]){
+          line(c,[425+side*60,112,425+side*75,93],scarlet,5);
+          line(c,[425+side*81,137,425+side*104,123],scarlet,5);
+        }
+        rect(c,416,120,15,31,ink);
+        oval(c,424,115,26,10,scarlet,ink,3);
+        c.beginPath();c.arc(424,221,82,PI,PI*2);fill(c,gold,ink,4);
+        oval(c,424,219,86,13,gold,ink,3);
+        rect(c,329,224,190,24,rust,ink,4);
+        shine(c,385,174,22,paper);
+      }
+    };
+  }
+  function focus(){
+    const positions=shuffle([[391,59],[397,211],[158,53]]);
+    const questions=en(['Busy?','What time is it?','Still busy?'],['کاری داری؟','ساعت چنده؟','هنوز کار داری؟']);
+    return {
+      title:en('One quick question','فقط یه سؤال کوچیک'),
+      help:en('Tap each speech bubble. Interrupt Hank three times while he fixes the radio.','روی حباب‌های حرف بزن. تا هنک داره رادیو رو تعمیر می‌کنه سه بار بپر وسط کارش.'),
+      label:en('Report delay','از تأخیرش بگو'),n:0,
+      bubble(){
+        const [x,y]=positions[Math.min(2,this.n)];
+        return [x+8*Math.sin(clock()*4),y+4*Math.cos(clock()*5)];
+      },
+      up(x,y){
+        if(this.n===3)return;
+        const [cx,cy]=this.bubble();
+        if(!inside(x,y,cx,cy,278,104))return;
+        this.n++;change(420+150*this.n);note(300,.095,.12);
+        if(this.n===3)sayNote(en('Now he’s behind. How unprofessional.','حالا از کارش عقب افتاد. چقدر بی‌مسئولیت!'));
+      },
+      submit(){
+        if(this.n!==3)return sayNote(en('Keep asking. He’s still getting work done.','بازم بپرس. هنوز داره کار می‌کنه.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,'#db9e4c');
+        adBust(c,'hank',32,64,207,t);
+        rect(c,1,230,558,51,'#a55c31',ink,4);
+        radio(c,238,191,.85,0);
+        toolIcon(c,0,100,218,1.21);
+        for(let i=0;i<3;i++){
+          const x=361+72*i;oval(c,x,135,24,24,i<this.n?scarlet:cream,ink,3);
+          mark(c,'?',x,136,32,i<this.n?paper:ink);
+        }
+        if(this.n===3){
+          for(const x of [56,137,207])shine(c,x,45,27,scarlet);
+          return;
+        }
+        const [x,y]=this.bubble();
+        poly(c,[x-40,y+21,x-93,y+61,x+14,y+29],ink);
+        oval(c,x+2,y+3,131,43,ink);
+        oval(c,x,y,131,43,paper,ink,4);
+        word(c,questions[this.n],x,y,30,221);
+      }
+    };
+  }
+  function reject(){
+    const bad=rnd(8);
+    function inspect(x,y){
+      if(x<0||x>560||y<0||y>282)return;
+      const row=y<109?0:y>173?1:-1;
+      if(row===-1)return;
+      const i=lim(Math.round((x-88)/128),0,3)+row*4;
+      if(incident.selected!==i){incident.selected=i;change()}
+    }
+    return {
+      title:en('A loose screw','پیچوندنِ استادکار'),
+      help:en('The radio works. Find the only screw with a crooked slot and circle it.','رادیو سالمه. تنها پیچی رو که شیارش کجه پیدا کن و روش بزن.'),
+      label:en('Reject repair','کارش رو رد کن'),bad,selected:-1,
+      down:inspect,move:inspect,up:inspect,
+      submit(){
+        if(this.selected<0)return sayNote(en('Tap a screw to circle it.','روی یکی از پیچ‌ها بزن تا دورش خط بکشی.'));
+        if(this.selected!==bad)return strike(en('That one’s straight. Even the boss can tell.','این یکی صافه. حتی رئیس هم فهمید.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,'#8a512e');
+        card(c,17,13,526,252,'#d8bb83');
+        rect(c,34,97,490,87,navy,ink,3);
+        for(let i=0;i<8;i++){
+          const x=88+128*(i%4),y=i<4?55:226;
+          oval(c,x+2,y+2,29,29,rust);oval(c,x,y,28,28,pale,ink,4);
+          oval(c,x-9,y-14,8,4,cream);
+          const k=bad===i?13:0;
+          line(c,[x-18,y+k,x+18,y-k],ink,7);
+          if(i===this.selected){
+            oval(c,x,y,44,37,null,scarlet,7);oval(c,x+3,y-2,47,35,null,scarlet,3);
+          }
+        }
+        speaker(c,88,141,35);
+        for(let i=0;i<16;i++){
+          const h=4+21*Math.abs(Math.sin(clock()*6+i*.8));
+          line(c,[139+i*9,141-h,139+i*9,141+h],gold,5);
+        }
+        tick(c,318,140,20);
+        word(c,en('PASSED','تأیید شد'),420,142,29,145,cream);
+      }
+    };
+  }
+  // The same radio prop shows up at Hank's bench, in the catalog and on stage.
+  function radio(c,x,y,size,variant){
+    c.save();c.translate(x,y);c.scale(size,size);
+    const color=[scarlet,teal,navy][variant],cx=variant===1?32:-32;
+    line(c,[-33,-18,-33,-46,33,-46,33,-18],ink,10);
+    line(c,[-33,-18,-33,-46,33,-46,33,-18],gold,4);
+    rect(c,-70,-30,140,81,color,ink,4);
+    rect(c,-62,-23,124,66,cream,ink,3);
+    speaker(c,cx,10,26);
+    rect(c,-cx-24,-13,48,17,sky,ink,3);
+    line(c,[-cx+5,-12,-cx+5,3],scarlet,3);
+    const knobs=variant===2?1:2;
+    for(let i=0;i<knobs;i++)oval(c,-cx+(knobs===1?0:i*26-13),23,knobs===1?14:9,knobs===1?14:9,color,ink,3);
+    c.restore();
+  }
+  function dupe(){
+    const models=shuffle([0,1,2]),real=rnd(3),match=models.indexOf(real);
+    return {
+      title:en('Seen it before','این که تکراریه'),
+      help:en('Find the old radio that looks like Ed’s. Check the speaker and the knobs.','رادیوی قدیمی شبیه طرح اِد رو پیدا کن. جای بلندگو و تعداد دکمه‌ها رو ببین.'),
+      label:en('Show the director','نشون مدیر بده'),match,selected:-1,
+      up(x,y){
+        if(y<115)return;
+        this.selected=lim(Math.round((x-97)/183),0,2);change();
+      },
+      submit(){
+        if(this.selected<0)return sayNote(en('Pick an old model below.','از پایین یه مدل قدیمی انتخاب کن.'));
+        if(this.selected!==match)return strike(en('Different model. Ed got a round of applause.','این یه مدل دیگه‌ست. همه برای اِد دست زدن.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,teal);
+        card(c,13,10,530,99,cream);
+        radio(c,278,59,.91,real);
+        word(c,en('ED’S','طرح اِد'),104,61,29,142);
+        word(c,en('NEW!','جدید!'),451,61,29,143,scarlet);
+        models.forEach((m,i)=>{
+          const x=97+183*i,sel=this.selected===i;
+          card(c,x-82,125,164,139,sel?gold:paper,sel?scarlet:ink);
+          word(c,String(1931+i*6),x,149,23,100);
+          radio(c,x,208,.94,m);
+          if(sel)tick(c,x+57,150,15);
+        });
+      }
+    };
+  }
+  function credit(){
+    return {
+      title:en('Thanks for the support','خیلی ممنون از حمایتت'),
+      help:en('Cut Ed’s mic. Then tap your face to take over his pitch.','اول میکروفن اِد رو قطع کن. بعد روی عکس خودت بزن و جاش ارائه بده.'),
+      label:en('Go live','پخش کن'),off:false,mine:false,
+      up(x,y){
+        if(x<185){this.off=!this.off;change(this.off?203:376);return}
+        if(y<56||y>266)return;
+        this.mine=x>362;change();
+      },
+      submit(){
+        if(!this.off&&!this.mine)return sayNote(en('His mic is still on.','میکروفنش هنوز روشنه.'));
+        if(!this.off)return strike(en('The room heard Ed call you a thief. Loud and clear.','کل سالن شنید اِد بهت گفت دزد. چه صدای شفافی!'));
+        if(!this.mine)return sayNote(en('Now tap your portrait.','حالا روی عکس خودت بزن.'));
+        advance();
+      },
+      draw(c){
+        backdrop(c,navy);
+        card(c,13,15,163,250,cream);
+        word(c,en('ED’S MIC','میکروفن اِد'),94,45,23,144);
+        oval(c,94,131,55,55,this.off?scarlet:teal,ink,4);
+        rect(c,81,94,26,53,cream,ink,4);
+        for(let j=0;j<4;j++)line(c,[82,102+j*9,96,102+j*9],ink,3);
+        line(c,[69,120,69,143,82,155,106,155,118,143,118,120],paper,5);
+        line(c,[94,156,94,169],paper,5);
+        if(this.off){line(c,[56,172,131,90],ink,10);line(c,[56,172,131,90],gold,5)}
+        word(c,this.off?en('OFF','قطع'):en('ON','وصل'),94,226,28,134,this.off?scarlet:teal);
+        rect(c,192,15,351,250,'#953125',ink,3);
+        for(let x=202;x<541;x+=24)rect(c,x,17,10,245,'#6e271e');
+        const x=this.mine?453:281;
+        poly(c,[349,15,380,15,x+96,258,x-96,258],'#ffdf87c9');
+        rect(c,197,16,341,42,ink);
+        word(c,en('PRESENTER','ارائه‌دهنده'),365,39,24,280,paper);
+        ['ed','you'].forEach((id,i)=>{
+          const xx=281+168*i,lit=this.mine===!!i;
+          card(c,xx-72,72,144,174,lit?gold:cream);
+          adBust(c,id,xx-64,79,128,t,i?-1:1);
+          word(c,who(id),xx,224,26,132);
+          if(!lit)rect(c,xx-72,72,144,174,'#142b3266');
+        });
+      }
+    };
+  }
+  const puzzles={cc,late,tags,rumor,break:coffeeBreak,focus,reject,dupe,credit};
+  function openIncident(id){
+    incident={id,...puzzles[id]()};
+    panel('incident',incident.title,incident.help);
+    if(incident.submit)btn('incidentDone',incident.label,()=>incident.submit());
+  }
+  function incidentArt(c){
+    c.save();c.beginPath();c.rect(0,0,560,282);c.clip();
+    c.lineJoin='round';c.lineCap='round';
+    incident.draw(c);c.restore();
+  }
+  function incidentDown(x,y){incident.down?.(x,y)}
+  function incidentMove(x,y){incident.move?.(x,y)}
+  function incidentUp(x,y){
+    if(x>=0&&x<=560&&y>=0&&y<=282)incident.up?.(x,y);
+  }
+  return {incidentIds:new Set(Object.keys(puzzles)),openIncident,incidentArt,incidentDown,incidentMove,incidentUp};
+})();
+
 const art=$('art'),brush=art.getContext('2d');
 let locked=false,cuts=new Set(),stamped=0;
 function closeScene(){
   scene='';locked=false;stamped=0;stop();
   $('veil').hidden=true;$('panel').scrollTop=0;
-  for(const n of ['tools','brief','act','roster','homeActions'])$(n).inert=false;
+  for(const n of ['tools','brief','act','statusBar','homeActions'])$(n).inert=false;
 }
 function panel(name,title,sub,hasArt=true){
   stop();locked=false;entered=t;scene=name;$('actions').inert=false;
+  if(name==='interview')officeFx('tape');
+  else if(['staff','tray','boss'].includes(name))officeFx('drawer');
   $('veil').hidden=false;
-  for(const n of ['tools','brief','act','roster','homeActions'])$(n).inert=true;
+  for(const n of ['tools','brief','act','statusBar','homeActions'])$(n).inert=true;
+  $('board').hidden=true;$('warningNote').hidden=true;
   $('panel').dataset.kind=name;$('heading').textContent=title;$('sub').textContent=sub;
   $('art').hidden=!hasArt;$('art').setAttribute('aria-label',title);
   $('note').hidden=true;$('wordButtons').hidden=true;$('actions').replaceChildren();
-  $('close').hidden=name==='win';$('panel').scrollTop=0;
+  $('close').hidden=['win','loss','credits'].includes(name);$('panel').scrollTop=0;
 }
 function sayNote(words){
   $('note').hidden=!words;$('note').textContent=words;
@@ -3103,7 +4399,7 @@ function btn(id,label,action,primary=true){
 function renderPanel(){if(art.hidden)return;
   brush.setTransform(2,0,0,2,0,0);brush.clearRect(0,0,560,282);
   brush.save();brush.lineJoin='round';brush.lineCap='round';
-  ({tour:tourArt,staff:staffArt,machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
+  ({tour:tourArt,lift:liftArt,interview:interviewArt,incident:incidentArt,duty:dutyArt,rules:warningArt,loss:c=>warningArt(c,true),machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
   brush.restore();
 }
 // Photo booth. The face on screen and the shutter use the same clock.
@@ -3122,9 +4418,9 @@ function openPhoto(){
 function snap(){
   if(scene!=='photo'||locked)return;
   const smiling=isGrinning();
-  flash();note(900,0,.095,.32,'triangle',56);note(420,.09,.14,.32,'square',57);
+  flash();officeFx('shutter');
   if(smiling){
-    sayNote(en('Too cheerful. Wait for his mouth to turn down.','زیادی خوشحاله. صبر کن گوشهٔ لبش بیفته.'));
+    strike(en('Ben’s smiling. HR wants to know why you’re taking pictures.','بِن که داره می‌خنده. منابع انسانی می‌خواد بدونه تو چرا داری عکس می‌گیری.'));
     return;
   }
   snapImage=sheet(440,440);
@@ -3167,7 +4463,7 @@ function artWords(c,words,x,y,sz,mx,color=ink,weight=930){
   c.save();c.direction=en('ltr','rtl');c.font=weight+' '+sz+'px '+en('Ad','Vazir');
   c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(words,x,y,mx);c.restore();
 }
-const strips=[['I hate','از'],['going home.','همه‌جا'],['I love','جز'],['this company.','این شرکت متنفرم.']];
+const strips=[['I hate','از'],['the new software','نرم‌افزار'],['we use at','جدیدِ'],['this company.','این شرکت متنفرم.']];
 function openQuote(){
   cuts.clear();
   panel('quote',en('In his own words','از زبون خودش'),
@@ -3196,10 +4492,10 @@ function setStrips(){
 function printQuote(){
   if(cuts.size!==2){sayNote(en('Cross out exactly two strips.','باید دو تیکه رو خط بزنی.'));return}
   if(!(cuts.has(1)&&cuts.has(2))){
-    sayNote(en('He still sounds employable. Try a different cut.','با این حرف که نگهش می‌دارن. یه جای دیگه رو خط بزن.'));
-    note(201,0,.28,.38,'triangle',78);return;
+    strike(en('He still sounds employable. Try a different cut.','با این حرف که نگهش می‌دارن. یه جای دیگه رو خط بزن.'));
+    return;
   }
-  for(let i=0;i<5;i++)note(165+90*(i%2),i*.056,.08,.22,'square',65);
+  officeFx('type');
   advance();
 }
 function quoteArt(c){
@@ -3218,7 +4514,7 @@ function quoteArt(c){
   for(let i=-74;i<86;i+=17){
     oval(c,-193,i,3,3,'#867c5a');oval(c,193,i,3,3,'#867c5a');
   }
-  artWords(c,en('STAFF INTERVIEW  /  BEN','مصاحبه با بِن'),0,-68,18,302,scarlet);
+  artWords(c,en('PRIVATE NOTE  /  BEN','پیام خصوصی بِن'),0,-68,18,302,scarlet);
   line(c,[-172,-51,172,-51],ink,2);
   const first=strips.slice(0,2).filter((s,i)=>!cuts.has(i)).map(s=>en(...s)).join(' ');
   const last=strips.slice(2).filter((s,i)=>!cuts.has(i+2)).map(s=>en(...s)).join(' ');
@@ -3235,18 +4531,28 @@ function quoteArt(c){
   oval(c,487,236,11,10,scarlet,ink,2);
 }
 function openBoss(){
-  panel('boss',en('A family decision','یه تصمیم خانوادگی'),
+  panel('boss',who(departments[floorIndex].manager),
     en('“'+tr(person.lines[3])+'”','«'+tr(person.lines[3])+'»'));
+  if(inbox.length>=2){
+    $('warningNote').hidden=false;
+    $('warningNote').textContent=warnings===2?
+      en('Last warning. Stamp now and YOU get fired.','اخطار آخرت رو گرفتی. الان مهر بزنی خودت اخراج می‌شی!'):
+      en('Full tray. Stamping now costs one warning.','میزت پره. الان مهر بزنی یه اخطار می‌خوری.');
+    btn('workInstead',en('Mark my desk','میزم رو نشون بده'),()=>switchTrack('work'),false);
+  }
   btn('stamp',en('Stamp FIRED','مهر اخراج رو بزن'),doStamp);
   btn('later',en('Walk away','فعلاً بی‌خیال'),closeScene,false);
 }
 function doStamp(){
+  if(scene!=='boss'||locked)return;
+  if(inbox.length>=2&&strike(en('You filed another complaint while your own work piled up.','کارای خودت تلنبار شده بود. باز رفتی زیرآب بقیه رو زدی.')))return;
   stamped=t;locked=true;$('close').hidden=true;
   $('actions').inert=true;
-  note(185,0,.33,.82,'triangle',36);note(77,.04,.29,.9,'sine',30);note(600,.06,.085,.12,'square',90);
+  officeFx('stamp');
 }
 function bossArt(c){
-  rect(c,1,1,558,280,'#a55836',ink,3);
+  const dept=departments[floorIndex];
+  rect(c,1,1,558,280,['#a55836','#45796d','#5d496e'][floorIndex],ink,3);
   for(let i=1;i<=7;i++){
     const y=i*38;line(c,[2,y,558,y],'#773b28',2);
     line(c,[12+i*16,y-25,55+i*31,y-25],'#c07745',2);
@@ -3265,9 +4571,9 @@ function bossArt(c){
   rect(c,-106,-110,222,233,'#162e3080');rect(c,-113,-117,222,232,cream,ink,3);
   c.save();c.beginPath();c.rect(-104,-108,204,183);c.clip();
   rect(c,-104,-108,204,183,teal);rays(c,0,0,210,18,'#689577');
-  adBust(c,'boss',-103,-102,201,t,-1);c.restore();
+  adBust(c,dept.manager,-103,-102,201,t,-1);c.restore();
   rect(c,-104,76,204,31,ink);
-  artWords(c,en('WE ARE FAMILY','ما یه خانواده‌ایم'),-2,92,19,192,cream);
+  artWords(c,tr(dept.motto),-2,92,19,192,cream);
   c.restore();
   if(stamped){
     const d=(t-stamped);
@@ -3284,7 +4590,7 @@ function bossArt(c){
 }
 function fire(){
   $('actions').inert=false;closeScene();step=3;finale=t;
-  actor.face=-1;
+  actor.face=-1;progress[person.id]=3;chapter++;inbox.push(person.id);
   save();walkout=route(victim,{u:352,v:23});
   $('tools').hidden=true;$('brief').hidden=false;updateBrief();
   $('party').hidden=false;
@@ -3293,7 +4599,7 @@ function fire(){
     const x=R()*W;
     stars.push({x,y:-R()*H-25,w:5+7*R(),h:5+10*R(),vy:(.4+R()*.42)*H,vx:R()*100-50,r:R()*6,wave:R()*9,rot:R()*6-3,col:[ink,scarlet,sun,teal,cream][i%5]});
   }
-  jingle();
+  officeScore.sting(true);
 }
 function confetti(dt){
   pc.clearRect(0,0,W,H);
@@ -3313,17 +4619,17 @@ function runFinale(dt){
   if(!walkout.length&&t-finale>4.65)openWin();
 }
 function openWin(){
-  panel('win',en('Congratulations!','تبریک می‌گیم!'),
-    en('You saved the company $'+person.pay+',000 a year.','سالی '+person.pay+' هزار دلار برای شرکت صرفه‌جویی کردی.'));
-  sayNote(tr(person.lines[6]));
-  if(chapter===roster.length-1)btn('finish',en('Collect your bonus','پاداشت رو بگیر'),payday);
+  panel('win',en(who(person.id)+' is fired!',who(person.id)+' اخراج شد!'),tr(person.lines[6]));
+  sayNote(en('Your new job: ','کار تازه‌ت: ')+tr(leftovers[person.id]));
+  if(chapter===roster.length)btn('finish',en('Collect your bonus','پاداشت رو بگیر'),payday);
   else btn('next',en('Next coworker','همکار بعدی'),nextCase);
+  if(chapter<12&&inbox.length>=2)btn('takeWork',en('Mark my desk','میزم رو نشون بده'),()=>{nextCase();switchTrack('work')},false);
   btn('goHome',en('Home','صفحهٔ شروع'),goHome,false);
 }
 function payday(){
   panel('credits',en('The last employee','آخرین کارمند'),en('You got all 12 coworkers fired. The boss put all 12 jobs under your name.','هر ۱۲ نفر رو انداختی بیرون. رئیس هم کار هر ۱۲ نفر رو گذاشت گردن تو.'));
   $('close').hidden=true;
-  sayNote(en('A note from Ben. “Told you you’d need that pen.”','یه یادداشت از بِن. «گفتم که اون خودکار به دردت می‌خوره.»'));
+  sayNote(en('An email arrives. “Can you train your replacement?”','یه ایمیل اومد. «میشه به نیروی جایگزینت کار یاد بدی؟»'));
   resume=null;keep(slot,null);
   btn('again',en('Play again','دوباره بازی کن'),fresh);
   btn('endHome',en('Home','صفحهٔ شروع'),goHome,false);
@@ -3355,10 +4661,10 @@ function winArt(c){
   adBust(c,'you',12,9,275,t,1);
   c.save();c.translate(407,140);c.rotate(-.087);
   burst(c,0,5,148,23,ink);burst(c,0,0,146,23,scarlet,ink,2);
-  artWords(c,person.id==='ben'?en('THE NEW','چهرهٔ'):en('FIRED','اخراج شد'),0,-57,23,160,cream);
-  artWords(c,person.id==='ben'?en('FACE','جدید'):who(person.id),0,-7,50,207,cream);
+  artWords(c,en('FIRED','اخراج شد'),0,-57,23,160,cream);
+  artWords(c,who(person.id),0,-7,50,207,cream);
   line(c,[-78,28,78,28],cream,3);
-  artWords(c,person.id==='ben'?en('OF SALES','شرکت'):(chapter+1)+' / 12',0,55,25,132,cream);
+  artWords(c,num(chapter)+' / '+num(12),0,55,25,132,cream);
   c.restore();
   rect(c,-1,236,272,42,teal,ink,3);mark(c,'SMILE!',132,258,38,cream,252);
   c.restore();
@@ -3382,12 +4688,14 @@ art.onpointerdown=e=>{
   audio();grab=scene;art.setPointerCapture(e.pointerId);
   if(scene==='machine')machineDown(...artPos(e));
   if(scene==='studio')studioDown(...artPos(e));
+  if(scene==='incident')incidentDown(...artPos(e));
   if(scene==='trick')trickDown(...artPos(e));
 };
 art.onpointermove=e=>{
   if(grab!==scene||!e.isPrimary||locked)return;
   if(scene==='machine')machineDrag(...artPos(e));
   if(scene==='studio')studioDrag(...artPos(e));
+  if(scene==='incident')incidentMove(...artPos(e));
   if(scene==='trick')trickDrag(...artPos(e));
 };
 art.onpointercancel=()=>{grab=null};
@@ -3395,17 +4703,19 @@ art.onpointerup=e=>{
   if(!e.isPrimary||locked||e.button||grab!==scene)return;
   grab=null;
   if(scene==='photo')snap();
-  else if(scene==='boss')doStamp();
+  else if(scene==='boss'&&inbox.length<2)doStamp();
+  else if(scene==='duty')dutyTap(...artPos(e));
+  else if(scene==='incident')incidentUp(...artPos(e));
   else if(scene==='machine')machineTap(...artPos(e));
   else if(scene==='studio')studioTap(...artPos(e));
   else if(scene==='trick')trickTap(...artPos(e));
 };
 
-// Save only completed actions, so interrupted puzzles can always be replayed.
-const slot='fire-them.smile.campaign.1';
-const preference=slot+'.settings';
+// A save holds an independent checkpoint for each coworker, plus the player's own job.
+const slot='fire-them.smile.campaign.1',preference=slot+'.settings';
 let home=true,chapter=0,order=roster.map(x=>x.id),person=roster[0],resume=null,storageOK=true,guidePage=0;
-let lastFirst='';
+let lastFirst='',progress={},floorIndex=0,tracking='case',inbox=[],warnings=0;
+const photos=new Map();
 function loadData(key){
   try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
 }
@@ -3413,19 +4723,26 @@ function keep(key,value){
   try{if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key)}
   catch{storageOK=false}
 }
-function prefs(){
-  keep(preference,{lang,muted,lastFirst});
-}
+function prefs(){keep(preference,{lang,muted,lastFirst})}
 function restore(){
   const p=loadData(preference);
   lang=p?.lang==='fa'?'fa':'en';muted=!!p?.muted;lastFirst=p?.lastFirst||'';
-  const save=loadData(slot);
-  if(save&&Array.isArray(save.order)&&save.order.length===roster.length&&new Set(save.order).size===roster.length&&
-    save.order.every(id=>findCase(id))&&Number.isInteger(save.chapter)&&save.chapter>=0&&save.chapter<roster.length&&[0,1,2,3].includes(save.step))resume=save;
+  const s=loadData(slot);
+  if(!s||!Array.isArray(s.order)||s.order.length!==roster.length||new Set(s.order).size!==roster.length||!s.order.every(findCase))return;
+  if(!s.version&&Number.isInteger(s.chapter)&&s.chapter>=0&&s.chapter<12&&[0,1,2,3].includes(s.step)){
+    const focus=s.order[s.chapter];
+    s.progress=Object.fromEntries(s.order.map((id,i)=>[id,i<s.chapter?3:i===s.chapter?s.step:0]));
+    Object.assign(s,{version:2,focus,floor:floorOf(focus),warnings:0,inbox:[],tracking:'case'});
+  }
+  if(s.version!==2||!findCase(s.focus)||![0,1,2].includes(s.floor)||![0,1,2].includes(s.warnings))return;
+  if(!s.order.every(id=>[0,1,2,3].includes(s.progress?.[id]))||!Array.isArray(s.inbox)||!s.inbox.every(id=>findCase(id)&&s.progress[id]===3))return;
+  if(s.progress[s.focus]===3&&s.floor!==floorOf(s.focus))return;
+  resume=s;
 }
 function save(){
-  if(home)return;
-  resume={chapter,order:[...order],step};
+  if(home||warnings>=3)return;
+  resume={version:2,order:[...order],progress:{...progress},focus:person.id,floor:floorIndex,tracking,
+    inbox:[...inbox],warnings,position:[actor.u,actor.v,actor.face]};
   keep(slot,resume);
 }
 function shuffle(list){
@@ -3435,37 +4752,47 @@ function shuffle(list){
   return list;
 }
 function fresh(){
-  let list=shuffle(roster.map(p=>p.id).filter(id=>id!=='vera'));
-  const first=lastFirst?list.find(x=>x!==lastFirst&&['ruth','frank','ivy','ben','omar','maya','gus'].includes(x)):'ben';
-  order=[first,...list.filter(id=>id!==first),'vera'];
-  lastFirst=first;prefs();resume=null;keep(slot,null);chapter=0;loadCase(0);tutorial(false);
+  stopTitleSound(.25);
+  order=shuffle(roster.map(p=>p.id));
+  const first=lastFirst?order.find(id=>id!==lastFirst):'ben';
+  order=[first,...order.filter(id=>id!==first)];
+  lastFirst=first;prefs();resume=null;photos.clear();
+  progress=Object.fromEntries(order.map(id=>[id,0]));
+  warnings=0;inbox=[];floorIndex=floorOf(first);tracking='case';
+  loadCase(first);tutorial(false);
 }
 function play(){
-  audio();chime();
-  if(resume){
-    order=[...resume.order];chapter=resume.chapter;
-    loadCase(resume.step);
-  }else fresh();
+  audio();stopTitleSound(1.05);chime();
+  if(!resume){fresh();return}
+  const s=resume;
+  order=s.order.slice();progress={...s.progress};floorIndex=s.floor;
+  inbox=s.inbox.slice();warnings=s.warnings;
+  tracking=['work','lift'].includes(s.tracking)?s.tracking:'case';
+  loadCase(s.focus,s.position);
 }
-function loadCase(at){
+function loadCase(id,position){
   home=false;$('game').classList.remove('home');
-  closeScene();stop();step=at;finale=0;stars=[];walkout=[];
+  closeScene();stop();person=findCase(id);step=progress[id];chapter=order.filter(i=>progress[i]===3).length;
+  finale=0;stars=[];walkout=[];
   $('tools').hidden=false;$('brief').hidden=false;$('party').hidden=true;
-  person=findCase(order[chapter]);snapImage=null;stageOffice();
-  if(person.tasks.slice(0,step).some(a=>a[1]==='crop'))saveCrop(166);
-  const start={u:434,v:449,face:-1};
-  if(range(start,tasks[0])<120)Object.assign(start,{u:354,v:526,face:1});
-  const p=step?tasks[step-1]:start;
-  Object.assign(actor,{u:p.u,v:p.v,face:p.face});
-  moveHintUntil=0;
+  stageOffice();
+  snapImage=photos.get(id)||null;
+  if(!snapImage&&person.tasks.slice(0,step).some(a=>a[1]==='crop'))saveCrop(166);
+  let start={u:434,v:449,face:-1};
+  if(step<3&&range(start,tasks[step])<120)start={u:354,v:526,face:1};
+  if(Array.isArray(position)&&position.every(Number.isFinite)&&clear(position[0],position[1])){
+    start={u:position[0],v:position[1],face:position[2]===-1?-1:1};
+  }
+  Object.assign(actor,start);moveHintUntil=0;
   setLanguage();resize();save();
   if(step===3){$('tools').hidden=true;openWin()}
 }
 function goHome(){
+  if(!home&&step<3&&warnings<3&&resume)save();
   closeScene();stop();home=true;stars=[];walkout=[];step=0;
   $('game').classList.add('home');$('party').hidden=true;$('tools').hidden=false;
-  $('brief').hidden=true;$('roster').hidden=true;
-  setLanguage();resize();
+  $('brief').hidden=true;$('roster').hidden=true;$('statusBar').hidden=true;
+  setLanguage();lastTitle=-1;resize();titleAudio();
 }
 function homeText(){
   $('play').textContent=resume?en('Continue','ادامه'):en('Play','بازی کن');
@@ -3489,17 +4816,26 @@ function openMenu(){
 }
 function tutorial(fromMenu,page=0){
   guidePage=page;
-  panel('tour',page?en('Follow the star','ستاره رو دنبال کن'):en('Welcome to Sales!','به بخش فروش خوش اومدی!'),
-    page?(touch()?en('Drag your finger to walk. Lift it when you reach the red star.','انگشتت رو روی صفحه بکش تا راه بری. به ستارهٔ قرمز که رسیدی، انگشتت رو بردار.'):
-      en('Walk to the red star. Drag the mouse or use WASD or the arrow keys.','با کلیدهای جهت یا WASD برو سمت ستارهٔ قرمز. با کشیدن ماوس هم می‌تونی راه بری.')):
-      en('You’re a sales clerk. Get all 12 coworkers fired. It’s the only job you actually enjoy.','توی بخش فروش کار می‌کنی. باید هر ۱۲ تا همکارت رو از شرکت بندازی بیرون. بالاخره یه کاری که دوست داری!'));
-  sayNote(page?(touch()?en('Tap the button that pops up to do the dirty work.','حالا روی دکمه‌ای که ظاهر می‌شه بزن و دست‌به‌کار شو!'):en('Once you’re close, click the action or press E.','نزدیک که شدی، روی دکمه‌ای که میاد کلیک کن یا E رو بزن.')):
-    en('Pull two dirty tricks. Show the boss. Stamp FIRED.','برای هر نفر دو تا پاپوش بدوز، برو پیش رئیس و مهر اخراج رو بزن.'));
-  btn('tourNext',page?en('Got it','گرفتم'):en('Next','بعدی'),()=>page?closeScene():tutorial(fromMenu,1));
+  const slides=[
+    [en('Welcome to Sales!','به فروش خوش اومدی!'),
+      en('You sell radios. You’d rather get all 12 coworkers fired.','کارت فروش رادیوئه. تفریحت؟ اخراج هر ۱۲ تا همکارت.'),
+      en('Pull two dirty tricks. Convince their manager. Stamp FIRED.','دوتا پاپوش بدوز. مدیرش رو قانع کن. مهر اخراج رو بزن.')],
+    [en('Follow the star','ستاره رو دنبال کن'),
+      touch()?en('Drag to walk. Let go at the star and tap the action.','انگشتت رو بکش تا راه بری. کنار ستاره ولش کن و دکمه‌ای که میاد رو بزن.'):
+      en('Drag or use WASD or the arrow keys. Press E at the star.','با کشیدن ماوس یا کلیدهای جهت حرکت کن. کنار ستاره E رو بزن.'),
+      en('Tap the staff badge to switch targets. Walk to the lift for another floor.','با کارت پرسنلی همکارت رو عوض کن. برای رفتن به طبقه‌های دیگه برو دم آسانسور.')],
+    [en('Three warnings. You’re out.','اخطار سوم، اخراجی!'),
+      en('A botched trick costs a warning. Every person you fire leaves you a job.','پاپوشت لو بره اخطار می‌گیری. کار هر کی هم که اخراج کنی می‌افته گردن خودت.'),
+      en('Two jobs waiting? Fire again and get a warning. Finish a job at your desk to clear one.','دو تا کار مونده؟ اخراج بعدی برات یه اخطار داره. پشت میزت یه کار رو انجام بده تا یه اخطار پاک شه.')]
+  ];
+  const [title,sub,tip]=slides[page];
+  panel('tour',title,sub);sayNote(tip);
+  btn('tourNext',page===2?en('Got it','گرفتم'):en('Next','بعدی'),()=>page===2?closeScene():tutorial(fromMenu,page+1));
   if(!page)btn('skip',en('Skip','رد کن'),closeScene,false);
-  else btn('tourBack',en('Back','قبلی'),()=>tutorial(fromMenu),false);
+  else btn('tourBack',en('Back','قبلی'),()=>tutorial(fromMenu,page-1),false);
 }
 function tourArt(c){
+  if(guidePage===2){warningArt(c,false);return}
   rect(c,1,1,558,280,sun,ink,3);c.save();c.beginPath();c.rect(4,4,552,274);c.clip();
   rays(c,134,122,512,24,'#ffe292');
   if(!guidePage){
@@ -3530,48 +4866,426 @@ function tourArt(c){
   }
   c.restore();
 }
-function openStaff(){
-  panel('staff',en('Staff board','تابلوی کارمندا'),
-    en(chapter+' of 12 fired. Next up, '+who(person.id)+'.',chapter+' نفر از ۱۲ نفر اخراج شدن. نفر بعدی، '+who(person.id)+'!'));
-  btn('done',en('Back to work','برگرد سر کار'),closeScene);
-}
-function staffArt(c){
-  rect(c,1,1,558,280,'#ad6537',ink,3);
-  for(let i=0;i<12;i++){
-    const x=7+(i%4)*138,y=6+Math.floor(i/4)*92;
-    rect(c,x,y,131,85,i===chapter?sun:cream,ink,i===chapter?4:2);
-    rect(c,x+4,y+7,64,70,pale);
-    adBust(c,order[i],x+4,y+12,64,t,1);
-    artWords(c,who(order[i]),x+99,y+42,21,58);
-    if(i<chapter){
-      c.save();c.translate(x+65,y+42);c.rotate(-.18);
-      rect(c,-57,-20,114,40,'#fff0c9e5',scarlet,3);
-      artWords(c,en('FIRED','اخراج شد'),0,1,25,103,scarlet);c.restore();
-    }
-  }
-}
 function advance(){
   if(step>1)return;
-  step++;closeScene();updateBrief();save();chime();
+  if(snapImage)photos.set(person.id,snapImage);
+  step++;progress[person.id]=step;closeScene();planStops();updateBrief();save();chime();
 }
 function doJob(){
   if(home||scene||step>=3)return;
+  if(!inReach()&&range(actor,liftStop)<=liftStop.reach){openLift();return}
   if(!inReach()){moveHintUntil=t+2.4;return}
   audio();clickSfx();actor.face=tasks[step].face;
   const id=tasks[step].puzzle;
-  if(id==='photo')openPhoto();
+  if(id==='switch')officeFx('phone');
+  if(['cc','tags','late'].includes(id))officeFx('type');
+  if(id==='shred')officeFx('tear');
+  if(id==='lift')openLift();
+  else if(id==='work')openDuty();
+  else if(incidentIds.has(id))openIncident(id);
+  else if(id==='photo')openPhoto();
   else if(id==='quote')openQuote();
-  else if(id==='boss')openBoss();
+  else if(id==='boss')openInterview();
   else if(['switch','clock','expense','shred'].includes(id))openMachine(id);
   else if(['rotate','swap','erase'].includes(id))openStudio(id);
   else openTrick(id);
 }
 function nextCase(){
-  chapter++;loadCase(0);
+  const available=order.filter(id=>progress[id]!==3);
+  const local=available.filter(id=>floorOf(id)===floorIndex);
+  const candidates=local.length?local:available;
+  candidates.sort((a,b)=>progress[b]-progress[a]);
+  tracking='case';loadCase(candidates[0],[actor.u,actor.v,actor.face]);
 }
 $('play').onclick=play;
 $('over').onclick=confirmNew;
 $('roster').onclick=openStaff;
+
+const departments=[
+  {name:['Sales','فروش'],ids:['ben','frank','rose','maya'],manager:'boss',color:'#ac3829',motto:['WE ARE FAMILY','ما یه خانواده‌ایم']},
+  {name:['HR','منابع انسانی'],ids:['ruth','omar','june','vera'],manager:'hr',color:'#246858',motto:['STRICTLY PRIVATE','کاملاً محرمانه']},
+  {name:['Studio','استودیو'],ids:['hank','ivy','gus','ed'],manager:'director',color:'#69507c',motto:['BE ORIGINAL','کپی نکنید']}
+];
+const liftStop={id:'lift',puzzle:'lift',u:343,v:79,face:1,reach:58};
+const workStop={id:'work',puzzle:'work',u:329,v:501,face:-1,reach:61,item:6};
+function floorOf(id){return departments.findIndex(d=>d.ids.includes(id))}
+function num(n){return en(String(n),Number(n).toLocaleString('fa-IR'))}
+function floorName(i){return num(i+1)+' · '+tr(departments[i].name)}
+function selectedJob(){
+  if(tracking==='work')return en('Your desk','میز کار تو');
+  if(tracking==='lift'||floorIndex!==floorOf(person.id))return en('Take the lift','برو سراغ آسانسور');
+  if(step===2)return en(['Tell the boss','Report to HR','Tell the director'][floorIndex],'برو پیش '+who(departments[floorIndex].manager));
+  return en('Get '+who(person.id)+' fired','زیرآب '+who(person.id)+' رو بزن');
+}
+function switchTrack(type){
+  if(home||step>=3||warnings>=3)return;
+  tracking=type;closeScene();planStops();updateBrief();save();
+}
+function selectStaff(id){
+  if(progress[id]===3||step===3)return;
+  tracking='case';
+  loadCase(id,[actor.u,actor.v,actor.face]);
+}
+function openStaff(){
+  panel('staff',en('Pick a coworker','کی رو بندازیم بیرون؟'),
+    en('Switch anytime. The dots show how many tricks you’ve pulled.','هر وقت خواستی عوضش کن. نقطه‌ها نشون می‌دن چندتا پاپوش براش دوختی.'),false);
+  const box=$('board');box.replaceChildren();box.hidden=false;
+  departments.forEach((d,i)=>{
+    const h=document.createElement('h3');
+    h.textContent=floorName(i)+(i===floorIndex?en('  •  You are here','  •  اینجایی'):'');
+    h.style.background=d.color;box.append(h);
+    for(const id of d.ids){
+      const b=document.createElement('button'),cv=sheet(168,122);
+      b.id='pick-'+id;b.className='badge';b.disabled=progress[id]===3;
+      b.setAttribute('aria-pressed',person.id===id);
+      b.setAttribute('aria-label',who(id)+' '+(b.disabled?en('fired','اخراج شد'):num(progress[id])+'/2'));
+      const c=cv.getContext('2d');
+      rect(c,0,0,168,122,person.id===id?'#ffc648':'#bad2b7');
+      rays(c,84,70,155,18,'#fff0c950');
+      adBust(c,id,18,4,132,1,1);
+      if(b.disabled){
+        rect(c,0,0,168,122,'#19333085');c.translate(84,60);c.rotate(-.17);
+        rect(c,-81,-24,162,48,cream,scarlet,5);artWords(c,en('FIRED','اخراج شد'),0,3,34,147,scarlet);
+      }else{
+        for(let j=0;j<2;j++)oval(c,16+j*24,104,10,10,j<progress[id]?scarlet:cream,ink,3);
+      }
+      const name=document.createElement('span');name.textContent=who(id);b.append(cv,name);
+      b.onclick=()=>{audio();clickSfx();selectStaff(id)};
+      box.append(b);
+    }
+  });
+  btn('done',en('Back to work','برگرد سر کار'),closeScene,false);
+}
+function setDestination(){
+  if(step===3)return;
+  if(range(actor,liftStop)<=liftStop.reach){openLift();return}
+  switchTrack(tracking==='lift'?'case':'lift');
+}
+function openLift(){
+  if(range(actor,liftStop)>liftStop.reach||step>=3)return;
+  const dest=floorOf(person.id);
+  panel('lift',en('Going up?','کدوم طبقه؟'),
+    en('You’re on '+floorName(floorIndex)+'. '+who(person.id)+' works on '+floorName(dest)+'.',
+    'الان طبقهٔ '+num(floorIndex+1)+' هستی. برای پروندهٔ '+who(person.id)+' برو طبقهٔ '+num(dest+1)+'، بخش '+tr(departments[dest].name)+'.'));
+  for(const i of [2,1,0]){
+    const d=departments[i];
+    const label=floorName(i)+'  •  '+who(d.manager);
+    const b=btn('floor'+i,label,()=>ride(i),dest===i&&i!==floorIndex);
+    if(i===floorIndex)b.disabled=true;
+  }
+  btn('stay',en('Stay here','همین‌جا می‌مونم'),()=>switchTrack('case'),false);
+}
+function liftArt(c){
+  rect(c,0,0,560,282,ink);
+  for(let i=0;i<3;i++){
+    const d=departments[i],x=8+i*184;
+    rect(c,x,9,176,264,d.color,cream,2);
+    c.save();c.beginPath();c.rect(x+3,11,170,192);c.clip();
+    rays(c,x+88,108,190,20,'#fff3cc26');
+    adBust(c,d.manager,x-19,20,214,t,1);c.restore();
+    rect(c,x,202,176,72,cream,ink,2);
+    artWords(c,floorName(i),x+88,238,25,152);
+    if(i===floorIndex){
+      oval(c,x+23,32,15,15,sun,ink,3);oval(c,x+23,32,6,6,ink);
+    }
+  }
+}
+function ride(dest){
+  if(scene!=='lift'||floorIndex===dest||range(actor,liftStop)>liftStop.reach)return;
+  const local=order.find(i=>floorOf(i)===dest&&progress[i]<3);
+  const pick=dest===floorOf(person.id)||!local?person.id:local;
+  floorIndex=dest;tracking='case';
+  officeFx('lift');flash();
+  loadCase(pick,[liftStop.u,liftStop.v,-1]);
+}
+function renderStatus(){
+  const bar=$('statusBar');
+  bar.hidden=step===3||home;
+  if(bar.hidden)return;
+  $('floorName').textContent=floorName(floorIndex);
+  $('floorBtn').style.background=departments[floorIndex].color;
+  $('floorBtn').ariaLabel=en('Find the lift','آسانسور رو پیدا کن');
+  $('load').textContent=num(inbox.length)+'/'+num(2);
+  $('backlog').classList.toggle('full',inbox.length>=2);
+  $('backlog').ariaLabel=en('Your work. '+inbox.length+' waiting','کارهای مونده، '+num(inbox.length)+' تا');
+  $('flags').textContent=num(warnings)+'/'+num(3);
+  $('cautions').classList.toggle('full',warnings>0);
+  $('cautions').ariaLabel=en(warnings+' warnings. Three and you’re fired.',num(warnings)+' اخطار. سومی اخراجی.');
+  $('floorBtn').classList.toggle('tracked',tracking==='lift'||floorOf(person.id)!==floorIndex&&tracking!=='work');
+  $('backlog').classList.toggle('tracked',tracking==='work');
+  $('roster').ariaLabel=en('Pick a coworker. '+chapter+' fired','انتخاب همکار، '+num(chapter)+' اخراجی');
+  for(const id of ['roster','floorBtn','backlog','cautions'])$(id).title=$(id).ariaLabel;
+  $('count').textContent=num(chapter)+'/'+num(12);
+}
+$('floorBtn').onclick=setDestination;
+$('backlog').onclick=openTray;
+$('cautions').onclick=openRules;
+
+// HR has a short memory for people and a very long one for paperwork.
+let duty=null;
+function strike(why){
+  if(warnings>=3)return true;
+  warnings++;renderStatus();
+  officeFx('alert');
+  if(warnings===3){
+    officeScore.sting(false);
+    resume=null;keep(slot,null);
+    panel('loss',en('You’re fired!','خودت اخراج شدی!'),why);
+    $('close').hidden=true;
+    sayNote(en('Three warnings. '+(chapter?chapter+' coworkers gone.':'You’re the first to go.')+' HR saved you a box.',
+      'سه تا اخطار گرفتی. '+(chapter?num(chapter)+' نفر رو انداختی بیرون. حالا نوبت کارتن خودته.':'اولین اخراجی شرکت خودتی. کارتنت آماده‌ست.')));
+    btn('retry',en('Start over','از اول'),fresh);
+    btn('endHome',en('Home','صفحهٔ شروع'),goHome,false);
+    return true;
+  }
+  save();sayNote(why);
+  $('warningNote').hidden=false;
+  $('warningNote').textContent=warnings===1?
+    en('Warning 1 of 3. HR kept a copy.','اخطار اول از سه تا. یه نسخه‌ش رفت توی پرونده‌ت.'):
+    en('Final warning! One more and you’re fired.','اخطار آخر! یه بار دیگه خراب کنی اخراجی.');
+  return false;
+}
+function openRules(){
+  panel('rules',en('Your record','پروندهٔ خودت'),
+    en('Warnings: '+warnings+' of 3. The third one gets you fired.','تا حالا '+num(warnings)+' تا اخطار گرفتی. سومی رو که بگیری اخراجی.'));
+  sayNote(en('Bad evidence costs a warning. So does firing someone when two jobs are waiting. Finish one job to clear one warning.',
+    'مدرک اشتباه بدی اخطار می‌گیری. با دو تا کار مونده هم کسی رو اخراج کنی، یه اخطار می‌خوری. هر کار که تموم کنی یه اخطار پاک می‌شه.'));
+  if(inbox.length)btn('checkTray',en('Check my desk','کارای من'),openTray);
+  btn('rulesBack',en('Got it','گرفتم'),closeScene,!inbox.length);
+}
+function warningArt(c,lost=false){
+  rect(c,1,1,558,280,lost?'#8c392d':teal,ink,3);
+  c.save();c.beginPath();c.rect(3,3,554,276);c.clip();
+  rays(c,132,126,490,23,'#fff3c62a');
+  adBust(c,'you',-14,19,273,t,1,false);
+  c.translate(387,140);c.rotate(-.056);
+  rect(c,-134,-100,281,218,ink);rect(c,-141,-107,282,218,cream,ink,4);
+  artWords(c,en('EMPLOYEE FILE','پروندهٔ پرسنلی'),0,-74,26,242);
+  for(let i=0;i<3;i++){
+    const x=-85+i*85,filled=lost||guidePage===2&&scene==='tour'||i<warnings;
+    rect(c,x-34,-39,68,70,filled?'#ffdbc0':pale,ink,3);
+    if(filled)for(const d of [-1,1])line(c,[x-22,-4-d*22,x+22,-4+d*22],scarlet,10);
+  }
+  artWords(c,en('THREE AND OUT','سومی یعنی اخراج'),0,70,28,250,scarlet);
+  c.restore();
+  if(lost){
+    c.save();c.translate(139,218);c.rotate(-.12);
+    rect(c,-128,-43,256,86,cream,ink,4);rect(c,-121,-36,242,72,null,scarlet,5);
+    artWords(c,en('FIRED','اخراج شدی'),0,0,61,225,scarlet);c.restore();
+  }
+}
+function openTray(){
+  const jobs=inbox.map(id=>who(id)+'  •  '+tr(leftovers[id]));
+  panel('tray',en('Your desk','روی میزت'),
+    jobs.length?jobs.join('\n'):en('Nothing pending. Quite an achievement for someone who does nothing.','هیچی نمونده. برای کسی که کلاً کار نمی‌کنه کَم موفقیتی نیست.'),false);
+  sayNote(inbox.length>=2?en('Your tray is full. Another firing means a warning.','روی میزت جا نیست. یکی دیگه رو اخراج کنی اخطار می‌خوری.'):
+    en('Each person you fire leaves you a job. Finish it to clear one warning.','کار هر کی رو اخراج کنی می‌ریزن سرت. یه کار رو تموم کن تا یه اخطار پاک بشه.'));
+  if(inbox.length)btn('doWork',en('Mark my desk','میزم رو نشون بده'),()=>switchTrack('work'));
+  btn('trayBack',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),!inbox.length);
+}
+function openDuty(){
+  const id=inbox[0];if(!id||range(actor,workStop)>workStop.reach)return;
+  const kind=({rose:'phone',frank:'phone',ben:'phone',gus:'clean',hank:'fix',ed:'fix',ivy:'print'})[id]||'file';
+  const sequence=shuffle([0,1,2]);
+  duty={id,kind,sequence,n:0};
+  if(kind==='phone')officeFx('phone');
+  else if(kind==='print')officeFx('type');
+  else officeFx('drawer');
+  const help={
+    phone:en('Answer the red phone. Three calls. No lunch break.','هر بار تلفن قرمز رو جواب بده. سه تا تماس، بدون زنگ ناهار.'),
+    clean:en('Wipe the three spills. Start with the one marked red.','سه تا لکه رو پاک کن. هر بار اونی رو بزن که قرمز شده.'),
+    fix:en('Tighten the loose screws. Tap each one when it turns red.','پیچ‌ها رو سفت کن. هر کدوم قرمز شد بزن روش.'),
+    print:en('Run all three ink plates in order, 1 to 3.','سه تا رنگ رو به ترتیب از یک تا سه چاپ کن.'),
+    file:en('File the three slips in order, 1 to 3.','برگه‌ها رو به ترتیب از یک تا سه بایگانی کن.')
+  };
+  panel('duty',tr(leftovers[id]),help[kind]);
+  sayNote(en(who(id)+' used to do this. Remember '+who(id)+'?', 'قبلاً '+who(id)+' این کارو می‌کرد. '+who(id)+' رو که یادته؟'));
+  btn('postpone',en('Back to the case','فعلاً برگرد به پرونده'),()=>switchTrack('case'),false);
+}
+function dutyTap(x,y){
+  if(y<64||y>252||x<43||x>518)return;
+  const i=Math.floor((x-40)/160);
+  if(duty.sequence[duty.n]!==i){note(180);return}
+  note(500+duty.n*160,0,.18);duty.n++;
+  if(duty.n<3)return;
+  inbox.shift();
+  const forgiven=warnings>0;
+  if(forgiven)warnings--;
+  switchTrack('case');chime();
+  updateBrief('you',forgiven?
+    en('One warning gone. They call that a raise.','یه اخطار پاک شد. اینجا بهش می‌گن اضافه‌حقوق.'):
+    en('Job done. The extra pay must be in the mail.','کار انجام شد. اضافه‌کارم رو احتمالاً با کبوتر می‌فرستن.'));
+}
+function dutyArt(c){
+  const {kind,sequence,n}=duty;
+  rect(c,0,0,560,282,teal,ink,4);
+  for(let i=0;i<3;i++){
+    const x=120+i*160,rank=sequence.indexOf(i),done=rank<n;
+    const hot=rank===n&&!['print','file'].includes(kind);
+    const col=done?'#a3b3a0':hot?'#ce3926':cream;
+    rect(c,x-69,54,146,200,ink);rect(c,x-73,48,146,200,col,ink,4);
+    oval(c,x,24,9,9,i<n?sun:cream,ink,2);
+    c.save();c.translate(x,154);
+    if(done){line(c,[-41,0,-12,34,43,-37],ink,13);c.restore();continue}
+    if(kind==='phone'){
+      if(hot&&!reduce)c.rotate(Math.sin(t*28)*.105);
+      poly(c,[-54,38,-44,-14,43,-14,54,38],ink);
+      oval(c,0,9,20,20,sun,cream,3);oval(c,0,9,8,8,ink);
+      line(c,[-52,-23,-46,-42,45,-42,52,-23],ink,16);
+      for(const d of [-1,1]){rect(c,40*d-15,-34,31,14,ink);if(hot)line(c,[d*33,-61,d*42,-77],sun,6)}
+    }else if(kind==='clean'){
+      for(let j=0;j<6;j++)oval(c,Math.sin(j*2)*31,Math.cos(j*3)*19,31,22,'#6c452f');
+      oval(c,-3,-1,30,9,'#a77049');oval(c,31,-58,10,8,'#6c452f');
+    }else if(kind==='fix'){
+      oval(c,0,0,53,53,ink);oval(c,0,-4,46,46,'#a8c6bf',cream,4);
+      c.rotate(i+.32);line(c,[-34,0,34,0],ink,12);line(c,[0,-34,0,34],ink,12);
+    }else{
+      rect(c,-52,-79,104,135,kind==='file'?'#fffcdf':['#ffb124','#dc425b','#7bc5be'][rank],ink,3);
+      line(c,[-34,-60,34,-60],ink,4);
+      artWords(c,num(rank+1),0,-8,77,76);line(c,[-34,36,34,36],ink,3);
+    }
+    c.restore();
+  }
+}
+
+// The second witness is always the person who wants the job.
+const interviews={
+  ben:[
+    'Ben disagreed with me in one meeting. Was it really that bad?|بِن یه بار تو جلسه باهام مخالفت کرد. خیلی بد بود؟',
+    'In front of everyone. Even the intern stopped taking notes.|جلوی همه! حتی کارآموز هم دیگه حرفاتون رو ننوشت.',
+    'He said the software crashes. Want to see it happen?|گفت نرم‌افزار می‌پره. نشونتون بدم؟',
+    'It crashed before you finished. Ben got a thank-you note.|هنوز حرفت تموم نشده بود که پرید. به بِن تشویقی دادن.'],
+  ruth:[
+    'Is Ruth playing chess in that photo? What time was it?|روث توی عکس داره شطرنج بازی می‌کنه؟ ساعت چند بوده؟',
+    'Noon. A customer was waiting for her next move too.|دوازده. مشتری هم منتظر حرکت بعدیش بود.',
+    'Her lunch break. I won in six moves.|وقت ناهارش بود. شش‌حرکتی ماتش کردم.',
+    'Her lunch was approved. Yours wasn’t.|ناهار اون توی برنامه بود. شطرنج تو چی؟'],
+  gus:[
+    'You said Gus snapped at someone. Who was there?|گفتی گاس از کوره در رفت. کی اونجا بود؟',
+    'Two customers. They heard the shouting, not the five jobs I gave him.|دو تا مشتری. فقط دادشو شنیدن، نه پنج تا کاری که ریختم سرش.',
+    'Just me. I kept ringing until he cracked.|من بودم. اون‌قدر زنگ زدم تا صداش دراومد.',
+    'The director hands you the bell. “Show me how you did it.”|مدیر زنگ رو داد دستت. «یه بار دیگه بزن ببینم چیکار کردی.»'],
+  maya:[
+    'I recognize that gold toilet. Whose budget is this on?|این توالت طلا برام آشناست. هزینه‌ش پای کی نوشته شده؟',
+    'Maya’s. I’m sure the gold was essential to payroll.|مایا. حتماً بدون طلا نمی‌شده حقوق حساب کنه.',
+    'Yours. I moved it so nobody would notice.|شما. جابه‌جاش کردم که کسی نفهمه.',
+    '“So now there’s a witness.” The boss reaches for your file.|«پس یه شاهد هم داریم.» رئیس پروندهٔ خودت رو کشید جلو.'],
+  frank:[
+    'Frank brought in that big account. Why is your name on it?|این مشتری بزرگ رو فرانک آورده بود. چرا اسم تو پاشه؟',
+    'I know someone there. They got tired of waiting for him.|آشنا دارم اونجا. از بس فرانک پیگیری نکرد، زنگ زدن به من.',
+    'We split the work. He made the sale. I made the chart.|تقسیم کار کردیم. اون فروخت، من نمودار کشیدم.',
+    'The boss gave Frank the account. You get to draw a new chart.|مشتری رو پس دادن به فرانک. تو هم یه نمودار دیگه بکش.'],
+  ivy:[
+    'Ivy showed me that sketch first. Where did you get it?|آیوی اول این طرحو نشونم داد. تو از کجا آوردیش؟',
+    'She offered to “help” right after I shared my draft.|تا پیش‌نویسم رو دید گفت «می‌خوای کمکت کنم؟»',
+    'She asked for a copy. I even kept her original.|گفت یه کپی بگیر. اصلشم پیش منه.',
+    'Her original has a date. So does your warning.|پای اصل طرح تاریخ بود. پای اخطار تو هم هست.'],
+  omar:[
+    'Omar’s missing from the CC. You sent the email, right?|اسم عمر توی رونوشت نیست. ایمیل رو تو فرستادی، آره؟',
+    'Oh, I missed a name! He missed the whole meeting.|اِ، من یه اسم جا انداختم. اون که کل جلسه رو از دست داد!',
+    'We can check the shredder. Both copies should still be warm.|کاغذخردکن رو بگردیم؟ دوتا نسخه‌ش هنوز گرمه.',
+    'HR would like you to put the invitation back together.|منابع انسانی گفت تکه‌های دعوت‌نامه رو خودت بچسبونی.'],
+  june:[
+    'June says she stayed late every night. What did you see?|جون می‌گه هر شب تا دیر وقت می‌مونه. تو چی دیدی؟',
+    'I was here at nine. Her chair was here too. That was it.|من ساعت نُه اینجا بودم. صندلیش هم بود. خودش نه.',
+    'She stayed to cover my shifts. I told her to come in late.|جای منم موند. خودم بهش گفتم دیرتر بیاد.',
+    'HR checks the rota. Your chair was empty for a week.|منابع انسانی شیفت‌ها رو چک کرد. صندلی خودت یه هفته خالی بوده.'],
+  hank:[
+    'He fixed it. Why have you sent me six photos of one screw?|درستش کرده که. چرا شیش تا عکس از یه پیچ فرستادی؟',
+    'Six angles. Imagine that screw in a customer’s review.|از شیش زاویه. فکر کن مشتری همینو بذاره توی نقدش.',
+    'I needed something to show you. The radio sounds great.|بالاخره باید یه چیزی نشونتون می‌دادم. صداش که عالیه.',
+    '“Great. We’ll play your review at his promotion.”|«عالیه. همین حرفتو روز ترفیعش پخش می‌کنیم.»'],
+  rose:[
+    'You know the customer? Did he ask to switch reps?|مشتری رو می‌شناسی؟ خودش خواست کارش رو از رُز بگیریم؟',
+    'He asked for someone who picks up. I’m free.|گفت یکی رو می‌خوام که گوشی برداره. منم که بیکارم.',
+    'I called him back six times. Then he asked me to stop.|شیش دفعه بهش زنگ زدم. گفت دیگه زنگ نزن.',
+    'He called back. His complaint has your name on it.|زنگ زد. شکایتش از خودت بود.'],
+  ed:[
+    'I asked you to help Ed with his pitch. How did you end up on stage?|قرار بود تو ارائه به اِد کمک کنی. چطور شد خودت رفتی رو صحنه؟',
+    'He went quiet. I stepped in to save the meeting.|ساکت شد. مجبور شدم جلسه رو جمع کنم.',
+    'He had plenty to say. I just kept his mic off.|حرف که زیاد داشت. میکروفنشو روشن نکردم.',
+    '“Next time you can run the cables.” That’s a demotion.|«دفعهٔ بعد تو سیم‌ها رو جمع کن.» تبریک، تنزل مقام گرفتی.'],
+  vera:[
+    'She’s quiet in the company chat. Did she send those reports?|توی گروه شرکت صدای ورا درنمیاد. گزارش‌ها رو فرستاد؟',
+    'You saw how often I had to tag her in front of everyone.|خودتون دیدین چند بار مجبور شدم جلوی همه تگش کنم.',
+    'All three. She sent them privately before I asked.|هر سه‌تا رو خصوصی فرستاد. قبل از اینکه بپرسم.',
+    'HR checked the timestamps. You were the one holding things up.|ساعت پیام‌ها رو دیدن. کار معطل خودت بوده.']
+};
+// A missing colleague changes who can corroborate a story.
+const followUps={
+  frank:['rose',
+    'Since Rose left, Frank’s customers keep asking us to stop calling. Why?|از وقتی رُز رفت، مشتری‌های فرانک هی می‌گن دیگه زنگ نزنین. چرا؟',
+    'I was checking on his accounts. They sounded furious with him.|من فقط داشتم پیگیری می‌کردم. از دست فرانک کفری بودن.',
+    'I called every hour. Rose used to stop me after one.|هر ساعت زنگ زدم. قبلاً رُز بعدِ بار اول جلومو می‌گرفت.',
+    'The boss calls the customer. “Yes, that’s the voice.”|رئیس به مشتری زنگ زد. «آره خودشه، صداشو شناختم!»'],
+  maya:['frank',
+    'Maya wants Frank’s old salary. Who told her she was underpaid?|مایا حقوق فرانک رو می‌خواد. کی بهش گفته داره کم می‌گیره؟',
+    'She does the payroll. Imagine what she’s told everyone else.|فیش حقوقی همه دستشه. فکر کن به بقیه چی گفته!',
+    'Me. I said she’d make twice as much next door.|من. بهش گفتم شرکت بغلی دو برابر می‌ده.',
+    '“Very generous. We’ll take the difference out of your pay.”|«چه دست‌ودل‌بازی! مابه‌التفاوتش رو از حقوق خودت کم می‌کنیم.»'],
+  vera:['omar',
+    'Omar used to joke with Vera every lunch. You called that a conflict of interest?|عمر و ورا سر ناهار بگو‌بخند داشتن. چرا نوشتی «تعارض منافع»؟',
+    'I didn’t want to write “office romance” in an official report.|روم نشد توی گزارش رسمی بنویسم «با هم رابطه دارن».',
+    'I laughed too. We all did. It was a joke about HR.|منم خندیدم. همه خندیدیم. جوکش راجع به منابع انسانی بود.',
+    '“Go on. Tell us the joke.” The door clicks shut.|«خب، جوکش رو واسه ما هم تعریف کن.» صدای قفل در اومد.'],
+  june:['ruth',
+    'With Ruth gone, two teams want June. Why is she still waiting for a transfer?|بعد از رفتن روث دوتا تیم جون رو می‌خوان. چرا هنوز منتقل نشده؟',
+    'Both managers told her to ask the other one. She’s made no progress.|هر مدیر گفت اول از اون یکی اجازه بگیر. می‌بینین؟ باز کارشو پیش نبرده.',
+    'I booked both meetings at ten thirty. In different buildings.|هر دو جلسه رو انداختم ده‌ونیم. تو دوتا ساختمون مختلف.',
+    'HR volunteers you to run between buildings.|منابع انسانی تو رو داوطلب کرد بین دو ساختمون بدوی.'],
+  ivy:['ed',
+    'Ed’s gone. Did Ivy use my automatic drawing machine? Staff aren’t allowed.|اِد که رفت. آیوی از دستگاه طراحی خودکار من استفاده کرده؟ واسه کارمندا ممنوعه.',
+    'She asked why only managers can use it. In front of the intern.|جلوی کارآموز پرسید چرا فقط مدیرا اجازه دارن.',
+    'No. I saw it draw your entire presentation, though.|نه. ولی دیدم کل ارائهٔ شما رو همون دستگاه کشید.',
+    'The machine prints your warning. The director signs it.|دستگاه اخطارت رو چاپ کرد. مدیر فقط امضا زد.'],
+  gus:['hank',
+    'You hugged Gus after Hank left. Now he says you ignore him all day.|وقتی هنک رفت دیدم گاس رو بغل کردی. پس چرا می‌گه تمام روز محلش نمی‌ذاری؟',
+    'I always say hello when you’re around. You’ve seen it yourself.|جلوی شما که همیشه سلام و احوالپرسی می‌کنم. خودتون دیدین.',
+    'That was for the farewell photo. You were holding the camera.|واسه عکس خداحافظی بود. دوربین دست خودتون بود.',
+    'The director checks the next photo. You’re wiping your hand.|مدیر عکس بعدی رو دید. داشتی دستت رو پاک می‌کردی.']
+};
+let pitch=null;
+function openInterview(){
+  const d=departments[floorIndex],after=followUps[person.id];
+  const story=after&&progress[after[0]]===3?after.slice(1):interviews[person.id];
+  const script=story.map(line=>tr(line.split('|')));
+  pitch={good:Math.random()<.5?0:1};
+  panel('interview',who(d.manager),en('“'+script[0]+'”','«'+script[0]+'»'));
+  for(let i=0;i<2;i++){
+    const b=btn('reply'+i,script[i===pitch.good?1:2],()=>{
+      if(i===pitch.good){openBoss();return}
+      b.disabled=true;
+      strike(script[3]);
+    },false);
+  }
+}
+function interviewArt(c){
+  const dept=departments[floorIndex];
+  rect(c,0,0,560,282,dept.color,ink,4);
+  c.save();c.beginPath();c.rect(5,5,550,271);c.clip();
+  for(let i=0;i<12;i++)rect(c,0,i*22,560,8,'#fff7d223');
+  const m=lang==='fa'?-1:1;
+  if(m<0){c.translate(560,0);c.scale(-1,1)}
+  adBust(c,'you',-15,8,248,t,1,true);
+  adBust(c,dept.manager,324,4,255,t,-1);
+  rect(c,-3,218,570,68,'#9d5636',ink,4);
+  rect(c,167,163,226,114,ink,ink,4);
+  rect(c,172,168,216,99,'#b6bb9f',cream,2);
+  for(const x of [221,339]){
+    oval(c,x,214,38,38,ink,cream,2);
+    for(let j=0;j<3;j++){
+      const r=j*2*PI/3+(reduce?0:t*2.1);
+      oval(c,x+Math.cos(r)*20,214+Math.sin(r)*20,9,9,pale);
+    }
+    oval(c,x,214,5,5,sun);
+  }
+  oval(c,280,213,10,10,reduce||Math.sin(t*6)>-.4?scarlet:cream,ink,3);
+  c.restore();
+  rect(c,204,12,152,127,cream,ink,4);
+  adBust(c,person.id,222,14,114,t,1);
+  rect(c,204,103,152,36,ink);
+  artWords(c,who(person.id),280,121,23,141,cream);
+}
 
 const world=$('office'),ctx=world.getContext('2d'),party=$('party'),pc=party.getContext('2d');
 const actor={id:'you',u:434,v:449,h:153,face:-1};
@@ -3584,7 +5298,10 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touch=()=>matchMedia('(pointer:coarse)').matches;
 function audio(){
   if(!window.AudioContext||muted)return;
-  if(!ac){ac=new AudioContext();master=ac.createGain();master.gain.value=.3;master.connect(ac.destination)}
+  if(!ac){
+    ac=new AudioContext();master=ac.createGain();master.gain.value=.3;master.connect(ac.destination);
+    ac.onstatechange=showSoundState;
+  }
   if(ac.state==='suspended')ac.resume().catch(()=>{});
 }
 function note(hz,at=0,len=.1,amp=.25,wave='triangle',end=hz){
@@ -3595,18 +5312,8 @@ function note(hz,at=0,len=.1,amp=.25,wave='triangle',end=hz){
   v.gain.exponentialRampToValueAtTime(.0001,start+len);
   o.connect(v);v.connect(master);o.start(start);o.stop(start+len);
 }
-function clickSfx(){note(370,0,.08,.25,'triangle',120)}
-function chime(){note(523);note(784,.08,.25);note(1047,.15,.32,.2)}
-function jingle(){
-  const notes=[60,64,67,72,71,67,64,65,69,72,76,75,74,70,67,64,62,67,72,76,79,79,78,72];
-  notes.forEach((p,i)=>{
-    const tm=.23+i*.166+(i%2)*.033;
-    note(440*2**((p-69)/12),tm,i===23?1:i%3===0?.3:.215,.28);
-    if(i%2===0)note(440*2**((p-93)/12),tm,.28,.4,'sine');
-    if(i%4===1)note(660,tm,.08,.09,'square',98);
-  });
-  [48,55,60,64,67,72].forEach(p=>note(440*2**((p-69)/12),4.36,1.25,.2));
-}
+function clickSfx(){officeFx('key')}
+function chime(){officeFx('clear')}
 function makeGrain(){
   const a=sheet(220,220),c=a.getContext('2d'),img=c.createImageData(220,220),r=rng(12);
   for(let i=0;i<img.data.length;i+=4){
@@ -3615,11 +5322,17 @@ function makeGrain(){
   c.putImageData(img,0,0);
   $('grain').style.backgroundImage='url('+a.toDataURL()+')';
 }
+function showSoundState(){
+  const waiting=home&&!muted&&(!ac||ac.state!=='running');
+  $('sound').ariaLabel=waiting?en('Play music and sound','پخش موسیقی و صدا'):muted?en('Sound on','پخش صدا'):en('Mute','بی‌صدا');
+  $('sound').title=$('sound').ariaLabel;
+  $('sound').classList.toggle('listen',waiting);
+  $('soundWave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':waiting?'M19 15V6l4 2m-4 7a2 2 0 1 1-4 0a2 2 0 0 1 4 0':'M16 8q4 4 0 8m3-11q7 7 0 14');
+}
 function setLanguage(){
   document.documentElement.lang=lang;document.documentElement.dir=en('ltr','rtl');
   $('language').textContent=en('فارسی','English');
-  $('sound').ariaLabel=muted?en('Sound on','پخش صدا'):en('Mute','بی‌صدا');
-  $('soundWave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
+  showSoundState();
   $('menu').ariaLabel=en('Menu','منو');$('close').ariaLabel=en('Close','بستن');
   $('office').ariaLabel=en('Office. Drag or use the arrow keys to walk. Press E at the star.','دفتر شرکت. برای حرکت انگشتت رو بکش یا از کلیدهای جهت استفاده کن. کنار ستاره E رو بزن.');
   $('hint').dir=en('ltr','rtl');$('hint').innerHTML=en('<kbd>WASD</kbd> Move<br><kbd>E</kbd> Interact','حرکت با <kbd>WASD</kbd><br>انجام کار با <kbd>E</kbd>');
@@ -3628,16 +5341,21 @@ function setLanguage(){
 }
 function updateBrief(id='',lineText=''){
   asideOpen=!!lineText;
-  speaking=id||((step===1||step===3)?person.id:'you');
-  $('speaker').textContent=who(speaking);
-  const verb=step<3?tr(actionInfo[tasks[step].puzzle]):'';
-  const second=({copy:en('At the copier','پای دستگاه کپی'),files:en('In the files','توی بایگانی'),coffee:en('Coffee break','وقت استراحت'),clock:en('At the clock','پای ساعت'),desk:en('At your desk','پشت میزت')})[person.tasks[1][0]];
-  const job=[en('Get '+who(person.id)+' fired','زیرآب '+who(person.id)+' رو بزن'),second||verb,en('Show the boss','ببر پیش رئیس'),en('Last day on the job','آخرین روز کاری')][step];
-  const dialogue=tr(person.lines[step===3?5:step]);
+  const goal=tasks[step],puzzle=goal?.puzzle,work=puzzle==='work',lift=puzzle==='lift';
+  speaking=id||((step===1&&!work&&!lift||step===3)?person.id:'you');
+  $('speaker').textContent=speaking==='hr'?en('HR','منابع انسانی'):speaking==='director'?en('Director','مدیر هنری'):who(speaking);
+  const verb=step===3?'':lift?en('Use lift','آسانسور'):work?en('Do the work','کارمو انجام بده'):
+    tr(actionInfo[puzzle==='boss'?goal.id:puzzle]);
+  const dest=floorOf(person.id);
+  const job=step===3?en('Last day on the job','آخرین روز کاری'):selectedJob();
+  let dialogue=tr(person.lines[step===3?5:step]);
+  if(lift)dialogue=dest===floorIndex?en('Walk to the lift and pick a floor.','برو جلوی آسانسور و طبقه رو انتخاب کن.'):
+    en(who(person.id)+' is on '+floorName(dest)+'. Walk to the lift.','برای پروندهٔ '+who(person.id)+' برو طبقهٔ '+num(dest+1)+'، بخش '+tr(departments[dest].name)+'.');
+  else if(work)dialogue=who(inbox[0])+'  •  '+tr(leftovers[inbox[0]]);
+  else if(step===1||step===3)dialogue=en('“'+dialogue+'”','«'+dialogue+'»');
   $('roster').hidden=step===3;
-  $('roster').ariaLabel=en('Staff board','تابلوی کارمندا');
-  $('count').textContent=en(chapter+'/12 fired',chapter.toLocaleString('fa-IR')+' از ۱۲ نفر');
-  $('job').textContent=job;$('dialogue').textContent=lineText||((step===1||step===3)?en('“'+dialogue+'”','«'+dialogue+'»'):dialogue);
+  $('job').textContent=job;$('dialogue').textContent=lineText||dialogue;
+  renderStatus();
   const icons={
     camera:'<path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/>',
     copy:'<path d="M6 8V3h12v5M6 18H2V8h20v10h-4M6 14h12v8H6Z"/><path d="M18 11h1"/>',
@@ -3647,7 +5365,7 @@ function updateBrief(id='',lineText=''){
     phone:'<path d="M5 4q-4 3 5 12q8 8 11 3l-4-5-3 1-5-5 1-3-4-4Z"/>'
   };
   const [spot='',type='']=person.tasks[step]||[];
-  const icon=['photo','crop'].includes(type)?icons.camera:icons[spot]||icons.desktop;
+  const icon=lift?'<path d="M3 10l5-6 5 6M8 4v16m3-6 5 6 5-6M16 4v16"/>':work?icons.desktop:['photo','crop'].includes(type)?icons.camera:icons[spot]||icons.desktop;
   $('act').hidden=true;$('target').hidden=step===3;
   $('act').innerHTML='<svg class="symbol" viewBox="0 0 24 24">'+icon+'</svg><span>'+verb+'</span>';
   paintFace();
@@ -3676,7 +5394,7 @@ function follow(factor){
   const spectator=step===3?victim:actor;
   const [x,y]=iso(spectator.u,spectator.v,56);
   const sx=Math.max(0,795*zoom-W/2),bottom=$('brief').offsetTop;
-  const bias=(W<=680&&H>W&&step===0)?lim(1-Math.abs(x+15)/270,0,1):0;
+  const bias=(W<=680&&H>W&&step===0&&tracking==='case'&&floorIndex===floorOf(person.id))?lim(1-Math.abs(x+15)/270,0,1):0;
   const aim=x+lim((tasks[0].u-tasks[0].v+15)*.53,-224,224)*bias;
   const ox=W/2-lim(aim*zoom,-sx,sx);
   let oy=H*.485-204*zoom;
@@ -3721,24 +5439,11 @@ function walk(dt){
   if(clear(actor.u+du*k,actor.v))actor.u+=du*k;
   if(clear(actor.u,actor.v+dv*k))actor.v+=dv*k;
   moving=actor.u!==beforeU||actor.v!==beforeV;
+  if(moving)officeFx('step');
 }
 function gossip(id){
-  const aside={
-    boss:en('Grief is fine. Just clock out first.','عزاداری اشکال نداره. فقط اول کارت خروج بزن.'),
-    ben:en('I got you this job. Best thing I ever did.','بهترین کاری که کردم این بود که تو رو آوردم اینجا.'),
-    ruth:en('Our dental plan covers the front six teeth. The ones customers see.','بیمه فقط شیش تا دندون جلو رو می‌ده. همونایی که مشتری می‌بینه.'),
-    gus:en('I clean the desks. You clear them.','من میزا رو تمیز می‌کنم. تو خالی‌شون می‌کنی.'),
-    ivy:en('The boss wants the word “free” to look more expensive.','رئیس می‌گه کلمهٔ «رایگان» باید گرون‌تر به نظر بیاد.'),
-    omar:en('Even the letters marked urgent take a lunch break.','اینجا حتی نامه‌های فوری هم می‌رن ناهار.'),
-    rose:en('They play my voice when I call in sick. It sounds healthier.','زنگ می‌زنم مرخصی بگیرم صدای ضبط‌شدهٔ خودمو می‌شنوم. اون سالم‌تره.'),
-    frank:en('I sold my last day off. Full price.','آخرین روز مرخصیمم فروختم. بدون تخفیف.'),
-    ed:en('I invented a quieter phone. Nobody heard about it.','یه تلفن بی‌صدا ساختم. صداش به گوش کسی نرسید.'),
-    maya:en('You can afford a holiday. Just don’t take it.','پول سفر داری. مرخصی نداری.'),
-    june:en('Our next meeting is about having fewer meetings.','جلسهٔ بعدی واسه اینه که کمتر جلسه بذاریم.'),
-    hank:en('I can fix anything in this building. Except morale.','اینجا همه چی رو درست می‌کنم. روحیه رو هنوز بلد نیستم.'),
-    vera:en('My door is always open. The lock broke.','در اتاقم همیشه بازه. قفلش خرابه.')
-  };
-  updateBrief(id,aside[id]);
+  if(findCase(id)&&id!==person.id)selectStaff(id);
+  else if(sideLines[id])updateBrief(id,tr(sideLines[id]));
 }
 // The marker points to walkable floor. A local action replaces it only in reach.
 function drawGoal(){
@@ -3824,6 +5529,8 @@ function hit(x,y){
     const a=pos(p);
     return Math.abs(x-a.x)<dx*zoom&&y>a.y-h*zoom&&y<a.y+12*zoom;
   };
+  const lift=pos(liftStop,70);
+  if(Math.abs(lift.x-x)<63*zoom&&Math.abs(lift.y-y)<100*zoom)return 'lift';
   if(task.item!==undefined&&at(fixtures[task.item],105,154))return 'job';
   if(task.id==='clock'){
     const a=pos({u:524,v:0},167);
@@ -3839,7 +5546,7 @@ world.onpointerdown=e=>{
   pointer={x:e.clientX,y:e.clientY,dx:0,dy:0};
 };
 world.onpointermove=e=>{
-  if(home)return;
+  if(home||scene||step===3)return;
   if(!pointer||!e.isPrimary){
     if(!touch()){
       const what=hit(e.clientX,e.clientY);
@@ -3854,7 +5561,8 @@ world.onpointerup=e=>{
   if(!pointer||!e.isPrimary)return;
   const {x,y,drag}=pointer;pointer=null;if(drag)return;
   const what=hit(x,y);
-  if(what==='job')doJob();
+  if(what==='lift')setDestination();
+  else if(what==='job')doJob();
   else if(what)gossip(what);
   else if(!inReach())moveHintUntil=t+2.4;
 };
@@ -3864,8 +5572,10 @@ $('menu').onclick=()=>{audio();openMenu()};
 $('language').onclick=()=>{lang=en('fa','en');setLanguage();resize()};
 $('close').onclick=()=>{if(!locked)closeScene()};
 $('sound').onclick=()=>{
-  muted=!muted;audio();
+  const waiting=home&&!muted&&(!ac||ac.state!=='running');
+  muted=waiting?false:!muted;audio();
   if(master)master.gain.setTargetAtTime(muted?0:.3,ac.currentTime,.012);
+  if(home)muted?stopTitleSound(0):titleAudio();
   setLanguage();clickSfx();
 };
 const keyMap={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
@@ -3876,8 +5586,8 @@ window.onkeydown=e=>{
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Space','Enter'].includes(key))return;
   e.preventDefault();audio();if(e.repeat)return;
   if(scene){
-    if(key==='Escape'&&!['win','credits'].includes(scene))closeScene();
-    else if(['KeyE','Space','Enter'].includes(key))$('actions').querySelector('.primary')?.click();
+    if(key==='Escape'&&!['win','credits','loss'].includes(scene))closeScene();
+    else if(['KeyE','Space','Enter'].includes(key)&&scene!=='loss')$('actions').querySelector('.primary')?.click();
     return;
   }
   if(home){if(['Space','Enter','KeyE'].includes(key))play();return}
@@ -3892,6 +5602,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.onresize=resize;
 function tick(now){
   const dt=lim((now-previous)/1000,0,.065);previous=now;
+  officeScore.sync();
   if(!document.hidden)t+=dt;
   if(home){
     if(!scene&&(!reduce||lastTitle<0)&&(t-lastTitle>.038||lastTitle<0)){
