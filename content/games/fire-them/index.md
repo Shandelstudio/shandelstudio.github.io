@@ -22,12 +22,14 @@ You’re a sales clerk. You haven’t sold a thing all week, but you’ve got 12
 
 ## How to play
 
-Pick a coworker on the staff board. Follow the gossip, look for evidence and decide how to twist the story. Convince their manager, then stamp **FIRED**. You can keep several schemes going at once.
+Pick a coworker on the staff board. Pull your first trick, then choose how to finish the job. Start a fight at a meeting? Get a laugh at the worst possible moment? Your evidence changes what the manager asks. Sell the story and stamp **FIRED**. You can work on several coworkers at once.
 
 Drag your finger or mouse to walk. Release to stop. On a keyboard, use **WASD** or the **arrow keys**. Walk up to a question mark and tap the action or press **E**. A red star marks your manager, your desk or a spot you pinned yourself.
 
-Sales, HR, the Studio and the staff lounge share one big office. Tap the map beside the staff badge to see where you are. Some coworkers will report you first. If the manager throws out your story, you’ll need fresh evidence.
+Sales, HR, the Studio and the lounge share one big office. Tap the map beside the staff badge to pin a spot, then follow the dotted trail on foot. If the manager throws out your story, find fresh evidence.
 
-**Three warnings and you’re fired.** A botched trick can cost you a warning. So can firing someone with two jobs waiting. Each person you fire leaves you a call and makes every shift longer. Three spotless shifts clear one warning. Your desk is in the lounge. You used to take breaks there.
+**Watch for the eye.** Someone’s keeping tabs on that spot. If they walk in, drop the lead or keep going and risk your job. Two witness reports earn you a warning. HR keeps the paperwork even after the witness is gone.
+
+**Three warnings and you’re fired.** A botched trick can cost you a warning. So can firing someone with two jobs waiting. Everyone you fire leaves their work on your desk. Shifts grow from one task to four, plus the phone calls. Three spotless shifts clear a warning. Your desk is in the lounge. You used to take breaks there.
 
 Play in English or Persian on your phone or computer. Your progress saves in this browser. Tap the title screen to hear the music.

@@ -207,6 +207,37 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 #game:not(.home) #hint{display:none}
 #panel[data-kind=tour] #sub{font-size:clamp(18px,1.75vw,22px);font-weight:830}
 @media(max-width:420px){#game:not(.home) #logo{width:36vw}}
+
+.watched:before{content:'';display:inline-block;vertical-align:middle;width:22px;height:14px;flex-shrink:0;border-radius:90% 8% 90% 8%;transform:rotate(25deg);background:radial-gradient(circle,var(--ink) 33%,var(--paper) 36% 59%,var(--ink) 61%);border:2px solid var(--ink);margin-inline-end:6px}
+#statusBar #cautions.watched:before{display:none}
+#statusBar #cautions.watched .symbol{color:var(--sun)}
+#statusBar #cautions.watched{border-color:var(--sun)}
+#look{position:relative;isolation:isolate;overflow:hidden;margin:0 0 11px;border:2px solid var(--ink);padding:6px 10px;font-weight:850;line-height:1.22;background:var(--ink);color:var(--paper);font-size:clamp(15px,1.45vw,19px)}
+#lookBar{position:absolute;inset:0;z-index:-1;background:var(--rust);transform-origin:left}
+#ambush{background:#122b2dc9;position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:14px;touch-action:pan-y}
+#watchBox{width:min(490px,100%);border:3px solid var(--ink);box-shadow:5px 7px var(--ink);background:var(--paper);padding:13px 16px 18px;max-height:100%;overflow:auto;text-align:center;border-radius:6px}
+#caughtBy{font-weight:1000;font-size:clamp(23px,4.5vw,34px);margin:0 0 9px;color:var(--rust);line-height:1.3}
+#witness{display:block;width:100%;height:auto}
+#caughtQuip,#caughtRisk,#panicCaption{margin:10px auto;text-wrap:balance}
+#caughtQuip{font-weight:830;font-size:clamp(17px,2.3vw,21px)}
+#caughtRisk{font-size:17px;color:var(--rust);font-weight:900}
+#panicClock{height:14px;border:2px solid var(--ink);background:#c0b18d;margin-block:10px}
+#panicTime{height:100%;background:repeating-linear-gradient(65deg,var(--red) 0 9px,#f86635 9px 15px);transform-origin:left}
+#panicCaption{font-size:15px}
+#watchBox button{display:block;width:100%;margin-top:11px;font-size:clamp(16px,1.8vw,20px)}
+#panel[data-kind=scheme] #art{max-width:520px;margin:auto}
+@media(max-height:510px) and (orientation:landscape){
+ #watchBox{width:min(720px,100%);padding:7px 13px 10px}
+ #witness{display:none}
+ #caughtBy{margin:0;font-size:22px}
+ #caughtQuip,#caughtRisk,#panicCaption,#panicClock{margin:5px auto}
+ #watchBox button{font-size:16px;min-height:37px;padding:7px 10px}
+}
+#close:not([hidden])+h1:lang(en){margin-inline:34px;text-wrap:balance}
+#close[hidden]+h1:lang(en){margin-inline:0;text-wrap:balance}
+@media(max-width:680px){
+  #close:not([hidden])+h1:lang(en){margin-inline:39px;font-size:clamp(20px,6.2vw,24px);line-height:1.06}
+}
 </style>
 </head>
 <body>
@@ -233,10 +264,21 @@ h1:lang(fa){line-height:1.45;letter-spacing:0}
 <div id="hint"></div>
 <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
 <button class="tool" id="close">×</button><h1 id="heading"></h1>
-<p id="sub"></p><canvas id="art" width="1120" height="564"></canvas>
+<p id="sub"></p>
+<div id="look" hidden><span id="lookBar"></span><span class="watched" id="lookMsg"></span></div>
+<canvas id="art" width="1120" height="564"></canvas>
 <div id="board" hidden></div><div id="wordButtons" hidden></div><div id="note" role="status" hidden></div>
 <div id="warningNote" role="status" hidden></div>
 <div id="actions"></div>
+</section></div>
+<div id="ambush" hidden>
+<section id="watchBox" role="alertdialog" aria-modal="true" aria-labelledby="caughtBy" aria-describedby="caughtQuip caughtRisk panicCaption">
+<h2 id="caughtBy"></h2>
+<canvas id="witness" width="1040" height="330" aria-hidden="true"></canvas>
+<p id="caughtQuip"></p><p id="caughtRisk"></p>
+<div id="panicClock"><div id="panicTime"></div></div>
+<p id="panicCaption"></p>
+<button class="secondary" id="ditch"></button><button class="primary" id="risk"></button>
 </section></div>
 <canvas id="party" hidden></canvas>
 <div id="grain"></div><div id="flash"></div>
@@ -2139,19 +2181,88 @@ function floorArt(c){
   c.restore();
 }
 let baseArt=null,posterReplaced=false;
+// Some mobile browsers silently drop the pixels of a hidden 2D canvas. Keep a sample
+// inside the existing artwork, so a clear is detectable even without a loss event.
+const officeSamples=new WeakMap(),propImages=new Map();
+let checkOfficeArt=true,lastOfficeFrame=-Infinity,lastInspection=-Infinity,probeIndex=0;
+function rememberOfficeArt(cv,brush,x,y,rows){
+  const state={x,y,invalid:false};
+  brush.setTransform(1,0,0,1,0,0);
+  try{
+    const pixels=brush.getImageData(x,y,1,rows).data;
+    let offset=3;
+    for(let i=7;i<pixels.length;i+=4)if(pixels[i]>pixels[offset])offset=i;
+    state.y+=Math.floor(offset/4);
+    state.invalid=!pixels[offset];
+  }catch{state.unreadable=true}
+  officeSamples.set(cv,state);
+  // Do not prevent contextlost's default action. The browser can then restore it.
+  const expired=()=>{state.invalid=true;checkOfficeArt=true};
+  cv.addEventListener?.('contextlost',expired);
+  cv.addEventListener?.('contextrestored',expired);
+}
+function artPresent(cv){
+  if(!cv||!cv.width||!cv.height)return false;
+  const sample=officeSamples.get(cv);
+  if(!sample||sample.invalid)return false;
+  const c=cv.getContext('2d');
+  if(!c||c.isContextLost?.()===true)return false;
+  if(sample.unreadable)return true;
+  try{return !!c.getImageData(sample.x,sample.y,1,1).data[3]}catch{return false}
+}
+function inspectOfficeArt(){
+  const now=performance.now(),all=checkOfficeArt||now-lastOfficeFrame>260;
+  lastOfficeFrame=now;
+  if(!all&&now-lastInspection<430)return;
+  lastInspection=now;checkOfficeArt=false;
+  if(baseArt&&!artPresent(baseArt)){baseArt.width=0;baseArt=null}
+  let update=false;
+  // On uninterrupted frames, check a few shared sprites per pass, never per instance.
+  const start=probeIndex,count=propImages.size;let idx=0;
+  for(const [key,cv] of propImages){
+    if((all||(idx-start+count)%count<4)&&!artPresent(cv)){
+      propImages.delete(key);cv.width=0;update=true;
+    }
+    idx++;
+  }
+  probeIndex=(start+4)%Math.max(1,propImages.size);
+  if(update||all)buildMap();
+}
+function restoreOfficeArt(){
+  checkOfficeArt=true;
+  if(!ready||document.hidden||ctx.isContextLost?.()===true)return;
+  // resize restores the device-pixel transform and redraws even under a paused panel.
+  resize();
+}
+if(typeof window!=='undefined'&&document.getElementById){
+  const canvas=$('office');
+  canvas?.addEventListener?.('contextlost',()=>{checkOfficeArt=true});
+  canvas?.addEventListener?.('contextrestored',restoreOfficeArt);
+  window.addEventListener?.('pageshow',restoreOfficeArt);
+  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)restoreOfficeArt()});
+}
 function drawOfficeBase(c){
+  inspectOfficeArt();
   // One background per campaign regardless of staff switches; capped at 4k on the long edge.
   if(!baseArt){
-    baseArt=sheet(3975,2085);
-    const b=baseArt.getContext('2d'),active=floorIndex;
-    b.setTransform(1.25,0,0,1.25,1987.5,362.5);
+    const scale=typeof W==='number'&&W<680?1:1.25;
+    baseArt=sheet(3180*scale,1668*scale);
+    const b=baseArt.getContext('2d',{willReadFrequently:true}),active=floorIndex;
+    if(!b||b.isContextLost?.()===true){
+      baseArt.width=0;baseArt=null;
+      try{floorArt(c)}finally{floorIndex=active}
+      return;
+    }
+    b.setTransform(scale,0,0,scale,1590*scale,290*scale);
     try{floorArt(b);posterReplaced=progress.ben===3}finally{floorIndex=active}
+    rememberOfficeArt(baseArt,b,Math.floor(baseArt.width/2),Math.floor(baseArt.height/2),1);
   }
   // HR swaps out the face of “Happy at Work” as soon as Ben leaves.
   if(posterReplaced!==(progress.ben===3)){
-    const b=baseArt.getContext('2d'),active=floorIndex;
+    const b=baseArt.getContext('2d'),active=floorIndex,scale=baseArt.width/3180;
     posterReplaced=progress.ben===3;floorIndex=0;
-    b.save();b.transform(1,-.42,0,1,-size,size*.42);
+    b.save();b.setTransform(scale,0,0,scale,1590*scale,290*scale);
+    b.transform(1,-.42,0,1,-size,size*.42);
     try{wallAd(b,266)}finally{b.restore();floorIndex=active}
   }
   c.drawImage(baseArt,-1590,-290,3180,1668);
@@ -2191,8 +2302,8 @@ const bayFixtures=[
   ['water',44,286,52,52],['plant',80,429,48,48],['coffee',58,674,128,60,-1],
   ['desk',279,391,156,78,-1],['chair',213,441,50,50,-1],
   ['chair',518,95,50,50],['boss',610,181,184,88],['plant',724,77,48,48],
-  ['files',700,335,112,50],['plant',723,414,48,48],
-  ['desk',454,673,156,78],['chair',419,599,50,50],['plant',328,703,48,48],
+  ['files',708,370,112,50],['plant',741,156,48,48],
+  ['desk',454,673,156,78],['chair',392,596,50,50],['plant',306,703,48,48],
   ['desk',659,539,156,78,-1],['chair',591,578,50,50,-1]
 ];
 const fixtures=[];
@@ -2239,7 +2350,7 @@ function officeSpots(){
   return {
     target:{id:person.id,...(victim?.approach||bayPoint(z,248,584)),face:-(victim?.face||sign),reach:70},
     copy:spot('copy',164,216,1,1),boss:spot(d.manager,548,284,1,9),
-    desk:spot('desk',480,585,-1,13),phone:spot('phone',650,262,1,9),
+    desk:spot('desk',480,585,-1,13),phone:spot('phone',657,273,1,9),
     clock:spot('clock',459,115,1),files:spot('files',265,152,1,2),coffee:spot('coffee',123,708,-1,5)
   };
 }
@@ -2381,15 +2492,16 @@ function studioSpeaker(c){
 let graph=[],blockers=[];
 const gridPitch=12,cols=officeWidth/gridPitch;
 function buildMap(){
-  const cache=new Map();
   for(const [index,p] of fixtures.entries()){
     const personal=index===bayFixtures.length*3;
     const urn=p.id==='coffee'&&zoneOf(p)===1,speaker=p.id==='water'&&zoneOf(p)===2;
-    if((p.cache&&(!personal||p.stack===chapter))||p.id==='copier'||p.id==='coffee'&&!urn)continue;
+    if(p.id==='copier'||p.id==='coffee'&&!urn)continue;
     const code=personal?'overtime':speaker?'radio':p.id==='boss'?'manager'+zoneOf(p):p.id+p.flip;
-    if(!cache.has(code)){
-      const cv=sheet(660,660),c=cv.getContext('2d');
-      c.scale(2,2);c.translate(165,212);c.lineJoin='round';c.lineCap='round';
+    if(!propImages.has(code)||personal&&p.stack!==chapter){
+      const scale=typeof W==='number'&&W<680?1.5:2;
+      const cv=sheet(330*scale,330*scale),c=cv.getContext('2d',{willReadFrequently:true});
+      if(!c||c.isContextLost?.()===true){p.cache=null;continue}
+      c.scale(scale,scale);c.translate(165,212);c.lineJoin='round';c.lineCap='round';
       if(p.id==='canteen')lunchTable(c);
       else if(p.id==='snacks')lunchMachine(c);
       else if(urn)hrCanteen(c);
@@ -2397,12 +2509,17 @@ function buildMap(){
       else if(p.id==='boss')executiveDesk(c,p);
       else adProp(c,p.id,0,0,0,p.flip);
       if(personal){deskInTray(c);p.stack=chapter}
-      cache.set(code,cv);
+      rememberOfficeArt(cv,c,Math.floor(165*scale),Math.floor(56*scale),Math.floor(170*scale));
+      propImages.set(code,cv);
     }
-    p.cache=cache.get(code);
+    p.cache=propImages.get(code);
   }
   if(graph.length)return;
-  blockers=fixtures.concat(departments.slice(0,3).map(d=>({...people[d.manager],w:28,d:28})));
+  // The leaves and desktops overhang their feet. Let shoes reach the rim of the pot.
+  blockers=fixtures.map(p=>{
+    const trim=p.id==='plant'?28:p.id==='chair'?22:['desk','boss','files'].includes(p.id)?14:10;
+    return {u:p.u,v:p.v,w:p.w-trim,d:p.d-trim};
+  }).concat(departments.slice(0,3).map(d=>({...people[d.manager],w:28,d:28})));
   const passable=new Uint8Array(cols*cols);
   for(let i=0;i<passable.length;i++){
     const p=nodeAt(i);
@@ -2468,7 +2585,47 @@ function route(start,goal){
   return path;
 }
 
-// One coffee run in each bay. The current mark remains available at the assigned desk.
+// A breadcrumb trail only. Reuse clear segments while walking, recompute if the
+// player deviates from the trail or a different place is pinned.
+let markedTrail=null;
+function pinRoute(goal){
+  if(!goal||!graph.length)return [];
+  if(direct(actor,goal))return [goal];
+  if(!markedTrail||goal.u!==markedTrail.u||goal.v!==markedTrail.v||
+    range(actor,markedTrail.start)>76||!markedTrail.path.length||!direct(actor,markedTrail.path[0])){
+    const path=route(actor,goal);
+    if(path.length){
+      if(direct(path[path.length-2]||actor,goal))path.pop();
+      path.push(goal);
+    }
+    markedTrail={u:goal.u,v:goal.v,start:{u:actor.u,v:actor.v},path};
+  }
+  const path=markedTrail.path;
+  while(path.length>1&&direct(actor,path[1]))path.shift();
+  return path.slice();
+}
+
+// Friends visit each other at work and speak up if the other is accused.
+const officeBonds=new Map();
+for(const [a,b] of [['ben','rose'],['frank','maya'],['ruth','june'],['omar','vera'],['hank','ivy'],['gus','ed']]){
+  officeBonds.set(a,b);officeBonds.set(b,a);
+}
+function watchFriend(id,spot){
+  if(!officeBonds.has(id)||progress[id]===3)return null;
+  const ally=officeBonds.get(id),active=k=>k!==id&&people[k]&&progress[k]!==3;
+  const location=typeof spot==='string'&&id===person.id?officeSpots()[spot]:spot;
+  const here=Number.isFinite(location?.u)&&Number.isFinite(location?.v)?location:people[id]||actor;
+  if(active(ally)&&range(people[ally],here)<235)return ally;
+  let nearest=null,dist=185;
+  for(const key of officeBonds.keys()){
+    if(!active(key))continue;
+    const p=people[key],d=range(p,here);
+    if(d<dist&&direct(p,here)){nearest=key;dist=d}
+  }
+  return nearest||(active(ally)?ally:null);
+}
+
+// One visit per bay. The current mark remains available at the assigned desk.
 let officeRuns=[],nextWhisper=0,whisper=null,newsRound=0,lastDeparture='';
 function resetOfficeLife(){
   whisper=null;nextWhisper=t+1.65;
@@ -2481,37 +2638,97 @@ function resetOfficeLife(){
     return {staff,zone:i,turn:chapter+i,ready:t+.4+i*.7};
   });
 }
+function startOfficeVisit(run){
+  const {zone,staff,turn}=run,kind=turn%4;
+  const staffMember=staff[turn%staff.length],friend=p=>people[officeBonds.get(p.id)];
+  const available=staff.filter(p=>friend(p)&&friend(p)!==victim);
+  const pair=kind===2&&available.length&&available[Math.floor(turn/4)%available.length];
+  const caller=kind===0&&staff.find(p=>friend(p)===victim);
+  const visitor=pair||caller||staffMember;
+  const buddy=friend(visitor);
+  const movingTo=(p,dest)=>({p,origin:{u:p.u,v:p.v,face:p.face},way:route(p,dest)});
+  run.worker=visitor;run.chat=null;run.back=false;run.buddy=null;
+  if(pair){
+    // Meet at opposite ends of the counter, even if one arrives first.
+    run.buddy=buddy;
+    run.walkers=[movingTo(visitor,bayPoint(zone,128,702)),movingTo(buddy,bayPoint(zone,206,653))];
+  }else if(kind===0&&buddy){
+    run.buddy=buddy;
+    run.walkers=[movingTo(visitor,buddy.approach)];
+  }else{
+    const errands=[[139,689],[121,280],[177,229],[271,147]];
+    const dest=bayPoint(zone,...errands[(Math.floor(turn/2)+zone)%errands.length]);
+    run.walkers=[movingTo(visitor,dest)];
+  }
+}
+function officeExchange(run){
+  const friend=run.buddy.id,caller=run.worker.id;
+  if(typeof reports!=='undefined'&&reports.length%2&&reports.at(-1)===caller)return [
+    ['HR needs a second report.', 'منابع انسانی یه گزارش دیگه می‌خواد.'],
+    ['I’ve got a pen.', 'من خودکار دارم.']
+  ];
+  if(rejected[friend]||rejected[caller])return [
+    ['Did HR call you too?', 'به تو هم از منابع انسانی زنگ زدن؟'],
+    ['I kept the original.', 'اصلشو نگه داشتم.']
+  ];
+  if(warnings===2)return [
+    ['He’s on his last warning.', 'آخرین اخطارشو گرفته.'],
+    ['Save him a box.', 'یه کارتن واسه‌ش کنار بذار.']
+  ];
+  const sales=[
+    [['You took my calls?', 'تلفنامو تو جواب دادی؟'],['You needed lunch.', 'خب داشتی ناهار می‌خوردی.']],
+    [['They cut my bonus.', 'پاداشمو زدن.'],['Mine paid for the cake.', 'مال من خرج کیک شد.']]
+  ];
+  const hr=[
+    [['Is this confidential?', 'بین خودمون می‌مونه؟'],['Only seven copies.', 'فقط هفت تا کپی گرفتم.']],
+    [['You got my report?', 'گزارشم رسید؟'],['All three times.', 'آره، هر سه بار.']]
+  ];
+  const studio=[
+    [['You fixed my radio!', 'رادیومو درست کردی!'],['I missed your singing.', 'دلم واسه آوازت تنگ شده بود.']],
+    [['Who drew that?', 'کی اینو کشیده؟'],['Depends who’s asking.', 'بستگی داره کی بپرسه.']]
+  ];
+  if(run.walkers.length===2)return [
+    [['How long do we get?', 'چقدر وقت داریم؟'],['You just used it.', 'تا پرسیدی تموم شد.']],
+    [['Two sugars?', 'دو تا قند؟'],['Just one. Budget cuts.', 'یکی. بودجه کم شده.']],
+    [['On the house?', 'مهمون شرکتیم؟'],['Check your pay stub.', 'فیش حقوقیتو ببین.']]
+  ][(Math.floor(run.turn/4)+run.zone)%3];
+  return [sales,hr,studio][run.zone][Math.floor(run.turn/4)%2];
+}
 function walkOffice(dt){
   if(reduce||step===3||lastShift())return;
   for(const run of officeRuns){
-    const {zone,staff}=run;
-    if(!staff.length||t<run.ready)continue;
-    if(!run.worker){
-      const p=staff[run.turn%staff.length];
-      const buddy=staff[(run.turn+1)%staff.length];
-      const dest=run.turn%2===0&&buddy!==p?buddy.approach:
-        bayPoint(zone,...[[135,701],[121,280],[177,229],[271,147]][Math.floor(run.turn/2)%4]);
-      run.start={u:p.u,v:p.v,face:p.face};
-      run.worker=p;run.way=route(p,dest);run.back=false;
-      run.buddy=dest===buddy.approach?buddy:null;
+    if(!run.staff.length||t<run.ready)continue;
+    if(!run.worker)startOfficeVisit(run);
+    if(run.chat){
+      run.chat=null;
+      if(run.buddy)run.buddy.face=run.oldFace;
     }
-    const p=run.worker;
-    if(run.way.length){
-      const next=run.way[0];
+    let arrived=true;
+    for(const {p,way} of run.walkers){
+      const next=way[0];
+      if(!next){p.walking=false;continue}
+      arrived=false;
       if(range(actor,p)<54&&range(actor,next)<range(actor,p)&&moving){
         p.walking=false;continue;
       }
-      p.walking=true;travel(p,run.way,dt,93);
-      continue;
+      p.walking=true;travel(p,way,dt,93);
     }
-    p.walking=false;
+    if(!arrived)continue;
     if(!run.back){
-      p.face=run.buddy?run.buddy.u-run.buddy.v>p.u-p.v?1:-1:zone===2?1:-1;
-      run.ready=t+2.7;run.back=true;run.way=route(p,run.start);
-      run.way.push(run.start);
+      const p=run.worker,buddy=run.buddy;
+      if(buddy){
+        p.face=buddy.u-buddy.v>p.u-p.v?1:-1;
+        run.oldFace=buddy.face;buddy.face=-p.face;
+        run.chat={start:t,lines:officeExchange(run)};
+      }else p.face=run.zone===2?1:-1;
+      run.ready=t+(buddy?5.8:2.7);run.back=true;
+      for(const walker of run.walkers){
+        walker.way=route(walker.p,walker.origin);
+        walker.way.push(walker.origin);
+      }
     }else{
-      p.face=run.start.face;
-      run.worker=null;run.turn++;run.ready=t+1.5;
+      for(const {p,origin} of run.walkers)p.face=origin.face;
+      run.worker=null;run.buddy=null;run.turn++;run.ready=t+1.5;
     }
   }
 }
@@ -2523,7 +2740,7 @@ function officeRumor(p,n){
       ben:['Ben’s phone is still ringing.', 'تلفن بِن هنوز زنگ می‌زنه.'],
       frank:['Frank’s client called. Again.', 'باز مشتری فرانک زنگ زد.'],
       rose:['I miss Rose’s hold music.', 'دلم واسه آهنگِ پشت خطِ رز تنگ شد.'],
-      maya:['Maya’s pay slip came.', 'فیش حقوقی مایا اومد.'],
+      maya:['Maya’s pay stub came.', 'فیش حقوقی مایا اومد.'],
       ruth:['Ruth got me a coffee too.', 'روث واسه منم قهوه گرفت.'],
       omar:['A letter for Omar. Now what?', 'نامه داریم واسه عمر. حالا چی؟'],
       june:['Who’s late without June?', 'حالا کی دیر میاد جای جون؟'],
@@ -2539,6 +2756,10 @@ function officeRumor(p,n){
       [name+' was here yesterday.', 'دیروز '+name+' همین‌جا بود.'],
       ['Who tells '+name+'’s clients?', 'کی به مشتریای '+name+' می‌گه؟']
     ][Math.floor(n/3)%4]);
+  }
+  if(typeof reports!=='undefined'&&reports.length%2){
+    if(p.id===reports.at(-1))return en('I signed my name.', 'اسمم رو هم زیرش نوشتم.');
+    if(n%3===1)return en('They’re looking for a witness.', 'دنبال شاهد می‌گردن.');
   }
   if(rejected[person.id]&&n%2===0)return en('Keep your receipts.','رسیداتو نگه دار.');
   if(warnings&&n%2)return warnings===2?en('One more. Then it’s him.','یه دونه دیگه و نوبت خودشه.'):en('HR took his name.','اسمشو دادن به منابع انسانی.');
@@ -2561,6 +2782,20 @@ function drawOfficeTalk(c){
     for(const q of Object.values(people))if(q!==p&&near(pos(q,q.h-24),24))return false;
     return true;
   };
+  // Keep both lines of a conversation together. Only one speech bubble at a time.
+  if(!lastDeparture||newsRound>0){
+    const active=officeRuns.find(r=>r.chat===whisper?.exchange&&r.chat)||
+      officeRuns.find(r=>r.chat&&t-r.chat.start<1.8&&safe(r.worker,184));
+    if(active){
+      const exchange=active.chat,reply=t-exchange.start>=2.9?1:0;
+      const speaker=reply?active.buddy:active.worker;
+      if(!whisper||whisper.exchange!==exchange||whisper.speaker!==speaker||whisper.language!==lang){
+        whisper={speaker,exchange,start:exchange.start+reply*2.9,
+          phrase:tr(exchange.lines[reply]),language:lang};
+      }
+      nextWhisper=t+2.6;
+    }
+  }
   if(t>=nextWhisper){
     const staff=officeRuns.flatMap(r=>r.staff).filter(p=>safe(p,188));
     if(!staff.length){nextWhisper=t+.75;whisper=null;return}
@@ -2602,9 +2837,9 @@ const roster=[
 'We nearly bought her a watch for perfect attendance. Good save.|نزدیک بود واسه حضور منظمش یه ساعت بخریم. خوب شد رسیدی.',
 'Absent all day|یک روز غیبت',
 'Drink yours in the stairwell. No cameras there.|تو قهوه‌تو تو راه‌پله بخور. اونجا دوربین نداره.',
-'You’re on reception. Your break is from one to one.|پذیرش با توئه. ساعت استراحتت از یک تا خودِ یکه.'],
+'You’re at the front desk now. Your break is from one to one.|پذیرش با توئه. ساعت استراحتت از یک تا خودِ یکه.'],
 ['gus','Gus|گاس',32,'desk pile','coffee break',
-'Gus always has time for customers. Funny. He also has a very short fuse.|گاس همیشه واسه مشتری وقت داره. فقط یکم زود از کوره در می‌ره.',
+'Gus always makes time for customers. His patience runs out a little sooner.|گاس همیشه واسه مشتری وقت داره. فقط یکم زود از کوره در می‌ره.',
 'One sip, please. I’ve warmed this up three times already.|بذار یه قلپ بخورم، قربونت. از صبح سه بار گرمش کردم.',
 'He rolled his eyes at the bell. I’ll put down “rude to customers.”|زنگ زدم، چپ‌چپ نگام کرد. می‌نویسم «برخورد بد با مشتری».',
 'He’s the whole cleaning crew? We can cut a whole department with one stamp!|کل خدمات خودشه؟ چه خوب! با یه مهر، یه واحدو جمع می‌کنیم.',
@@ -2617,12 +2852,12 @@ const roster=[
 'No signature. Just a $190 bill and a woman who reuses tea bags.|امضا پاک شد. موند ۱۹۰ دلار خرج و مایایی که یه چای کیسه‌ای رو سه بار دم می‌کنه.',
 'I’ll deal with this personally. Slide the form under the door.|خودم شخصاً رسیدگی می‌کنم. برگه رو از زیر در بده تو.',
 'Unauthorized spending|خرج بدون مجوز',
-'I put in all your overtime. Check they pay you every penny.|اضافه‌کاری‌هاتو کامل رد کردم. حواست باشه یه قرون کم ندن.',
+'I logged all your overtime. Make sure they pay you every penny.|اضافه‌کاری‌هاتو کامل رد کردم. حواست باشه یه قرون کم ندن.',
 'Your first job in payroll is to cut your own overtime.|اولین کارت تو حسابداری اینه که اضافه‌کاری خودتو حذف کنی.'],
 ['frank','Frank|فرانک',67,'desk swap','copy meter',
 'Frank sold a thousand radios. I sold one. Mom wants a refund.|فرانک هزار تا رادیو فروخت. من یکی. مامانم می‌خواد همونو پس بده.',
 'Hey, your mom called. I told her I’d take a look at that radio.|راستی مامانت زنگ زد. گفتم یه نگاه به رادیوش می‌ندازم.',
-'I took his sales and raised his target. Poor guy barely sold one.|فروشاشو زدم به اسم خودم. حالا با این هدف فروش سنگین، طفلی فقط یکی فروخته.',
+'I took credit for his sales and raised his quota. Poor guy’s down to one radio.|فروشاشو زدم به اسم خودم. حالا با این هدف فروش سنگین، طفلی فقط یکی فروخته.',
 'You sold a thousand? Good thing we stopped paying commission.|هزار تا فروختی؟ چه خوب شد پورسانت رو قطع کردیم!',
 'Missed sales target|فروش زیر حد نصاب',
 'Tell your mom it was just a loose wire. No charge.|به مامانت بگو یه سیمش شُل بود. قابلی نداشت.',
@@ -2630,7 +2865,7 @@ const roster=[
 ['ivy','Ivy|آیوی',53,'copy rotate','desk tick',
 'Ivy asked me for a copy of her logo. I think I’ll keep the original.|آیوی گفت یه کپی از لوگوش بگیرم. اصلشو واسه خودم نگه می‌دارم.',
 'Dad’s saving a spot in his shop window for the first box with my logo.|بابام تو ویترین مغازه‌ش جا باز کرده واسه اولین جعبه‌ای که لوگوم روشه.',
-'My staff number’s on the design. Looks like she’s been copying me for months.|طرح رو با کد پرسنلی خودم ثبت کردم. پس این چند ماه داشته از رو دست من می‌کشیده!',
+'My employee ID is on the design. Looks like she’s been copying me for months.|طرح رو با کد پرسنلی خودم ثبت کردم. پس این چند ماه داشته از رو دست من می‌کشیده!',
 'She even copied the coffee stain. That’s your mug, all right.|حتی جای لیوان قهوه‌تم کپی کرده! آره، قشنگ معلومه لیوان توئه.',
 'Stolen design|سرقت طرح',
 'I’ll tell Dad they picked my design. That part’s true.|به بابام می‌گم طرحمو انتخاب کردن. این تیکه‌ش که راسته.',
@@ -2660,7 +2895,7 @@ const roster=[
 'Keep the screwdriver. Dad said if I learned a trade I’d always have work.|پیچ‌گوشتی مال تو. بابام می‌گفت آدم فنی هیچ‌وقت بیکار نمی‌مونه.',
 'Every radio comes with a lifetime warranty. Your lifetime.|همهٔ رادیوها گارانتی مادام‌العمر دارن. تا وقتی تو زنده‌ای.'],
 ['rose','Rose|رز',41,'phone switch','copy tally',
-'Rose answers every call. Her best client is about to try again.|رز هر تماسی رو جواب می‌ده. بهترین مشتریش الان دوباره زنگ می‌زنه.',
+'Rose never misses a call. Her best client’s about to test that.|رز هر تماسی رو جواب می‌ده. بهترین مشتریش الان دوباره زنگ می‌زنه.',
 'Is my line dead? I promised that man I’d call him back today.|خط من قطعه؟ به اون آقاهه قول دادم امروز کارشو راه بندازم.',
 'One angry man said “Hello?” three times. I filed a complaint for each one.|یه نفر سه بار گفت «الو؟» واسه هر کدوم یه شکایت ثبت کردم.',
 'You know the customer? Good. You can have all three of him.|مشتری رو می‌شناسی؟ چه بهتر. هر سه‌تاش مال تو.',
@@ -2692,7 +2927,7 @@ const findCase=id=>roster.find(x=>x.id===id);
 
 const leftovers={
  ben:['Take support calls','تلفن پشتیبانی رو بردار'],ruth:['Log visitors','اسم مهمونا رو ثبت کن'],gus:['Mop the floor','زمین رو تی بکش'],
- maya:['File pay slips','فیش حقوقی بایگانی کن'],frank:['Take sales calls','تلفن فروش رو بردار'],ivy:['Print the logo','لوگو رو چاپ کن'],
+ maya:['File pay stubs','فیش حقوقی بایگانی کن'],frank:['Take sales calls','تلفن فروش رو بردار'],ivy:['Print the logo','لوگو رو چاپ کن'],
  omar:['Sort the mail','نامه‌ها رو مرتب کن'],june:['File meeting notes','صورت‌جلسه‌ها رو مرتب کن'],hank:['Fix a radio','رادیو رو تعمیر کن'],
  rose:['Answer calls','تلفنا رو جواب بده'],ed:['Build the demo','نمونه رو سر هم کن'],vera:['File reports','گزارش‌ها رو بایگانی کن']
 };
@@ -3329,6 +3564,12 @@ const officeFx=(()=>{
       case 'phone':
         for(let i=0;i<8;i++){const at=i*.061+(i>3?.15:0);ring(i%2?1040:842,at,.082)}
         break;
+      case 'knock':
+        for(const at of [0,.136]){
+          noise(at,.093,620,.51);note(183,at,.135,.45,'sine',76);
+          note(261,at,.115,.13,'triangle',180);
+        }
+        clack(.31,.85);note(413,.36,.25,.09,'triangle',297);break;
       case 'lift':noise(0,.45,380,.32);ring(747,.075);ring(996,.16,.19);break;
       case 'shutter':
         clack(0,1.18);noise(.044,.13,4950,.36);clack(.116,.69);note(340,.108,.16,.123,'triangle',880);break;
@@ -3429,7 +3670,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('Please hold. Forever.','لطفاً تا ابد منتظر بمونید'),
-      sub:en('Rose answers every call. The boss checks both lines. I need a day when nobody gets through.',
+      sub:en('Rose gets blamed for missed calls on both lines. I’m the one who can move the plugs.',
         'رُز محاله تلفن رو برنداره. رئیس آمار هر دو خط رو می‌بینه. کاش امروز هیچ‌کس صداشو نشنوه.'),
       label:en('Connect calls','وصل کن'),
       down(x,y){
@@ -3446,7 +3687,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
         reroute(i>=0?i:cords.findIndex(n=>Math.floor(n/2)!==Math.floor(j/2)),j);
       },
       submit(){
-        if(cords.some(n=>n<2))return err(en('“Hello, this is Rose!” She got a five-star review.','«سلام، رُز هستم!» مشتری پنج ستاره هم بهش داد.'));
+        if(cords.some(n=>n<2))return err(en('“Hello, this is Rose!” One call got through. Five stars.','«سلام، رُز هستم!» مشتری پنج ستاره هم بهش داد.'));
         for(let j=0;j<3;j++)note(540,.1*j,.07,.22,'square',430);
         advance();
       },
@@ -3517,7 +3758,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
       submit(){
         if(minutes!==630)return err(minutes>=540&&minutes<630?
           en('The boss pulled up a chair for June. There was still time.','رئیس واسه جون صندلی آورد. هنوز جلسه تموم نشده بود.'):
-          en('They missed each other. No boss, no witness.','اصلاً همدیگه رو ندیدن. رئیس نباشه کی شهادت بده؟'));
+          en('She missed the boss entirely. Who’s going to see her walk in?','اصلاً همدیگه رو ندیدن. رئیس نباشه کی شهادت بده؟'));
         note(171,0,.2,.5,'triangle',50);advance();
       },
       draw(c){
@@ -3625,7 +3866,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('A tiny accounting error','یه اشتباه کوچیک حسابداری'),
-      sub:en('Maya can spend $175. At $200, they check who signed the receipts. Guess who went shopping.',
+      sub:en('Maya’s budget is $175. At $200 they check the signatures. Which receipts go on her bill?',
         'بودجهٔ مایا ۱۷۵ دلاره. خرجش به ۲۰۰ برسه، امضای پای فاکتورها رو چک می‌کنن. حدس بزن کی رفته خرید.'),
       label:en('File expenses','ثبت هزینه‌ها'),
       down:pick,
@@ -3680,7 +3921,7 @@ const {openMachine,machineArt,machineDown,machineDrag,machineTap}=(()=>{
     }
     return {
       title:en('Sorry we missed you','جات خالی بود'),
-      sub:en('Omar can still make meeting #8 if a paper copy reaches him. Every other letter has to arrive.',
+      sub:en('One paper invite and Omar makes it to meeting #8. Every other letter has to arrive. Tap to shred.',
         'فقط یه نسخه به دست عمر برسه، خودش رو می‌رسونه جلسهٔ هشت. بقیهٔ نامه‌ها هم باید سالم برسن.'),
       label:en('Send the rest','بقیه رو بفرست'),
       down(x,y){const i=clickCard(x,y);return taken.has(i)?-1:i},
@@ -3859,7 +4100,7 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
     at(p,124,124,1,art);
     return {
       title:ivy?en('A little spin','یه چرخش کوچیک'):en('A patent of your own','اختراع خودت'),
-      sub:en(who(person.id)+' left me a torn proof. If the print shop can’t tell it from the original, it’s mine.',
+      sub:en(who(person.id)+' left me four pieces. If they match the picture on the left, I’ll take the credit.',
         who(person.id)+' پیش‌نویس پاره‌ش رو گذاشت پیشم. چاپخونه فرقش رو با اصل نفهمه، طرح مال منه.'),
       label:en('Make a copy','کپی بگیر'),
       tap(x,y){
@@ -3947,9 +4188,9 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
     }
     return {
       title:ed?en('A minor correction','یه اصلاح جزئی'):en('Salesman of the year','فروشندهٔ سال'),
-      sub:ed?en('The inventor gets a bonus. The other guy gets a thank-you. Good thing the labels are loose.',
+      sub:ed?en('The inventor gets a bonus. The other guy gets a thank-you. These name tags slide right off.',
         'مخترع پاداش می‌گیره. اون یکی یه تشکر خشک و خالی. خوب شد برچسب‌ها رو نچسبوندن.'):
-        en('Frank’s name is going on a plaque. Mine’s going on a box. These labels come right off.',
+        en('Frank’s name goes on a plaque. Mine goes on a box. Good thing these name tags slide.',
         'اسم فرانک می‌ره روی لوح تقدیر. اسم من روی کارتن. چه راحت هم کنده می‌شن این برچسب‌ها.'),
       label:en('File it','ثبت کن'),
       down:hit,
@@ -4039,13 +4280,13 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
       title:ivy?en('Unsigned talent','هنرمند گمنام'):en('Nobody approved this','کی اجازه داده؟'),
       sub:ivy?en('Anyone can claim an unsigned sketch. Ivy has lovely handwriting. Pity.',
         'طرح بی‌صاحب رو هر کی بخواد می‌تونه ثبت کنه. حیف این دست‌خط قشنگ آیوی.'):
-        en('Maya’s safe as long as they can tell the boss approved her bill. Is that pencil?',
+        en('The boss signed Maya’s bill. That gets her off the hook. Wait, is that pencil?',
           'تا وقتی معلومه رئیس خرج‌ها رو تأیید کرده، کسی کاری به مایا نداره. با مداد نوشته؟'),
       label:ivy?en('Submit design','ثبت طرح'):en('File the bill','فاکتور رو ثبت کن'),
       drag,
       tap(x,y,p){if(p?.drag)drag(x,y,p);else rub(x,y)},
       submit(){
-        if(inkBits.some(Boolean))return bad(en('They recognized the handwriting. Even that little curl.','از روی همون پیچ‌وتاب آخرش هم دست‌خط رو شناختن.'));
+        if(inkBits.some(Boolean))return bad(en('They recognized the handwriting from one little mark.','از روی همون پیچ‌وتاب آخرش هم دست‌خط رو شناختن.'));
         advance();
       },
       draw(c){
@@ -4063,7 +4304,7 @@ const {openStudio,studioArt,studioDown,studioDrag,studioTap}=(()=>{
           artWords(c,en('EXPENSES   /   MAYA','هزینه‌های مایا'),280,42,23,359,cream);
           for(let i=0;i<3;i++){
             const y=72+21*i;
-            artWords(c,[en('CEO crown','تاج رئیس'),en('Gold phone','تلفن طلا'),en('Gold toilet','توالت طلا')][i],174,y,165,19);
+            artWords(c,[en('CEO crown','تاج رئیس'),en('Gold phone','تلفن طلا'),en('Gold toilet','توالت طلا')][i],174,y,19,165);
             line(c,[267,y,377,y],teal,1);
             mark(c,['$35','$60','$95'][i],429,y,19,ink,78);
           }
@@ -4121,16 +4362,16 @@ function openTrick(id){
       en('I saw an empty reception desk for ten minutes. Funny, I remember it lasting all day.',
         'میز پذیرش ده دقیقه خالی بود. عجیبه، من یادمه از صبح تا شب کسی پشتش نبود.'),en('File card','ثبت کن')],
     pile:[en('A light workload','یه کار سبک'),
-      en(name+' is our entire '+(first==='gus'?'cleaning':'repair')+' crew. Funny, his order book has room for a whole team.',
+      en(name+' is our entire '+(first==='gus'?'cleaning':'repair')+' crew. Five open slots. Which orders on the belt belong to him?',
         'کل تیم '+(first==='gus'?'خدمات':'تعمیرات')+' یعنی همین '+name+'. ولی تو دفتر سفارش‌هاش اندازهٔ یه تیم کامل جا هست.'),en('Assign jobs','ثبت سفارش‌ها')],
     meter:[en('A fair target','یه هدف منصفانه'),
-      en('Two shifts. The factory marked the targets no human could hit. How thoughtful.',
+      en('Two shifts, two quotas. The factory marked the impossible ones for me. How thoughtful.',
         'دو تا شیفت. خود کارخونه هم علامت زده کدوم هدف‌ها دست‌نیافتنی‌ان. دستشون درد نکنه.'),en('Stop needle','نگه دار')],
     tick:[en('Whose logo?','لوگو مال کیه؟'),
-      en('Ivy drew it. Payroll just needs a staff number for the bonus.',
+      en('Ivy drew the logo. Payroll sends the bonus to whichever employee number I enter.',
         'طرح رو آیوی کشیده. حسابداری واسه واریز پاداش فقط یه شمارهٔ پرسنلی می‌خواد.'),en('Submit design','ثبت طرح')],
     tally:[en('On the record','مستند و معتبر'),
-      first==='rose'?en('“Hello? Hello? HELLO?” One caller. The form asks how many complaints I heard.',
+      first==='rose'?en('“Hello? Hello? HELLO?” One caller. Good thing the form counts each complaint separately.',
         '«الو؟ الو؟ الووو؟» یه نفر زنگ زد. رو فرم نوشته چند بار صدای اعتراض شنیدم.'):
       en('Five complaints on Monday. Six today. Vera has a file with plenty of room.',
         'شنبه پنج تا شکایت، امروز شیش تا. چه‌قدر تو پروندهٔ ورا جا داریم.'),en('Submit','ثبت گزارش')]
@@ -4188,7 +4429,7 @@ function checkTrick(){
       if(a.stamps.length!==3)return trickError(en('Enter three digits.','سه رقم رو وارد کن.'));
       if(!a.goal.every((i,k)=>a.stamps[k]===i))return strike(a.ivy.every((i,k)=>a.stamps[k]===i)?
         en('Ivy got the bonus. Her dad sent flowers.','پاداش رو ریختن به حساب آیوی. باباش گل فرستاد.'):
-        en('No employee has that number. Now they want to see my badge.','هیچ‌کس این شماره رو نداره. حالا می‌خوان کارت منو ببینن.'));break;
+        en('Nobody has that number. Now they want to see my badge.','هیچ‌کس این شماره رو نداره. حالا می‌خوان کارت منو ببینن.'));break;
     case 'tally':
       if(a.n!==countOf())return strike(a.n<countOf()?en('Too few complaints for a hearing.','با این تعداد شکایت حتی جلسه هم نمی‌ذارن.'):
         en('That’s more complaints than we have on tape.','این‌همه شکایت توی نوار ضبط نشده.'));break;
@@ -4393,7 +4634,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const guestName=id=>id==='hr'?en('HR','منابع انسانی'):id==='director'?en('Director','مدیر هنری'):who(id);
     return {
       title:en('Reply almost all','ارسال به تقریباً همه'),
-      help:en('Omar never misses a meeting. It’d take three witnesses to convince HR he skipped this one.',
+      help:en('Omar never misses a meeting. HR needs three witnesses. Who stays on the invite list?',
         'عمر یه جلسه‌م غیبت نکرده. واسه اینکه منابع انسانی باور کنه این یکی رو پیچونده، سه تا شاهد لازم دارم.'),
       label:en('Send invite','بفرست'),omar:list.indexOf('omar'),
       up(x,y){
@@ -4404,7 +4645,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
       },
       submit(){
         if(!off.size)return sayNote(en('Four invites. Four people on time. What a disaster.','چهار تا دعوت‌نامه، چهار نفر سر وقت. فاجعه‌ست.'));
-        if(!off.has(this.omar))return strike(en('Omar was the first to reply. He brought biscuits.','عمر زودتر از همه جواب داد. شیرینی هم آورد.'));
+        if(!off.has(this.omar))return strike(en('Omar was the first to RSVP. He even brought donuts.','عمر زودتر از همه جواب داد. شیرینی هم آورد.'));
         if(off.size!==1)return strike(en('With that many empty chairs, HR checked who sent the email.','این‌همه صندلی خالی دیدن، رفتن ببینن کی ایمیل زده.'));
         advance();
       },
@@ -4443,7 +4684,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     }
     return {
       title:en('A perfect record','سابقهٔ درخشان'),
-      help:en('June was late once. “What, every single day?” the boss asked. One slip and a stack of carbon paper…',
+      help:en('June was late once. The boss asked if it was all week. Good thing I can stamp the days myself.',
         'جون یه بار دیر اومد. رئیس گفت «مگه هر روز دیر میاد؟» یه برگهٔ تأخیر دارم و یه بسته کاغذ کاربن…'),
       label:en('File week','ثبت هفته'),late:src,
       down:inkDay,move:inkDay,up:inkDay,
@@ -4481,7 +4722,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const sent=new Set();
     return {
       title:en('Just following up','فقط خواستم پیگیری کنم'),
-      help:en('Vera sent them all. HR only sees the team chat. How will they know I have to chase every report?',
+      help:en('Vera sent all three reports. HR only sees the team chat. A few reminders might tell a different story.',
         'ورا همه رو فرستاده. منابع انسانی فقط گروه شرکت رو می‌بینه. کاش می‌دیدن واسه هر گزارش چقدر دنبالش می‌دوم.'),
       label:en('Post reminders','پیگیری کن'),team:false,
       up(x,y){
@@ -4493,7 +4734,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
       },
       submit(){
         if(sent.size<3)return sayNote(en('The boss asked about the rest of the reports.','مدیر پرسید «بقیهٔ گزارش‌ها چی؟»'));
-        if(!this.team)return strike(en('Private chat. Vera replied with all three receipts.','خصوصی فرستادی. ورا هر سه رسید رو برات فرستاد.'));
+        if(!this.team)return strike(en('Only Vera saw that. She sent back all three time stamps.','خصوصی فرستادی. ورا هر سه رسید رو برات فرستاد.'));
         advance();
       },
       draw(c){
@@ -4563,13 +4804,13 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     const lift=()=>reduce?1:lim(.45-1.35*Math.cos(clock()*2.15),0,1);
     return {
       title:en('Coffee break','زنگ تفریح'),
-      help:en('Gus has reheated that coffee three times. Another customer right at the first sip might just do it.',
+      help:en('Gus just wants one sip in peace. I’ve got a service bell and a terrible sense of timing.',
         'گاس سه بار اون قهوه رو گرم کرده. اگه درست موقع اولین قلپ یه مشتری دیگه سر برسه، دیگه می‌ترکه.'),
       upNow:()=>lift()>.91,
       up(x,y){
         if(!inside(x,y,424,188,218,161))return;
         note(1230,0,.51,.33,'sine',1220);note(1880,.01,.39,.11);
-        if(!this.upNow())return strike(en('He put down the cup and smiled. The customer tipped him.','فنجون رو گذاشت، لبخند زد، انعام هم گرفت.'));
+        if(!this.upNow())return strike(en('He was still on duty. He smiled and got a tip.','فنجون رو گذاشت، لبخند زد، انعام هم گرفت.'));
         advance();
       },
       draw(c){
@@ -4667,13 +4908,13 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
     }
     return {
       title:en('Quality control','کنترل کیفیت'),
-      help:en('The radio sounds perfect. The director likes everything lined up. There must be one tiny flaw.',
+      help:en('The radio sounds perfect. The director likes every screw lined up. Which one can I circle?',
         'صدای رادیو حرف نداره. مدیر هم عاشق اینه که همه‌چی صاف و مرتب باشه. یه ایراد کوچولو که حتماً داره.'),
       label:en('Reject repair','کارش رو رد کن'),bad,selected:-1,
       down:inspect,move:inspect,up:inspect,
       submit(){
         if(this.selected<0)return sayNote(en('Not a single mark on the inspection report?','یه مورد هم تو برگهٔ بازرسی علامت نزدی؟'));
-        if(this.selected!==bad)return strike(en('That one’s straight. Even the boss can tell.','این یکی صافه. حتی رئیس هم فهمید.'));
+        if(this.selected!==bad)return strike(en('That one’s straight. The director offered me an eye exam.','این یکی صافه. حتی رئیس هم فهمید.'));
         advance();
       },
       draw(c){
@@ -4750,7 +4991,7 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
   function credit(){
     return {
       title:en('Thanks for the support','خیلی ممنون از حمایتت'),
-      help:en('Ed asked me to step in if he went quiet. The director remembers one face and one voice.',
+      help:en('Ed said to take over if he went quiet. I control his mic and the spotlight.',
         'اِد گفت اگه صدام درنیومد تو ارائه بده. آخرش یه چهره و یه صدا تو ذهن مدیر می‌مونه.'),
       label:en('Go live','پخش کن'),off:false,mine:false,
       up(x,y){
@@ -4813,11 +5054,12 @@ const {incidentIds,openIncident,incidentArt,incidentDown,incidentMove,incidentUp
 const art=$('art'),brush=art.getContext('2d');
 let locked=false,cuts=new Set(),stamped=0;
 function closeScene(){
-  scene='';locked=false;stamped=0;stop();
+  endWatch();scene='';locked=false;stamped=0;stop();
   $('veil').hidden=true;$('panel').scrollTop=0;
   for(const n of ['tools','brief','act','statusBar','homeActions'])$(n).inert=false;
 }
 function panel(name,title,sub,hasArt=true){
+  if(name!==scene)endWatch();
   stop();locked=false;entered=t;scene=name;$('actions').inert=false;
   if(name==='interview')officeFx('tape');
   else if(['staff','tray','boss'].includes(name))officeFx('drawer');
@@ -4840,7 +5082,7 @@ function btn(id,label,action,primary=true){
 function renderPanel(){if(art.hidden)return;
   brush.setTransform(2,0,0,2,0,0);brush.clearRect(0,0,560,282);
   brush.save();brush.lineJoin='round';brush.lineCap='round';
-  ({tour:tourArt,map:mapArt,tape:interviewArt,rejected:interviewArt,dismissed:dismissalArt,interview:interviewArt,incident:incidentArt,duty:dutyArt,rules:warningArt,loss:c=>warningArt(c,true),machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
+  ({scheme:schemeArt,tour:tourArt,map:mapArt,tape:interviewArt,rejected:interviewArt,dismissed:dismissalArt,interview:interviewArt,incident:incidentArt,duty:dutyArt,rules:warningArt,loss:c=>warningArt(c,true),machine:machineArt,studio:studioArt,trick:trickArt,credits:endArt,photo:photoArt,quote:quoteArt,boss:bossArt,win:winArt})[scene]?.(brush);
   brush.restore();
 }
 // Photo booth. The face on screen and the shutter use the same clock.
@@ -4908,7 +5150,7 @@ const strips=[['I hate','از'],['the new software','نرم‌افزار'],['we 
 function openQuote(){
   cuts.clear();
   panel('quote',en('In his own words','از زبون خودش'),
-    en('The boss takes criticism of the company personally. The printer only fits two strips.','رئیس به شرکتش خیلی تعصب داره. روی برگه فقط دو تیکه از حرف بِن جا می‌شه.'));
+    en('The boss takes criticism of the company personally. Only two strips fit in the printer.','رئیس به شرکتش خیلی تعصب داره. روی برگه فقط دو تیکه از حرف بِن جا می‌شه.'));
   const box=$('wordButtons');box.hidden=false;box.replaceChildren();
   strips.forEach((s,i)=>{
     const b=document.createElement('button');b.textContent=en(...s);b.id='cut'+i;
@@ -4973,11 +5215,11 @@ function quoteArt(c){
 }
 function openBoss(){
   panel('boss',who(departments[floorIndex].manager),
-    evidence[person.id]==='tape'?en('“Perfect. A two-second hearing. That’s a new record.”','«عالیه. دو ثانیه دفاعیه! رکورد زدیم.»'):en('“'+tr(person.lines[3])+'”','«'+tr(person.lines[3])+'»'));
+    evidence[person.id]==='scheme'?en('“'+schemeVerdict()+'”','«'+schemeVerdict()+'»'):evidence[person.id]==='tape'?en('“Perfect. A two-second hearing. That’s a new record.”','«عالیه. دو ثانیه دفاعیه! رکورد زدیم.»'):en('“'+tr(person.lines[3])+'”','«'+tr(person.lines[3])+'»'));
   if(inbox.length>=2){
     $('warningNote').hidden=false;
     $('warningNote').textContent=warnings===2?
-      en('Last warning. Stamp now and YOU get fired.','اخطار آخرت رو گرفتی. الان مهر بزنی خودت اخراج می‌شی!'):
+      en('You’re on your last warning. Stamp now and YOU get fired.','اخطار آخرت رو گرفتی. الان مهر بزنی خودت اخراج می‌شی!'):
       en('Full tray. Stamping now costs one warning.','میزت پره. الان مهر بزنی یه اخطار می‌خوری.');
     btn('workInstead',en('Mark my desk','میزم رو نشون بده'),()=>switchTrack('work'),false);
   }
@@ -5011,7 +5253,7 @@ function bossArt(c){
   else{rect(c,-76,-79,155,155,pale);adBust(c,person.id,-76,-79,155,t)}
   rect(c,-76,-79,155,155,null,ink,2);
   line(c,[-115,86,117,86],ink,1.5);
-  artWords(c,evidence[person.id]==='tape'?tapeText(3):tr(person.lines[4]),0,104,23,237);
+  artWords(c,evidence[person.id]==='scheme'?schemeClaim():evidence[person.id]==='tape'?tapeText(3):tr(person.lines[4]),0,104,23,237);
   c.restore();
   c.save();c.translate(421,136);c.rotate(.04);
   rect(c,-106,-110,222,233,'#162e3080');rect(c,-113,-117,222,232,cream,ink,3);
@@ -5065,8 +5307,8 @@ function runFinale(dt){
 }
 function openWin(){
   panel('win',en(who(person.id)+' is fired!',who(person.id)+' اخراج شد!'),tr(person.lines[6]));
-  sayNote(en('Now yours: ','از حالا با توئه. ')+tr(leftovers[person.id])+en('  •  1 call + '+chapter+(chapter===1?' task':' tasks'),'  •  یه تماس و '+num(chapter)+' کار'));
-  if(inbox.length===2&&chapter<12){$('warningNote').hidden=false;$('warningNote').textContent=en('Your desk is full. Fire again and get a warning.','میزت پره. اخراج بعدی یه اخطار داره.')}
+  sayNote(chapter===12?lastDutyLine():en('Now yours: ','از حالا با توئه. ')+tr(leftovers[person.id])+'  •  '+deskLabel());
+  if(inbox.length===2&&chapter<12){$('warningNote').hidden=false;$('warningNote').textContent=en('Your desk is full. One more firing earns you a warning.','میزت پره. اخراج بعدی یه اخطار داره.')}
   if(chapter===roster.length)btn('finish',en('Finish my shift','شیفتم رو تموم کنم'),startLastShift);
   else btn('next',en('Next coworker','همکار بعدی'),nextCase);
   if(chapter<12&&inbox.length)btn('takeWork',en('Mark my desk','میزم رو نشون بده'),()=>{nextCase();switchTrack('work')},false);
@@ -5179,11 +5421,13 @@ art.onpointerup=e=>{
   grab=null;
   if(scene==='photo')snap();
   else if(scene==='boss'&&inbox.length<2)doStamp();
+  else if(scene==='scheme')schemeTap(...artPos(e));
   else if(scene==='duty')dutyTap(...artPos(e));
   else if(scene==='incident')incidentUp(...artPos(e));
   else if(scene==='machine')machineTap(...artPos(e));
   else if(scene==='studio')studioTap(...artPos(e));
   else if(scene==='trick')trickTap(...artPos(e));
+  if(lookout?.sudden&&lookout.started)catchInAct();
 };
 
 // A save holds an independent checkpoint for each coworker, plus the player's own job.
@@ -5196,7 +5440,7 @@ function lastShift(){return closing&&chapter===roster.length}
 function snapshot(){
   return {version:3,order:[...order],progress:{...progress},focus:person.id,floor:floorIndex,tracking,
     inbox:[...inbox],warnings,position:[actor.u,actor.v,actor.face],firedOrder:[...firedOrder],
-    evidence:{...evidence},rejected:{...rejected},visits:{...visits},dutySave,closing,cleanJobs};
+    evidence:{...evidence},rejected:{...rejected},visits:{...visits},watchLog:{...watchLog},reports:reports.slice(),dutySave,closing,cleanJobs};
 }
 function loadData(key){
   try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
@@ -5245,7 +5489,7 @@ function fresh(){
   order=[first,...order.filter(id=>id!==first)];
   lastFirst=first;prefs();resume=null;photos.clear();
   progress=Object.fromEntries(order.map(id=>[id,0]));
-  warnings=0;inbox=[];firedOrder=[];rejected={};evidence={};visits={};dutySave=null;closing=false;cleanJobs=0;
+  warnings=0;watchLog={};reports=[];inbox=[];firedOrder=[];rejected={};evidence={};visits={};dutySave=null;closing=false;cleanJobs=0;
   floorIndex=floorOf(first);tracking='case';
   loadCase(first);tutorial(false);
 }
@@ -5256,6 +5500,7 @@ function play(){
   order=s.order.slice();progress={...s.progress};floorIndex=s.floor;
   inbox=s.inbox.slice();warnings=s.warnings;
   firedOrder=s.firedOrder.slice();rejected={...s.rejected};evidence={...s.evidence};visits={...s.visits};
+  watchLog={...s.watchLog};reports=Array.isArray(s.reports)?s.reports.filter(findCase):[];
   dutySave=s.dutySave??null;closing=!!s.closing;cleanJobs=s.cleanJobs||0;
   tracking=(s.tracking==='work'||closing)&&inbox.length?'work':'case';
   loadCase(s.focus,s.position);
@@ -5300,7 +5545,7 @@ function confirmNew(){
 }
 function openMenu(){
   panel('menu',en('Coffee break','زنگ تفریح'),storageOK?
-    en('Saved on this browser.','بازی توی همین مرورگر ذخیره شده.'):en('Storage unavailable. Keep this tab open.','مرورگر اجازهٔ ذخیره نداد. این صفحه رو باز نگه دار.'),false);
+    en('Your progress is saved in this browser.','بازی توی همین مرورگر ذخیره شده.'):en('Storage unavailable. Keep this tab open.','مرورگر اجازهٔ ذخیره نداد. این صفحه رو باز نگه دار.'),false);
   btn('back',en('Resume','ادامه'),closeScene);
   btn('how',en('How to play','آموزش بازی'),()=>tutorial(true),false);
   btn('mapMenu',en('Office map','نقشهٔ شرکت'),openMap,false);
@@ -5313,14 +5558,14 @@ function tutorial(fromMenu,page=0){
   const slides=[
     [en('Welcome to Sales!','به بخش فروش خوش اومدی!'),
       en('You’re a sales clerk. Get all 12 coworkers fired. It’s the only job you actually enjoy.','توی بخش فروش کار می‌کنی. باید هر ۱۲ تا همکارت رو از شرکت بندازی بیرون. بالاخره یه کاری که دوست داری!'),
-      en('Dig up two pieces of dirt. Sell the story to their manager. Stamp FIRED.','واسه هر نفر دو تا پاپوش بدوز، مدیرش رو قانع کن و مهر اخراج رو بزن.')],
+      en('Pull two tricks on each coworker. Sell the story to their manager. Then stamp FIRED.','واسه هر نفر دو تا پاپوش بدوز، مدیرش رو قانع کن و مهر اخراج رو بزن.')],
     [en('Where’s the dirt?','از کجا شروع کنیم؟'),
-      touch()?en('Drag to walk. Stop by a ? and tap to investigate. You decide what to use.','برای راه رفتن انگشتت رو بکش. کنار علامت سؤال وایسا و دکمه رو بزن. خودت ببین چی به دردت می‌خوره.'):
-      en('Drag or use WASD or arrows to walk. Press E at a ? to investigate. You choose what to use.','با ماوس یا کلیدهای جهت راه برو. کنار علامت سؤال E رو بزن. خودت ببین چی به دردت می‌خوره.'),
-      en('Use the map to find leads. Pick another face on the staff board anytime.','جای سرنخ‌ها رو روی نقشه ببین. از تابلوی کارمندا هر وقت خواستی یکی دیگه رو انتخاب کن.')],
+      touch()?en('Drag to walk. Stop at a question mark and tap the button to investigate.','برای راه رفتن انگشتت رو بکش. کنار علامت سؤال وایسا و دکمه رو بزن. خودت ببین چی به دردت می‌خوره.'):
+      en('Drag to walk, or use WASD or the arrow keys. Press E at a question mark to investigate.','با ماوس یا کلیدهای جهت راه برو. کنار علامت سؤال E رو بزن. خودت ببین چی به دردت می‌خوره.'),
+      en('Pick a lead on the map. An eye means someone’s watching. You can switch coworkers anytime.','بعد از اولین کلک، خودت یه راه رو انتخاب کن. علامت چشم یعنی یکی حواسش بهته. نقشه و فهرست همکارا هم دم دستته.')],
     [en('Three warnings. You’re out.','اخطار سوم، اخراجی!'),
-      en('Get caught and you get a warning. Everyone you fire leaves you more work.','لو بری اخطار می‌گیری. هر کی رو بندازی بیرون، کارش می‌افته گردنت و شیفتت سنگین‌تر می‌شه.'),
-      en('Two jobs waiting? Another firing costs a warning. Three spotless jobs clear one.','دو تا کار مونده؟ اخراج بعدی یه اخطار داره. سه تا کار بی‌نقص انجام بدی، یه اخطار پاک می‌شه.')]
+      en('Two reports earn you a warning. Every time you get someone fired, you inherit their work.','دو تا گزارش از همکارا یعنی یه اخطار. هر کی رو بندازی بیرون، کارش می‌افته گردنت.'),
+      en('Two jobs waiting? Fire someone else and you get a warning. Three perfect shifts erase one.','دو تا کار مونده؟ اخراج بعدی یه اخطار داره. سه تا کار بی‌نقص انجام بدی، یه اخطار پاک می‌شه.')]
   ];
   const [title,sub,tip]=slides[page];
   panel('tour',title,sub);sayNote(tip);
@@ -5361,7 +5606,7 @@ function tourArt(c){
   c.restore();
 }
 function advance(path='main'){
-  if(step>1)return;
+  if(step>1||warnings>=3)return;
   if(step===1){evidence[person.id]=path;delete rejected[person.id]}
   if(snapImage)photos.set(person.id,snapImage);
   step++;progress[person.id]=step;closeScene();planStops();updateBrief();save();
@@ -5374,6 +5619,7 @@ function doJob(){
   audio();clickSfx();actor.face=pick.face;
   if(pick.kind==='tip')return inspectTip(pick);
   if(pick.kind==='tape')return openTape();
+  if(pick.kind==='scheme'){openScheme();armWatch(pick);return}
   const id=pick.puzzle;
   if(id==='switch')officeFx('phone');
   if(['cc','tags','late'].includes(id))officeFx('type');
@@ -5386,6 +5632,7 @@ function doJob(){
   else if(['switch','clock','expense','shred'].includes(id))openMachine(id);
   else if(['rotate','swap','erase'].includes(id))openStudio(id);
   else openTrick(id);
+  if(pick.kind==='main')armWatch(pick);
 }
 function nextCase(){
   const available=order.filter(id=>progress[id]!==3);
@@ -5473,11 +5720,13 @@ function renderStatus(){
   $('load').textContent=num(inbox.length)+'/'+num(2);
   $('backlog').classList.toggle('full',inbox.length>=2);
   $('backlog').ariaLabel=en('Your work. '+inbox.length+' waiting','کارهای مونده، '+num(inbox.length)+' تا');
+  $('cautions').classList.toggle('watched',!!(reports.length%2));
   $('flags').textContent=num(warnings)+'/'+num(3);
   $('cautions').classList.toggle('full',warnings>0);
   $('cautions').ariaLabel=en(warnings+' warnings. Three and you’re fired.',num(warnings)+' اخطار. سومی اخراجی.');
   $('backlog').classList.toggle('tracked',tracking==='work');
   $('roster').ariaLabel=en('Pick a coworker. '+chapter+' fired','انتخاب همکار، '+num(chapter)+' اخراجی');
+  if(reports.length%2)$('cautions').ariaLabel+=en(' One witness report on file.',' یه گزارش توی پرونده‌ته.');
   for(const id of ['roster','floorBtn','backlog','cautions'])$(id).title=$(id).ariaLabel;
   $('count').textContent=num(chapter)+'/'+num(12);
 }
@@ -5487,6 +5736,13 @@ $('cautions').onclick=openRules;
 
 // HR has a short memory for people and a very long one for paperwork.
 let duty=null;
+// Each shift is a short page. Delaying a job until a busier week adds work,
+// without ever asking the player to repeat an entire twelve-item queue.
+function deskLoad(n=chapter){return 1+Math.floor(lim(n,0,11)/3)}
+function deskLabel(n=chapter){
+  const count=deskLoad(n);
+  return en('1 call + '+count+(count===1?' task':' tasks'),'یه تماس و '+num(count)+' کار');
+}
 function strike(why){
   if(warnings>=3)return true;
   warnings++;renderStatus();
@@ -5512,8 +5768,9 @@ function strike(why){
 function openRules(){
   panel('rules',en('Your record','پروندهٔ خودت'),
     en('Warnings: '+warnings+' of 3. The third one gets you fired.','تا حالا '+num(warnings)+' تا اخطار گرفتی. سومی رو که بگیری اخراجی.'));
-  sayNote(en('A failed pitch costs a warning and the manager demands new evidence. Firing with two jobs waiting costs another. Spotless jobs: '+cleanJobs+'/3. Three clear a warning.',
-    'مدیر حرفتو نخره یه اخطار می‌گیری و مدرک تازه می‌خواد. با دو تا کار مونده هم کسی رو اخراج کنی اخطار می‌خوری. تا حالا '+num(cleanJobs)+' تا کار بی‌نقص داشتی. با سومی یه اخطار پاک می‌شه.'));
+  sayNote(en('A failed pitch costs a warning and you’ll need fresh evidence. Fire someone with two jobs waiting and you get another. Every three spotless shifts clear one warning. You’ve done '+cleanJobs+' of 3.',
+    'مدیر حرفتو نخره، یه اخطار می‌گیری و مدرک تازه می‌خواد. با دو تا کار مونده هم کسی رو اخراج کنی اخطار می‌خوری. هر سه شیفت بی‌نقص یه اخطار پاک می‌کنه. تا اینجا '+num(cleanJobs)+' تا از سه تا.'));
+  showReports();
   if(inbox.length)btn('checkTray',en('Check my desk','کارای من'),openTray);
   btn('rulesBack',en('Got it','گرفتم'),closeScene,!inbox.length);
 }
@@ -5530,7 +5787,7 @@ function warningArt(c,lost=false){
     rect(c,x-34,-39,68,70,filled?'#ffdbc0':pale,ink,3);
     if(filled)for(const d of [-1,1])line(c,[x-22,-4-d*22,x+22,-4+d*22],scarlet,10);
   }
-  artWords(c,en('THREE AND OUT','سومی یعنی اخراج'),0,70,28,250,scarlet);
+  artWords(c,en('THREE STRIKES','سومی یعنی اخراج'),0,70,28,250,scarlet);
   c.restore();
   if(lost){
     c.save();c.translate(139,218);c.rotate(-.12);
@@ -5542,9 +5799,9 @@ function openTray(){
   const jobs=inbox.map(id=>who(id)+'  •  '+tr(leftovers[id]));
   panel('tray',en('Your desk','روی میزت'),
     jobs.length?jobs.join('\n'):en('Nothing pending. Quite an achievement for someone who does nothing.','هیچی نمونده. برای کسی که کلاً کار نمی‌کنه کَم موفقیتی نیست.'),false);
-  sayNote(lastShift()?en('Clear your desk to collect your bonus.','همه رو تموم کن تا پاداشت رو بگیری.'):
+  sayNote(lastShift()?en('One signature closes every file on your desk.','یه امضا کافیه تا همهٔ پرونده‌های روی میزت بسته شن.'):
     inbox.length>=2?en('Your tray is full. Another firing means a warning.','روی میزت جا نیست. یکی دیگه رو اخراج کنی اخطار می‌خوری.'):
-    en('One more task per shift with every firing. Three spotless shifts clear a warning.','با هر اخراج یه کار به هر شیفت اضافه می‌شه. سه تا شیفت بی‌نقص، یه اخطار پاک می‌کنه.'));
+    en('Each shift now takes ','هر شیفت فعلاً ')+deskLabel()+en('. Every three firings add a task, up to four.',' داره. هر سه اخراج یه کار اضافه می‌شه، تا چهار تا.'));
   if(inbox.length)btn('doWork',en('Mark my desk','میزم رو نشون بده'),()=>switchTrack('work'));
   if(!lastShift())btn('trayBack',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),!inbox.length);
 }
@@ -5555,18 +5812,18 @@ function completeDuty(perfect){
   if(cleanJobs>=3)cleanJobs=0;
   if(forgiven)warnings--;
   chime();
-  if(lastShift()&&!inbox.length){payday();return}
-  switchTrack(lastShift()?'work':'case');
-  if(lastShift()){openDuty();return}
-  updateBrief('you',forgiven?en('Three perfect shifts. HR lost one warning.','سه شیفت بی‌نقص. منابع انسانی یه اخطارت رو گم کرد.'):
-    perfect?cleanJobs===0?en('Three spotless shifts. HR sent a thank-you bill.','سه شیفت بی‌نقص. منابع انسانی واسم صورت‌حساب تشکر فرستاد.'):en('Shift done. '+cleanJobs+'/3 spotless. Still one salary.','شیفت تموم شد. '+num(cleanJobs)+' شیفت بی‌نقص از سه تا. هنوزم یه حقوق می‌گیرم.'):
-    en('Work done. They even logged my mistakes.','کارم تموم شد. حتی غلطامم واسه یادگاری ثبت کردن.'));
+  const result=forgiven?en('Three perfect shifts. HR “lost” a warning.','سه شیفت بی‌نقص. منابع انسانی یه اخطارت رو گم کرد.'):
+    perfect?cleanJobs===0?en('Three spotless shifts. HR sent a thank-you card. Postage due.','سه شیفت بی‌نقص. منابع انسانی واسم صورت‌حساب تشکر فرستاد.'):en('Shift done. '+cleanJobs+'/3 spotless. Still one salary.','شیفت تموم شد. '+num(cleanJobs)+' شیفت بی‌نقص از سه تا. هنوزم یه حقوق می‌گیرم.'):
+    en('Work done. They even logged my mistakes.','کارم تموم شد. حتی غلطامم واسه یادگاری ثبت کردن.');
+  switchTrack(inbox.length?'work':'case');
+  if(inbox.length){openDuty();sayNote(result);return}
+  updateBrief('you',result);
 }
 // The desk remembers the people who are gone. The opening call belongs to
 // one specific case. The rest of the shift grows as the room empties.
 const deskCalls={
   ben:[
-    ['“Can I have Ben? He’s the only one who ever helped. My radio just hums.”','«بِن هست؟ فقط اون کارمو راه می‌نداخت. رادیوم فقط وزوز می‌کنه.»'],
+    ['“Is Ben there? He’s the only one who could fix my radio. It’s humming again.”','«بِن هست؟ فقط اون کارمو راه می‌نداخت. رادیوم فقط وزوز می‌کنه.»'],
     ['“I’ll take a look.”','«خودم چکش می‌کنم.»'],['“I’ll put Ben on.”','«وصلتون می‌کنم به بِن.»'],
     ['His phone is on your desk. It’s ringing.','تلفن بِن روی میز خودته. داره زنگ می‌خوره.']],
   frank:[
@@ -5574,7 +5831,7 @@ const deskCalls={
     ['Void the bill','قبض رو باطل کن'],['Bill Frank','بزن به حساب فرانک'],
     ['Frank’s account is closed. Mom is still on the line.','حساب فرانک بسته‌ست. مامان هنوز پشت خطه.']],
   rose:[
-    ['“It’s Rose’s little boy. She said you’d know who’s picking me up today.”','«من پسرِ رزم. مامان گفت شما می‌دونین کی امروز میاد دنبالم.»'],
+    ['“My mom’s Rose. She said you’d know who’s picking me up today.”','«مامانم رُزه. گفت شما می‌دونین امروز کی میاد دنبالم.»'],
     ['“Your mom.”','«مامانت.»'],['“Take the bus.”','«با اتوبوس برو.»'],
     ['“But she said she finally had time.”','«آخه گفت بالاخره وقت داره.»']],
   maya:[
@@ -5582,17 +5839,17 @@ const deskCalls={
     ['Cross out my hours','ساعتامو خط بزن'],['Ask Maya to sign','بده مایا امضا کنه'],
     ['Maya’s card won’t even open the front door.','کارت مایا دیگه حتی درِ شرکت رو باز نمی‌کنه.']],
   ruth:[
-    ['“I’m here to relieve Ruth for lunch.” The visitor book has one name left on the rota. Yours.','«اومدم جای روث وایسم بره ناهار.» توی نوبت‌بندی فقط یه اسم مونده. اسم تو.'],
+    ['“I’m here to relieve Ruth for lunch.” There’s one name left on the front desk schedule. Yours.','«اومدم جای روث وایسم بره ناهار.» توی نوبت‌بندی فقط یه اسم مونده. اسم تو.'],
     ['Sign myself in','اسم خودمو ثبت کن'],['Page Ruth','روث رو صدا کن'],
     ['No answer. Your lunch break just ended.','جوابی نیومد. وقت ناهارت هم تموم شد.']],
   omar:[
-    ['Omar wanted a copy of his farewell email. His company address bounced.','عمر یه کپی از ایمیل خداحافظیش می‌خواست. ایمیل شرکتیش برگشت خورد.'],
+    ['Omar wanted a copy of his farewell email. The email bounced.','عمر یه کپی از ایمیل خداحافظیش می‌خواست. ایمیل شرکتیش برگشت خورد.'],
     ['Use his home address','بفرست دم خونه‌ش'],['Reply all','پاسخ به همه'],
     ['“All” is getting smaller every day. Omar’s not on it.','«همه» هر روز کمتر می‌شن. عمر هم جزوشون نیست.']],
   june:[
-    ['June calls from the bus stop. “Is my exit interview still at nine? I can only afford one trip.” The diary says 9:00.','جون از ایستگاه زنگ زده. «تسویه‌م هنوز ساعت نُهه؟ کرایهٔ یه بار اومدن دارم.» توی تقویم نوشته نُه.'],
+    ['June calls from the bus stop. “Is my exit interview still at nine? I can only afford one trip.” The calendar says 9:00.','جون از ایستگاه زنگ زده. «تسویه‌م هنوز ساعت نُهه؟ کرایهٔ یه بار اومدن دارم.» توی تقویم نوشته نُه.'],
     ['“Nine.”','«نُه.»'],['“Ten thirty.”','«ده و نیم.»'],
-    ['She asks you to read the diary out loud this time.','این دفعه می‌گه از رو تقویم براش بلند بخون.']],
+    ['She asks you to read the calendar out loud this time.','این دفعه می‌گه از رو تقویم براش بلند بخون.']],
   vera:[
     ['The boss just tagged you. “Where are all three reports?” Vera sent them to you in private.','رئیس تگت کرده. «پس اون سه تا گزارش کو؟» ورا هر سه‌تا رو خصوصی برات فرستاده بود.'],
     ['Check my inbox','پیامامو باز کن'],['Tag Vera','ورا رو تگ کن'],
@@ -5608,7 +5865,7 @@ const deskCalls={
   gus:[
     ['The boss spilled his coffee. His shoe prints lead to the exit. Gus left you the keys to the supply closet.','قهوهٔ رئیس ریخته. رد کفشاش تا دم در رفته. کلید انباری گاس دست توئه.'],
     ['Get the mop','تی رو بردار'],['Ring for service','زنگ خدمات رو بزن'],
-    ['You hear the bell. You work in service.','صدای زنگ رو شنیدی؟ خدمات خودتی.']],
+    ['The bell rings. Oh, right. That’s you now.','صدای زنگ رو شنیدی؟ خدمات خودتی.']],
   ed:[
     ['The client wants to hear “your” new radio. Ed took the batteries. The red light is off.','مشتری می‌خواد صدای رادیوی «تو» رو بشنوه. اِد باتری‌هاشو برده. چراغ خاموشه.'],
     ['Get fresh batteries','باتری نو بیار'],['Turn it up','صدا رو زیاد کن'],
@@ -5619,23 +5876,119 @@ const deskCalls={
 const deskLines=[
   [['Sales','فروش'],['How much for two radios?','دو تا رادیو چند؟'],['I want one in red.','قرمزشو می‌خوام.'],['Do you sell batteries?','باتری می‌فروشین؟'],['Can I order a dozen?','یه دوجین سفارش بدم؟']],
   [['Repairs','تعمیرات'],['The dial fell off.','پیچ صداش افتاد.'],['It just hums.','فقط وزوز می‌کنه.'],['The antenna snapped.','آنتنش شکسته.'],['No sound at all.','صداش درنمیاد.']],
-  [['Accounts','حسابداری'],['You billed me twice.','دو بار پول گرفتین.'],['Where’s my receipt?','رسیدم کو؟'],['I paid last week.','هفتهٔ پیش پولشو دادم.'],['My bill says $90!','قبضم شده نود دلار!']]
+  [['Billing','حسابداری'],['You billed me twice.','دو بار پول گرفتین.'],['Where’s my receipt?','رسیدم کو؟'],['I paid last week.','هفتهٔ پیش پولشو دادم.'],['My bill says $90!','قبضم شده نود دلار!']]
 ];
 const deskKinds={
   ben:'phone',frank:'phone',rose:'phone',ruth:'order',maya:'order',june:'order',
   omar:'sort',vera:'sort',ivy:'align',hank:'align',ed:'align',gus:'mop'
 };
-function openDuty(){
-  const id=inbox[0];if(!id||range(actor,workStop)>workStop.reach)return;
-  if(dutySave?.id!==id||dutySave.version!==1){
-    dutySave={version:1,id,kind:deskKinds[id],perfect:true,done:0,
-      replies:shuffle([0,1]),started:false,ports:shuffle([0,1,2]),
-      lines:shuffle(Array.from({length:12},(_,i)=>i)),batch:null};
+// Distinct callers for each worker, even if all three lines ring in a row.
+const deskQueues={ben:[5,6,2,9],frank:[0,3,7,8],rose:[1,4,10,11]};
+const reportTrays=[
+  [['Private','محرمانه'],['Pay stub','فیش حقوق'],['Bonus check','پاداش'],['Pay raise','اضافه‌حقوق'],['Overtime pay','پول اضافه‌کاری']],
+  [['Staff','کارمندا'],['Lunch shifts','نوبت ناهار'],['Night shift','شیفت شب'],['Holiday shifts','نوبت تعطیلات'],['Desk duty','نوبت پذیرش']],
+  [['Public','عمومی'],['Radio ad','آگهی رادیویی'],['Sale poster','پوستر حراج'],['New catalog','کاتالوگ جدید'],['Store flyer','تراکت مغازه']]
+];
+function migrateDeskPage(){
+  // Old saves can have twelve tasks. Credit completed pages and preserve the
+  // current cards, dials and mop route wherever the shorter shift still needs them.
+  const d=dutySave,b=d.batch;
+  d.version=2;
+  if(!b)return;
+  const done=d.done+(d.kind==='mop'?b.path.length:b.n);
+  if(done>=deskLoad()){d.done=done;d.batch=null;return}
+  b.count=Math.min(b.count,deskLoad()-d.done);
+  if(d.kind==='align'){
+    b.goal=b.goal.slice(0,b.count);b.dials=b.dials.slice(0,b.count);
   }
+}
+function openDuty(){
+  if(range(actor,workStop)>workStop.reach)return;
+  if(lastShift()){openLastDuty();return}
+  const id=inbox[0];if(!id)return;
+  if(dutySave?.id===id&&dutySave.version===1)migrateDeskPage();
+  if(dutySave?.id!==id||dutySave.version!==2){
+    dutySave={version:2,id,kind:deskKinds[id],perfect:true,done:0,
+      replies:shuffle([0,1]),started:false,ports:shuffle([0,1,2]),
+      lines:shuffle([...(deskQueues[id]||[])]),batch:null};
+  }
+  if(dutySave.done>=deskLoad()){completeDuty(dutySave.perfect);return}
   duty=dutySave;
   if(!duty.started)officeFx('phone');
   else officeFx('drawer');
   deskScreen();
+}
+// The last shift is a single, signed handover. The first person the player
+// fired is still on the form. Keep the choice through a reload until filing.
+function openLastDuty(){
+  if(!inbox.length)return payday();
+  if(dutySave?.kind!=='final'){
+    dutySave={version:2,kind:'final',id:'final',first:firedOrder[0],choice:''};
+    officeFx('drawer');
+  }
+  duty=dutySave;
+  const first=who(duty.first);
+  panel('duty',en('One last signature','فقط یه امضا مونده'),
+    en('HR wants one name on the unfinished work. The form still lists you and '+first+'.',
+       'منابع انسانی می‌خواد همهٔ کارای مونده رو به اسم یه نفر بزنی. اسم تو و '+first+' هنوز توی فرمه.'));
+  if(!duty.choice){
+    function sign(name){
+      duty.choice=name;officeFx('stamp');openLastDuty();
+    }
+    sayNote(en('Remember '+first+'? The first person you got fired.','یادته؟ '+first+' اولین نفری بود که انداختی بیرون.'));
+    btn('claimWork',en('I’ll sign','خودم امضا می‌کنم'),()=>sign('you'),false);
+    btn('blameFirst',en('Put it on '+first,'بنداز گردن '+first),()=>sign(duty.first),false);
+  }else{
+    sayNote(duty.choice==='you'?
+      en('HR checked your signature. A perfect match on all twelve complaints.',
+         'منابع انسانی امضاتو چک کرد. با امضای زیر هر دوازده تا شکایت مو نمی‌زنه.'):
+      en('“'+first+' doesn’t work here. We copied your signature from the dismissal form. You’re welcome.”',
+         '«'+first+' دیگه اینجا کار نمی‌کنه. امضای خودتو از روی فرم اخراجش کپی کردیم. قابلی نداشت.»'));
+    btn('signOff',en('Close all files','همه رو بایگانی کن'),()=>{
+      if(!lastShift()||duty?.kind!=='final'||!duty.choice)return;
+      inbox.length=0;dutySave=duty=null;officeFx('type');payday();
+    });
+  }
+  save();
+}
+function lastDutyArt(c){
+  rays(c,280,138,490,24,'#ffeba529');
+  const names=[duty.first,'you'];
+  names.forEach((name,i)=>{
+    const x=i?450:110;
+    c.save();c.translate(x,140);c.rotate(i?.057:-.057);
+    rect(c,-87,-112,185,238,ink);rect(c,-93,-120,185,238,cream,ink,4);
+    rect(c,-82,-109,163,164,i?sun:pale,ink,3);
+    adBust(c,name,-80,-108,160,t,i?-1:1,i&&!duty.choice);
+    artWords(c,who(name),0,86,32,164);
+    if(!i){
+      c.save();c.rotate(-.11);
+      rect(c,-94,5,187,52,'#fff6d7f2',scarlet,4);
+      artWords(c,en('FIRED','اخراج شد'),0,34,32,163,scarlet);c.restore();
+    }
+    c.restore();
+  });
+  c.save();c.translate(280,134);
+  for(let j=3;j>=0;j--){
+    c.save();c.rotate((j-1)*.07);
+    rect(c,-73+j*2,-91+4*j,146,187,j?sun:cream,ink,3);c.restore();
+  }
+  artWords(c,en('OPEN FILES','پروندهٔ باز'),0,-65,23,126,teal);
+  artWords(c,num(inbox.length),0,-22,58,126);
+  for(let i=0;i<3;i++)line(c,[-46,19+14*i,46,19+14*i],pale,3);
+  line(c,[-51,76,51,76],ink,2);
+  if(duty.choice){
+    if(duty.choice!=='you'){
+      artWords(c,who(duty.first),0,33,27,100);
+      line(c,[-46,43,47,22],scarlet,5);
+    }
+    artWords(c,who('you'),0,63,26,104,teal);
+    const age=t-entered,scale=reduce?1:1+Math.max(0,.18-age)*3;
+    c.translate(136,47);c.rotate(-.16);c.scale(scale,scale);
+    rect(c,-106,-32,212,64,cream,scarlet,6);
+    artWords(c,en('SIGNED','امضا شد'),0,2,40,188,scarlet);
+  }else artWords(c,'?',0,63,34,95,scarlet);
+  c.restore();
 }
 function deskScreen(){
   const {id,started,replies,kind}=duty;
@@ -5655,22 +6008,25 @@ function deskScreen(){
     if(kind==='mop')btn('undoMop',en('Step back','یه قدم عقب'),()=>{
       duty.batch.path.pop();deskProgress();
     },false);
-    if(!lastShift())btn('postpone',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),false);
-    deskProgress();return;
   }
-  save();
+  btn('postpone',en('Back to the case','برگرد به پرونده'),()=>switchTrack('case'),false);
+  if(started)deskProgress();else save();
 }
 function deskInstructions(){
+  const n=duty.batch.count;
   switch(duty.kind){
     case 'phone':return en('Read each caller’s request. Tap the department that handles it.','هر مشتری چی می‌خواد؟ روی بخشی بزن که کارشو راه می‌ندازه.');
     case 'order':return ({
-      ruth:en('Log visitors by ticket number, lowest first.','اسم مهمونا رو به‌ترتیب شمارهٔ نوبت ثبت کن. از کوچیک‌ترین شروع کن.'),
-      june:en('File each page of minutes from the earliest meeting to the latest.','توی هر صفحه، از اولین جلسهٔ روز تا آخرینش رو به‌ترتیب بزن.'),
-      maya:en('File each stack of pay slips. Biggest paycheck first.','توی هر دسته، فیش‌ها رو از بیشترین حقوق تا کمترین بزن.')
+      ruth:en(n===1?'Log the lowest ticket number.':'Log the '+n+' lowest ticket numbers, smallest first.',num(n)+' تا نوبت اول رو ثبت کن. از کوچیک‌ترین شماره شروع کن.'),
+      june:en(n===1?'File the earliest meeting.':'File the '+n+' earliest meetings, starting with the first.',num(n)+' تا جلسهٔ اول روز رو به ترتیب ساعت بزن.'),
+      maya:en(n===1?'File the biggest paycheck.':'File the '+n+' biggest paychecks, highest first.',num(n)+' تا فیش با بالاترین حقوق رو بزن. از بیشترینش شروع کن.')
     })[duty.id];
-    case 'sort':return duty.id==='omar'?
-      en('Drop each letter into the tray that covers its box number.','هر نامه رو بنداز توی سینی‌ای که شمارهٔ صندوقش توی اون بازه‌ست.'):
-      en('File each report in the drawer that covers its number.','برای هر گزارش، کشویی رو بزن که شمارهٔ گزارش توی بازه‌ش باشه.');
+    case 'sort':
+      if(duty.batch.access)return en('Vera left a note. “Pay is private. Schedules are for staff. Ads are public.” Who can see each file?',
+        'ورا نوشته «پول و حقوق محرمانه‌ست. شیفتا مال کارمندا، تبلیغات واسه همه.» هر فایل رو کی می‌تونه ببینه؟');
+      return duty.id==='omar'?
+        en('Drop each letter into the tray that covers its box number.','هر نامه رو بنداز توی سینی‌ای که شمارهٔ صندوقش توی اون بازه‌ست.'):
+        en('File each report in the drawer that covers its number.','برای هر گزارش، کشویی رو بزن که شمارهٔ گزارش توی بازه‌ش باشه.');
     case 'mop':return en('Start at the star. Tap each spill once. Move one tile at a time, no diagonals.','از ستاره شروع کن. هر لکه رو فقط یه بار بزن. هر قدم یه خونه، مورب ممنوع.');
     case 'align':return ({
       hank:en('Tap each screw to line up its slot with the red marks.','روی پیچ‌ها بزن تا شیار هر کدوم با دو خط قرمز کنارش جفت شه.'),
@@ -5681,15 +6037,15 @@ function deskInstructions(){
 }
 function deskBatch(){
   const {id,kind,done}=duty;
-  const left=chapter-done;
-  const count=kind==='mop'?left:Math.min(left,kind==='phone'||kind==='sort'?4:6);
+  const count=deskLoad()-done;
   const rangeOf=n=>Array.from({length:n},(_,i)=>i);
   const b={count,n:0};
   if(kind==='order'){
-    // A new page is a new stack, so no number can be obscured or repeated.
-    b.cards=shuffle(rangeOf(32)).slice(0,count).map(i=>id==='june'?i*15+480:id==='maya'?i*3+15:i+21);
+    // Two spare cards keep even the first, single-item shift a real choice.
+    b.cards=shuffle(rangeOf(32)).slice(0,count+2).map(i=>id==='june'?i*15+480:id==='maya'?i*3+15:i+21);
   }else if(kind==='sort'){
-    b.cards=rangeOf(count).map(()=>1+Math.floor(Math.random()*90));
+    b.access=id==='vera';
+    b.cards=b.access?shuffle(rangeOf(12)).slice(0,count):shuffle(rangeOf(90)).slice(0,count).map(i=>i+1);
   }else if(kind==='align'){
     b.turns=id==='ed'?2:4;
     b.goal=rangeOf(count).map(()=>Math.floor(Math.random()*b.turns));
@@ -5707,9 +6063,9 @@ function deskProgress(message=''){
   const b=duty.batch;
   // Work already filed stays filed. Returning after another dismissal adds
   // the new item at the end of the shift, without changing the current page.
-  const completed=duty.done+(duty.kind==='mop'?b.path.length:b.n);
-  sayNote(message||en(who(duty.id)+'’s shift  •  '+completed+' of '+chapter+' done',
-    'شیفت '+who(duty.id)+'  •  '+num(completed)+' از '+num(chapter)+' تا انجام شد'));
+  const completed=duty.done+(duty.kind==='mop'?b.path.length:duty.kind==='align'?b.dials.filter((v,i)=>v===b.goal[i]).length:b.n);
+  sayNote(message||en(who(duty.id)+'’s shift  •  '+completed+' of '+deskLoad()+' done',
+    'شیفت '+who(duty.id)+'  •  '+num(completed)+' از '+num(deskLoad())+' تا انجام شد'));
   save();
 }
 function deskRedo(message){
@@ -5722,7 +6078,7 @@ function deskRedo(message){
 function deskNext(){
   const {batch}=duty;
   duty.done+=batch.count;duty.batch=null;
-  if(duty.done>=chapter){
+  if(duty.done>=deskLoad()){
     const perfect=duty.perfect;duty=null;
     completeDuty(perfect);return;
   }
@@ -5740,20 +6096,23 @@ function deskCell(i,count,mop=false){
   return {x:16+w*(i%cols+.5),y:13+h*(Math.floor(i/cols)+.5),w:Math.min(198,w-10),h:Math.min(183,h-10)};
 }
 function dutyTap(x,y){
-  if(!duty?.started||scene!=='duty')return;
+  if(!duty?.started||duty.kind==='final'||scene!=='duty')return;
   const {id,kind,batch:b}=duty;
   if(kind==='phone'||kind==='sort'){
     const i=Math.floor((x-10)/180);
     if(i<0||i>=3||y<155||y>265||Math.abs(x-100-i*180)>82)return;
-    const match=kind==='phone'?Math.floor(duty.lines[duty.done+b.n]/4):Math.floor((b.cards[b.n]-1)/30);
+    const match=kind==='phone'?Math.floor(duty.lines[duty.done+b.n]/4):
+      b.access?Math.floor(b.cards[b.n]/4):Math.floor((b.cards[b.n]-1)/30);
     if(duty.ports[i]!==match){
       deskRedo(kind==='phone'?en('Wrong extension. Everyone’s back on hold.','داخلی اشتباه بود. همه دوباره پشت خطن.'):
+        b.access?en('Wrong audience. Vera used to double-check.','گیرنده اشتباه بود. ورا همیشه دوبار چک می‌کرد.'):
         en('Wrong tray. This batch came back.','جاش اشتباه بود. این دسته برگشت خورد.'));
       return;
     }
   }else{
     const mop=kind==='mop';
-    const i=Array.from({length:mop?12:b.count},(_,j)=>deskCell(j,b.count,mop))
+    const cells=mop?12:kind==='order'?b.cards.length:b.count;
+    const i=Array.from({length:cells},(_,j)=>deskCell(j,cells,mop))
       .findIndex(r=>Math.abs(x-r.x)<r.w/2&&Math.abs(y-r.y)<r.h/2);
     if(i<0)return;
     if(kind==='align'){
@@ -5809,7 +6168,7 @@ function deskCallArt(c){
   artWords(c,en('FIRED','اخراج شد'),0,39,39,216,scarlet);c.restore();c.restore();
   deskPhone(c,400,117,1.25);
   artWords(c,en('NOW YOUR JOB','حالا نوبت توئه'),402,208,29,264,cream);
-  artWords(c,en(chapter+' fired  •  '+chapter+(chapter===1?' task':' tasks'),num(chapter)+' اخراجی  •  '+num(chapter)+' تا کار'),402,246,26,268,sun);
+  artWords(c,deskLabel(),402,246,26,268,sun);
 }
 function deskSortArt(c,b,phone){
   rect(c,16,16,528,127,ink);rect(c,13,12,528,127,cream,ink,3);
@@ -5822,8 +6181,9 @@ function deskSortArt(c,b,phone){
   }else{
     rect(c,x-60,37,120,81,pale,ink,3);
     line(c,[x-60,38,x,87,x+60,38],ink,3);oval(c,x,86,12,12,scarlet,ink,2);
+    const file=b.cards[b.n];
     artWords(c,duty.id==='omar'?en('BOX','صندوق'):en('REPORT','گزارش'),tx,46,25,251,teal);
-    artWords(c,num(b.cards[b.n]),tx,98,59,238,scarlet);
+    artWords(c,b.access?tr(reportTrays[Math.floor(file/4)][file%4+1]):num(file),tx,98,b.access?37:59,278,scarlet);
   }
   duty.ports.forEach((k,i)=>{
     const x=100+i*180;
@@ -5833,7 +6193,7 @@ function deskSortArt(c,b,phone){
       artWords(c,tr(deskLines[k][0]),x,229,28,145);
     }else{
       rect(c,x-55,171,110,13,ink);
-      artWords(c,en((30*k+1)+' – '+(30*k+30),num(30*k+1)+' تا '+num(30*k+30)),x,224,31,148);
+      artWords(c,b.access?tr(reportTrays[k][0]):en((30*k+1)+' – '+(30*k+30),num(30*k+1)+' تا '+num(30*k+30)),x,224,31,148);
     }
   });
 }
@@ -5861,11 +6221,13 @@ function dutyArt(c){
   const {id,started,kind,batch:b}=duty;
   rect(c,1,1,558,280,teal,ink,3);
   c.beginPath();c.rect(3,3,554,276);c.clip();
+  if(kind==='final'){lastDutyArt(c);return}
   if(!started){deskCallArt(c);return}
   if(['phone','sort'].includes(kind)){deskSortArt(c,b,kind==='phone');return}
   const mop=kind==='mop';
-  for(let i=0;i<(mop?12:b.count);i++){
-    const {x,y,w,h}=deskCell(i,b.count,mop);
+  const cells=mop?12:kind==='order'?b.cards.length:b.count;
+  for(let i=0;i<cells;i++){
+    const {x,y,w,h}=deskCell(i,cells,mop);
     c.save();c.translate(x,y);
     rect(c,3-w/2,3-h/2,w,h,ink);rect(c,-w/2,-h/2,w,h,mop?pale:cream,ink,3);
     if(kind==='align')deskDialArt(c,b,i);
@@ -5909,7 +6271,7 @@ const interviews={
     'Just me. I kept ringing until he cracked.|من بودم. اون‌قدر زنگ زدم تا صداش دراومد.',
     'The director hands you the bell. “Show me how you did it.”|مدیر زنگ رو داد دستت. «یه بار دیگه بزن ببینم چیکار کردی.»'],
   maya:[
-    'I recognize that gold toilet. Whose budget is this on?|این توالت طلا برام آشناست. هزینه‌ش پای کی نوشته شده؟',
+    'I recognize that gold toilet. Whose budget did it come out of?|این توالت طلا برام آشناست. هزینه‌ش پای کی نوشته شده؟',
     'Maya’s. I’m sure the gold was essential to payroll.|مایا. حتماً بدون طلا نمی‌شده حقوق حساب کنه.',
     'Yours. I moved it so nobody would notice.|شما. جابه‌جاش کردم که کسی نفهمه.',
     '“So now there’s a witness.” The boss reaches for your file.|«پس یه شاهد هم داریم.» رئیس پروندهٔ خودت رو کشید جلو.'],
@@ -5924,7 +6286,7 @@ const interviews={
     'She asked for a copy. I even kept her original.|گفت یه کپی بگیر. اصلشم پیش منه.',
     'Her original has a date. So does your warning.|پای اصل طرح تاریخ بود. پای اخطار تو هم هست.'],
   omar:[
-    'Omar’s missing from the CC. You sent the email, right?|اسم عمر توی رونوشت نیست. ایمیل رو تو فرستادی، آره؟',
+    'Omar wasn’t copied on that email. You sent it, right?|اسم عمر توی رونوشت نیست. ایمیل رو تو فرستادی، آره؟',
     'Oh, I missed a name! He missed the whole meeting.|اِ، من یه اسم جا انداختم. اون که کل جلسه رو از دست داد!',
     'We can check the shredder. Both copies should still be warm.|کاغذخردکن رو بگردیم؟ دوتا نسخه‌ش هنوز گرمه.',
     'HR would like you to put the invitation back together.|منابع انسانی گفت تکه‌های دعوت‌نامه رو خودت بچسبونی.'],
@@ -5932,12 +6294,12 @@ const interviews={
     'June says she stayed late every night. What did you see?|جون می‌گه هر شب تا دیر وقت می‌مونه. تو چی دیدی؟',
     'I was here at nine. Her chair was here too. That was it.|من ساعت نُه اینجا بودم. صندلیش هم بود. خودش نه.',
     'She stayed to cover my shifts. I told her to come in late.|جای منم موند. خودم بهش گفتم دیرتر بیاد.',
-    'HR checks the rota. Your chair was empty for a week.|منابع انسانی شیفت‌ها رو چک کرد. صندلی خودت یه هفته خالی بوده.'],
+    'HR checks the schedule. Your chair was empty for a week.|منابع انسانی شیفت‌ها رو چک کرد. صندلی خودت یه هفته خالی بوده.'],
   hank:[
-    'He fixed it. Why have you sent me six photos of one screw?|درستش کرده که. چرا شیش تا عکس از یه پیچ فرستادی؟',
-    'Six angles. Imagine that screw in a customer’s review.|از شیش زاویه. فکر کن مشتری همینو بذاره توی نقدش.',
+    'He fixed it. Why did you send me six photos of one screw?|درستش کرده که. چرا شیش تا عکس از یه پیچ فرستادی؟',
+    'Six angles. Want a customer to post the seventh?|از شیش زاویه. فکر کن مشتری همینو بذاره توی نقدش.',
     'I needed something to show you. The radio sounds great.|بالاخره باید یه چیزی نشونتون می‌دادم. صداش که عالیه.',
-    '“Great. We’ll play your review at his promotion.”|«عالیه. همین حرفتو روز ترفیعش پخش می‌کنیم.»'],
+    '“Great. We’ll play that back when we promote him.”|«عالیه. همین حرفتو روز ترفیعش پخش می‌کنیم.»'],
   rose:[
     'You know the customer? Did he ask to switch reps?|مشتری رو می‌شناسی؟ خودش خواست کارش رو از رُز بگیریم؟',
     'He asked for someone who picks up. I’m free.|گفت یکی رو می‌خوام که گوشی برداره. منم که بیکارم.',
@@ -5967,7 +6329,7 @@ const followUps={
     'Me. I said she’d make twice as much next door.|من. بهش گفتم شرکت بغلی دو برابر می‌ده.',
     '“Very generous. We’ll take the difference out of your pay.”|«چه دست‌ودل‌بازی! مابه‌التفاوتش رو از حقوق خودت کم می‌کنیم.»'],
   vera:['omar',
-    'Omar used to joke with Vera every lunch. You called that a conflict of interest?|عمر و ورا سر ناهار بگو‌بخند داشتن. چرا نوشتی «تعارض منافع»؟',
+    'Omar and Vera joked around at lunch. You called that a conflict of interest?|عمر و ورا سر ناهار بگو‌بخند داشتن. چرا نوشتی «تعارض منافع»؟',
     'I didn’t want to write “office romance” in an official report.|روم نشد توی گزارش رسمی بنویسم «با هم رابطه دارن».',
     'I laughed too. We all did. It was a joke about HR.|منم خندیدم. همه خندیدیم. جوکش راجع به منابع انسانی بود.',
     '“Go on. Tell us the joke.” The door clicks shut.|«خب، جوکش رو واسه ما هم تعریف کن.» صدای قفل در اومد.'],
@@ -5977,7 +6339,7 @@ const followUps={
     'I booked both meetings at ten thirty. In different buildings.|هر دو جلسه رو انداختم ده‌ونیم. تو دوتا ساختمون مختلف.',
     'HR volunteers you to run between buildings.|منابع انسانی تو رو داوطلب کرد بین دو ساختمون بدوی.'],
   ivy:['ed',
-    'Ed’s gone. Did Ivy use my automatic drawing machine? Staff aren’t allowed.|اِد که رفت. آیوی از دستگاه طراحی خودکار من استفاده کرده؟ واسه کارمندا ممنوعه.',
+    'Ed’s gone. Did Ivy use my automatic drawing machine? It’s for managers only.|اِد که رفت. آیوی از دستگاه طراحی خودکار من استفاده کرده؟ واسه کارمندا ممنوعه.',
     'She asked why only managers can use it. In front of the intern.|جلوی کارآموز پرسید چرا فقط مدیرا اجازه دارن.',
     'No. I saw it draw your entire presentation, though.|نه. ولی دیدم کل ارائهٔ شما رو همون دستگاه کشید.',
     'The machine prints your warning. The director signs it.|دستگاه اخطارت رو چاپ کرد. مدیر فقط امضا زد.'],
@@ -5990,7 +6352,7 @@ const followUps={
 let pitch=null;
 function openInterview(){
   const d=departments[floorIndex],after=followUps[person.id];
-  const story=evidence[person.id]==='tape'?tapeInterview():
+  const story=evidence[person.id]==='scheme'?schemeInterview():evidence[person.id]==='tape'?tapeInterview():
     filedObjection()?objections[person.id]:
     after&&progress[after[0]]===3?after.slice(1):interviews[person.id];
   const script=story.map(line=>tr(line.split('|')));
@@ -6058,7 +6420,7 @@ const objections={
   'Vera kept the delivery receipts. All three have your name on them.|ورا رسید هر سه گزارش رو نگه داشته. اسم تو روی هر سه‌تاشه.',
   'Exactly. Why does the whole team have to go through me?|دقیقاً. چرا کل تیم باید از من پیگیری کنه؟',
   'Look how fast she replied after I tagged her.|ببینین وقتی تگش کردم چقدر سریع جواب داد.',
-  'The receipts predate your first reminder.|تاریخ رسیدها مال قبل از اولین پیگیریته.'],
+  'All three receipts are dated before your first reminder.|تاریخ رسیدها مال قبل از اولین پیگیریته.'],
  omar:[
   'Omar filed a complaint. No invitation, no meeting. Fair?|عمر شکایت کرده. دعوتش نکردین، اونم نیومده. حق نداره؟',
   'He knew it was meeting eight. He runs the mailing list.|می‌دونست جلسهٔ هشته. فهرست گیرنده‌ها دست خودشه.',
@@ -6093,7 +6455,7 @@ const objections={
   'Gus saved all five orders. You signed every one.|گاس هر پنج سفارش رو نگه داشته. امضای تو پای همه‌شونه.',
   'So he knew five people were waiting and went for coffee?|یعنی می‌دونست پنج نفر منتظرن و رفت قهوه بخوره؟',
   'Check the times. He had the entire morning.|ساعت‌ها رو ببینین. کل صبح وقت داشت.',
-  'Five orders in a minute. You’re our fastest problem.|پنج سفارش تو یه دقیقه. سریع‌ترین دردسر شرکتی.']
+  'Five orders in one minute. A company record for making trouble.|پنج سفارش تو یه دقیقه. سریع‌ترین دردسر شرکتی.']
 };
 function filedObjection(){return order.indexOf(person.id)%3===1}
 
@@ -6117,13 +6479,13 @@ const tips={
   ruth:['Look closely. Something in that shot proves it’s her break.|خوب نگاه کن. یه چیزی توی کادر هست که معلوم می‌کنه وقت استراحتشه.',
     'HR trusts the attendance book more than eyewitnesses.|منابع انسانی حرف دفتر حضور و غیاب رو بیشتر از شاهد عینی قبول داره.'],
   vera:['Three reports in my inbox. Nobody else can see them.|سه تا گزارش توی کارتابل منه. هیچ‌کس دیگه نمی‌بیندشون.',
-    'Everyone gets a copy of a good rumour. Usually a worse one.|اینجا از هر شایعه یه کپی می‌گیرن. هر بارم بدتر از قبلی.'],
-  omar:['Meeting eight has a mailing list. The room needs witnesses.|جلسهٔ هشت یه فهرست گیرنده داره. به شاهد هم احتیاج داریم.',
-    'Paper invitations go through the archive. So does the shredder.|دعوت‌نامه‌های کاغذی می‌رن بایگانی. کاغذخردکنم همون‌جاست.'],
+    'A good rumor gets worse with every copy.|اینجا از هر شایعه یه کپی می‌گیرن. هر بارم بدتر از قبلی.'],
+  omar:['Meeting #8 has a mailing list. I need a room full of witnesses.|جلسهٔ هشت یه فهرست گیرنده داره. به شاهد هم احتیاج داریم.',
+    'Paper invitations go through the archives. That’s where they keep the shredder.|دعوت‌نامه‌های کاغذی می‌رن بایگانی. کاغذخردکنم همون‌جاست.'],
   hank:['He’s doing a delicate repair. He never ignores a question.|مشغول یه تعمیر ظریفه. هیچ سؤالی رو هم بی‌جواب نمی‌ذاره.',
     'The inspection photos are on file. The director hates crooked lines.|عکسای بازرسی بایگانی شدن. مدیر از خط کج بدش میاد.'],
-  ed:['Last year’s catalogue is still in the copier.|کاتالوگ پارسال هنوز توی دستگاه کپیه.',
-    'The pitch is on his desk. He wants a hand with the talking.|متن ارائه روی میزشه. یکی رو می‌خواد که تو حرف زدن کمکش کنه.'],
+  ed:['Last year’s catalog is still in the copier.|کاتالوگ پارسال هنوز توی دستگاه کپیه.',
+    'His sales pitch is on his desk. He asked me to help him present it.|متن ارائه روی میزشه. یکی رو می‌خواد که تو حرف زدن کمکش کنه.'],
   gus:['Work orders are piling up. The coffee can wait.|سفارشای کار دارن تلنبار می‌شن. قهوه فعلاً صبر می‌کنه.',
     'He gets one sip between bells. Usually.|معمولاً بین دو تا زنگ فرصت داره یه قلپ بخوره.'],
   ivy:['Ivy left her original on the glass. Four loose pieces.|آیوی اصل طرحش رو روی شیشه جا گذاشته. چهار تیکه‌ست.',
@@ -6134,8 +6496,8 @@ const tips={
 // Full statement, damaging excerpt, harmless excerpt, charge, cover story.
 const tapes={
  ben:[
-  'I’d walk out today if I didn’t have a queue of customers counting on me.|اگه این همه مشتری منتظرم نبودن، همین امروز می‌رفتم.',
-  'I’d walk out today|همین امروز می‌رفتم','a queue of customers counting on me|این همه مشتری منتظرم','Flight risk|قصد استعفا',
+  'I’d walk out today if I didn’t have a whole line of customers counting on me.|اگه این همه مشتری منتظرم نبودن، همین امروز می‌رفتم.',
+  'I’d walk out today|همین امروز می‌رفتم','a whole line of customers counting on me|این همه مشتری منتظرم','Flight risk|قصد استعفا',
   'He said it at his desk. His coat was on.|پشت میزش گفت. پالتوشم تنش بود.'],
  omar:[
   'I skip meetings when I’m told to cover reception. Ask HR.|وقتی می‌گن پذیرش با منه، جلسه‌ها رو می‌پیچونم. از منابع انسانی بپرس.',
@@ -6158,7 +6520,7 @@ const tapes={
   'I broke the radio|رادیو رو خراب کردم','to fix it for free|مجانی درستش کردم','Damaged goods|خرابی دستگاه',
   'Those were his exact words. Right in front of the customer.|عین حرف خودشه. جلوی خود مشتری.'],
  ed:[
-  'I borrowed the idea of a live demo from the director, who suggested it.|ایده رو قرض گرفتم، منظورم اجرای زنده‌ست. پیشنهاد خود مدیر بود.',
+  'I borrowed the idea of a live demo from the director. He asked me to try it.|ایده رو قرض گرفتم، منظورم اجرای زنده‌ست. پیشنهاد خود مدیر بود.',
   'I borrowed the idea|ایده رو قرض گرفتم','a live demo|اجرای زنده','Borrowed idea|طرح قرضی',
   'I thought you’d want to know before you pay for it twice.|گفتم قبل از اینکه دوبار پولش رو بدین بدونین.'],
  rose:[
@@ -6185,13 +6547,13 @@ const tapes={
 function tapeText(i){return tr(tapes[person.id][i].split('|'))}
 function tapeInterview(){
   const s=tapes[person.id];
-  return ['Is that the whole recording? Your coworker says a bit is missing.|همهٔ نوار همینه؟ همکارت می‌گه یه تیکه‌ش نیست.',
+  return ['Is that the whole recording? I’m told you left something out.|همهٔ نوار همینه؟ همکارت می‌گه یه تیکه‌ش نیست.',
     s[4],'The rest makes them look good. I figured you were busy.|بقیه‌ش به نفعش بود. گفتم شما سرتون شلوغه.',
     'They found the original. Your coworker filed a complaint against you.|اصل نوار پیدا شد. همکارت از خودت شکایت کرد.'];
 }
 function openTape(){
   officeFx('tape');
-  panel('tape',en('Right of reply','حق دفاع'),who(person.id)+en(' called to complain about you. Which clip goes on file?',' ازت شکایت کرده. کدوم تیکه از تماسش بره تو پرونده؟'));
+  panel('tape',en('On the record','حق دفاع'),who(person.id)+en(' called to complain about you. Which clip goes on file?',' ازت شکایت کرده. کدوم تیکه از تماسش بره تو پرونده؟'));
   sayNote(en('“'+tapeText(0)+'”','«'+tapeText(0)+'»'));
   shuffle([1,2]).forEach((k,i)=>btn('clip'+i,tapeText(k),()=>{
     if(k===2){rejectCase(en('The whole recording went to HR. Your coworker says you set this up.','کل نوار رسید دست منابع انسانی. همکارت گفته اینا همه زیر سر توئه.'),'tape');return}
@@ -6221,21 +6583,29 @@ function setLeads(){
     leads=[{...main,key:main.puzzle}];return;
   }
   const spots=officeSpots(),key=person.tasks[step][0];
-  const tape=step===1&&(done==='main'||!done&&filedObjection());
+  const blocked=watchLog[id]?.drop;
+  const tape=step===1&&(done==='main'||done==='scheme'||!done&&filedObjection());
   const seenKey=id+step+(done||'');
   const extra=['files','desk','coffee','clock','copy','phone'];
   const start=(order.indexOf(id)+step*3)%extra.length;
-  const useful=done!=='main';
-  if(useful)leads.push({...main,key,kind:'main'});
+  if(step===0||done!=='main'&&blocked!=='main')leads.push({...main,key,kind:'main'});
+  if(step===1&&done!=='scheme'&&blocked!=='scheme'){
+    const alt=schemeSpot(id);
+    leads.push({...spots[alt],key:alt,kind:'scheme',puzzle:'scheme'});
+  }
   if(tape)leads.push({...spots.phone,key:'phone',kind:'tape'});
-  for(const k of extra.slice(start).concat(extra.slice(0,start))){
+  if(step===1)markWatch();
+  if(!step)for(const k of extra.slice(start).concat(extra.slice(0,start))){
     if(leads.length>=2)break;
     if(k===key||leads.some(p=>range(p,spots[k])<208))continue;
     leads.push({...spots[k],key:k,kind:'tip',seenKey,visited:!!visits[seenKey]});
   }
   leads.sort((a,b)=>(a.u-a.v)-(b.u-b.v));
-  // Both leads are equally visible, even when the best evidence is a phone call.
-  leads.forEach((p,i)=>p.number=i+1);
+  // Allow a third station for a recorded objection, and keep hit circles separate.
+  leads.forEach((p,i)=>{
+    p.number=i+1;
+    for(const q of leads)if(q!==p)p.reach=Math.min(p.reach,range(p,q)/2-2);
+  });
 }
 function localLead(){
   if(home||step===3)return null;
@@ -6244,21 +6614,25 @@ function localLead(){
 function inspectTip(p){
   p.visited=true;visits[p.seenKey]=true;save();
   const id=person.id;
-  const clue=rejected[id]==='main'
-    ?en('An objection was recorded on the company line. I wonder what they said about me.','اعتراضش روی خط شرکت ضبط شده. ببینم پشت سر من چی گفته.')
-    :tr(tips[id][step].split('|'));
+  const clue=tr(tips[id][step].split('|'));
   panel('tip',station(p),clue,false);
   btn('keepLooking',en('Keep looking','بگردم ببینم'),closeScene);
   btn('tipMap',en('Office map','نقشهٔ شرکت'),openMap,false);
+}
+function lastDutyLine(){
+  return en('HR needs one signature for all twelve jobs. The pen’s on my desk.','منابع انسانی واسه هر دوازده تا کار فقط یه امضا می‌خواد. خودکار رو میزم آماده‌ست.');
 }
 function leadLine(){
   const id=person.id,via=evidence[id]==='tape';
   if(step===3)return tr(person.lines[5]);
   if(tracking==='work'&&!inbox.length)return en('Shift complete','شیفت تموم شد');
-  if(tracking==='work')return who(inbox[0])+'  •  '+tr(leftovers[inbox[0]])+en('  •  1 call + '+chapter+(chapter===1?' task':' tasks'),'  •  یه تماس و '+num(chapter)+' کار');
+  if(lastShift())return lastDutyLine();
+  if(tracking==='work')return who(inbox[0])+'  •  '+tr(leftovers[inbox[0]])+'  •  '+deskLabel();
+  if(step===2&&evidence[id]==='scheme')return schemeLine();
+  if(step===1&&watchLog[id]?.drop&&!rejected[id])return en('“They locked the door behind you. Got another plan?”','«تا رفتی در رو قفل کردن. فکر دیگه‌ای داری؟»');
   if(step===2&&filedObjection()&&!via)return en('Too late. '+who(id)+' reported me first. I’d better have a good story.','دیر رسیدم. '+who(id)+' زودتر از من شکایت کرده. الان باید خودمو جمع کنم.');
-  if(step===2&&via)return en('Funny how much worse it sounds on a short tape.','چه جالب. نوار که کوتاه می‌شه، حرفش چقدر بدتر می‌شه.');
-  if(rejected[id]==='main')return en('“I called in a complaint about you. This time it’s on tape.”','«زنگ زدم ازت شکایت کردم. این دفعه صدام ضبط شده.»');
+  if(step===2&&via)return en('Funny how much worse it sounds when I cut it short.','چه جالب. نوار که کوتاه می‌شه، حرفش چقدر بدتر می‌شه.');
+  if(['main','scheme'].includes(rejected[id]))return en('“I called HR about you. This time it’s on tape.”','«زنگ زدم ازت شکایت کردم. این دفعه صدام ضبط شده.»');
   if(rejected[id]==='tape')return en('“'+tr(person.lines[1])+'”','«'+tr(person.lines[1])+'»');
   const line=tr(person.lines[step]);
   return step===1?en('“'+line+'”','«'+line+'»'):line;
@@ -6267,13 +6641,18 @@ function openMap(){
   if(step===3||home)return;
   panel('map',en('Office map','نقشهٔ شرکت'),en('You’re in ','اینجایی، ')+floorName(zoneOf(actor))+
     '   •   '+(tracking==='work'?en('Your desk','میز تو'):who(person.id))+' / '+floorName(zoneOf(leads[0])));
-  sayNote(en('You’re the yellow dot. Mark a spot, then walk there.','نقطهٔ زرد تویی. یه جا رو علامت بزن و خودت تا اونجا برو.'));
+  const watched=leads.find(p=>p.eyes);
+  sayNote(watched?en(who(watched.eyes)+' is watching spot '+watched.number+'. Pin a spot and walk there.','حواس '+who(watched.eyes)+' به جای شمارهٔ '+num(watched.number)+' هست. یه جا رو انتخاب کن و خودت برو.'):en('You’re the yellow dot. Pin a spot and follow the trail.','نقطهٔ زرد تویی. یه جا رو علامت بزن و رد نشونه‌ها رو بگیر.'));
   leads.forEach((p,i)=>{
     const b=btn('spot'+i,(p.number?num(p.number)+'  •  ':'')+station(p)+(p.visited?'  ✓':''),()=>{
       pinned=p.key;closeScene();
     },false);
+    if(p.eyes)b.className+=' watched';
     b.setAttribute('aria-pressed',pinned===p.key);
   });
+  if(step===1&&tracking==='case'&&leads.some(p=>p.kind==='main'))btn('askHint',en('Eavesdrop','گوش وایسا'),()=>{
+    sayNote(tr(tips[person.id][1].split('|')));
+  },false);
   if(pinned)btn('clearPin',en('Clear pin','حذف نشون'),()=>{pinned='';closeScene()},false);
 }
 function mapArt(c){
@@ -6307,7 +6686,670 @@ function mapArt(c){
     if(a!==px||b!==py)line(c,[a,b,px,py],cream,3);
     oval(c,px,py,17,17,pinned===p.key?sun:cream,ink,3);
     artWords(c,p.number?num(p.number):'!',px,py+1,24,27,scarlet);
+    if(p.eyes)watchEye(c,px+14,py<66?14+py:py-13);
   }
+}
+
+// A different stunt changes the charge, the conversation and the manager's verdict.
+let scheme;
+const {schemeSpot,schemeClaim,schemeLine,schemeVerdict,schemeInterview,openScheme,schemeArt,schemeTap}=(()=>{
+  const stories={
+    ben:['desk','Any objections?|کسی مخالفه؟',
+      'One spot left on the agenda. What’ll make Ben say no to the boss in front of everyone?|یه جا تو دستور جلسه مونده. کاش بِن جلوی همه با رئیس مخالفت کنه.',
+      'Defying the boss|مخالفت با رئیس','Ben said no. The intern actually gasped.|بِن گفت نه. کارآموز از ترس خودکارشو انداخت.',
+      'He can disagree from home. Permanently.|می‌تونه از خونه مخالفت کنه. واسه همیشه.',
+      'Did everyone hear Ben say no?|همه شنیدن بِن گفت نه؟',
+      'Even the intern stopped clapping.|حتی کارآموز هم دست از تشویق کشید.',
+      'I made sure it was the one thing he hates.|عمداً همون یه بحثی رو پیش کشیدم که ازش متنفره.',
+      'Your name was at the bottom of the agenda. Now it’s at the top.|اسمت پای دستور جلسه بود. حالا خودت شدی موضوع اول جلسه.',
+      'They agree. They even shook hands.|هم‌نظرن. با هم دست هم دادن.'],
+    frank:['coffee','An old friend|یه آشنای قدیمی',
+      'I know the buyer who ordered over 500 radios. One favor for an old friend sounds innocent enough.|با اونی که بالای ۵۰۰ تا رادیو خریده آشنام. یه دونه سفارش واسه رفیق قدیمی که عیبی نداره.',
+      'Lost a major client|پروندن مشتری بزرگ','Frank kept the small orders. I kept my old friend.|سفارشای کوچیک مال فرانک. دوست قدیمیم مال من.',
+      'He can lose clients somewhere else.|از این به بعد بره مشتریای یه جای دیگه رو بپرونه.',
+      'Why did the buyer ask for you?|چرا خریدار تو رو خواسته؟',
+      'We go way back. He got tired of waiting for Frank.|رفیق قدیمیمه. از بس منتظر فرانک موند خسته شد.',
+      'I know his name from the order slip.|اسمشو از رو فاکتور خوندم.',
+      'That’s the dog’s name. It’s a pet shop.|اون اسم سگه بود. مشتری پت‌شاپه.',
+      'Frank brought the original orders. Awfully organized.|فرانک اصل سفارش‌ها رو آورد. چه بد که این‌قدر منظمه.'],
+    rose:['clock','A friendly reminder|یه یادآوری دوستانه',
+      'The client naps from 1 to 3 PM. Imagine getting a call from Rose right in the middle.|مشتری از یک تا سه می‌خوابه. فکر کن رُز درست وسط خوابش زنگ بزنه.',
+      'Upset a customer|شاکی کردن مشتری','He woke up. Rose lost the account. I’m wide awake.|مشتری بیدار شد. رُز مشتریشو از دست داد. خواب از سر منم پرید.',
+      'Let her sleep in tomorrow. And the day after.|بذار فردا تا ظهر بخوابه. پس‌فردا هم همین‌طور.',
+      'Who scheduled that callback?|کی ساعت تماس رو تعیین کرد؟',
+      'Her name’s on it. I was busy calming him down.|اسم خودش روشه. من داشتم آرومش می‌کردم.',
+      'Me. I thought he’d be home.|من. می‌دونستم اون موقع حتماً خونه‌ست.',
+      'He wants your home number.|شمارهٔ خونه‌تو می‌خواد.',
+      'He was awake. Bought another radio.|بیدار بود. یه رادیوی دیگه هم خرید.'],
+    maya:['coffee','Equal pay|حقوق برابر',
+      'Maya makes $59. Two pay stubs fit under her mug. The bigger the gap, the louder the lunch break.|حقوق مایا ۵۹ دلاره. زیر لیوانش دو تا فیش جا می‌شه. هرچی اختلافشون بیشتر، دعوای سر ناهار داغ‌تر.',
+      'Talking salaries|بحث حقوق','Maya asked for a raise. Apparently that’s contagious.|مایا درخواست اضافه‌حقوق کرد. انگار واگیر داره.',
+      'She wanted twice the pay. Twice zero it is.|دو برابر حقوق می‌خواست. صفر ضربدر دو.',
+      'How did the whole team find out what I earn?|کل تیم از کجا فهمیدن چقدر می‌گیرم؟',
+      'Your pay stub was right under Maya’s mug.|فیشتون زیر لیوان مایا بود.',
+      'I served your pay stub with the coffee.|فیشتون رو با قهوه بردم براش.',
+      'Your next paycheck will fit on a sugar cube.|فیش بعدیت روی یه حبه قند جا می‌شه.',
+      'Maya saw the slips and shrugged. Lunch was peaceful.|مایا یه نگاه کرد و شونه بالا انداخت. ناهار به خیر گذشت.'],
+    ruth:['coffee','Table for two|میز دو نفره',
+      'Ruth laughed at my joke over chess. The gossip column wants romance. Two props fit in the photo.|روث سر شطرنج به جوکم خندید. ستون شایعات دنبال قرار عاشقانه‌ست. توی عکس فقط دو تا وسیله جا می‌شه.',
+      'Office romance|رابطه تو شرکت','Two people had lunch. The newsletter planned the wedding.|دو نفر ناهار خوردن. نشریهٔ شرکت تاریخ عروسی رو هم چید.',
+      'We’ll give her plenty of time for a honeymoon.|بهش یه ماه‌عسل نامحدود می‌دیم.',
+      'Who’s sitting across from Ruth?|کی روبه‌روی روث نشسته؟',
+      'I promised not to name names. There’s a photo.|قول دادم اسم نبرم. عکسش هست.',
+      'Me. I brought all that stuff.|منم. وسایل رو هم خودم آوردم.',
+      'HR names you in the next issue.|تو شمارهٔ بعد اسم خودت رو چاپ کردن.',
+      'The newsletter ran it under Sports.|نشریه چاپش کرد تو صفحهٔ ورزش.'],
+    omar:['clock','Two places at once|یه نفر، دو جا',
+      'Meeting #8 runs from 10 to 11. Omar also owes me an hour at the front desk. Nobody can cover for him.|جلسهٔ هشت از ده تا یازده‌ست. عمر یه شیفت یک‌ساعته هم تو پذیرش داره. کسی نیست جاش وایسه.',
+      'Missed his meeting|غیبت در جلسه','He chose reception. I chose to take attendance.|اون رفت پذیرش. من رفتم حضور و غیاب.',
+      'Good. Clear both slots.|چه بهتر. جفت ساعت‌ها رو خالی کن.',
+      'Was Omar in two places at once?|عمر هم‌زمان دو جا بود؟',
+      'No. That’s the problem.|نه. مشکل همینه دیگه.',
+      'I wrote both schedules. Nice fit, right?|جفت برنامه‌ها رو خودم نوشتم. خوب جفت‌وجور شده، نه؟',
+      'You’re covering both shifts now.|جفت شیفت‌ها افتاد گردن خودت.',
+      'He had time for both. He even made tea.|به جفتش رسید. چایی هم دم کرد.'],
+    june:['files','Pending approval|منتظر تأیید',
+      'Two departments want June. Each can sign or pass her on. Wouldn’t it be a shame if she went in circles?|دوتا بخش جون رو می‌خوان. هر کدوم می‌تونه امضا کنه یا پاسش بده. حیف نیست این‌همه بدوه به جایی نرسه؟',
+      'Stalled transfer|انتقال معطل','June’s still chasing both signatures. I’m out of breath watching.|جون هنوز دنبال جفت امضاها می‌دوه. من از تماشاش نفسم گرفت.',
+      'Transfer her to the parking lot.|منتقلش کن به پارکینگ.',
+      'June says both managers sent her away.|جون می‌گه هر دو مدیر ردش کردن.',
+      'Both? That makes two departments with doubts.|هر دو؟ پس دوتا بخش به کارش شک دارن.',
+      'It’s a loop. I drew the arrows myself.|دور باطله. فلش‌ها رو خودم کشیدم.',
+      'Your appeal is now in the same loop.|اعتراض خودت هم افتاد تو همون دور.',
+      'Someone signed. June got a better desk.|یکی امضا کرد. یه میز بهتر به جون رسید.'],
+    vera:['coffee','Strictly confidential|کاملاً محرمانه',
+      'Vera trusted me with the payroll records. If they reach the press before HR catches on, who gets blamed? Follow the lines.|ورا آمار حقوق رو سپرد به من. اگه زودتر از منابع انسانی به روزنامه برسه، کی مقصره؟ خط‌ها رو دنبال کن.',
+      'Leaked payroll|لو دادن حقوق‌ها','The paper printed every salary. It even got mine right.|روزنامه همهٔ حقوق‌ها رو چاپ کرد. حتی رقم ناچیز منم درست بود.',
+      'One less salary for tomorrow’s edition.|یه حقوق کمتر واسه شمارهٔ فردا.',
+      'Who had access to payroll?|آمار حقوق دست کی بود؟',
+      'Vera signed every page. I checked the paper.|پای هر صفحه امضای وراست. تو روزنامه دیدم.',
+      'Vera and me. I know the editor.|ورا و من. سردبیر هم آشناست.',
+      'The editor thanks you by name.|سردبیر با اسم ازت تشکر کرد.',
+      'HR caught the story before it went to print.|منابع انسانی قبل چاپ جلوی خبر رو گرفت.'],
+    hank:['desk','Parts on order|قطعات سفارشی',
+      'Hank needs two tubs of glue for one radio. I need one per radio. The director expects two working radios.|هنک واسه یه رادیو دوتا قوطی چسب می‌خواد. من واسه هر کدوم یکی. مدیر منتظر دوتا رادیوی سالمه.',
+      'Unfinished repair|تعمیر نیمه‌کاره','My radios work. Hank’s came back in a bag.|رادیوهای من کار می‌کنن. مال هنک رو تو کیسه آوردن.',
+      'Hand him a bag for his things too.|یه کیسه هم واسه وسایلش بده دستش.',
+      'Why did Hank stop halfway?|چرا هنک وسط کار ول کرد؟',
+      'No idea. I finished two with the same supplies.|نمی‌دونم. من با همین امکانات دوتا تموم کردم.',
+      'He asked for glue. I was using it.|چسب می‌خواست. دست من بود.',
+      'Your warning is glued to your locker.|اخطارت رو چسبوندن به کمدت.',
+      'The director counted the working radios. Twice.|مدیر رادیوهای سالم رو شمرد. دو بار.'],
+    ivy:['coffee','The laugh track|خندهٔ حضار',
+      'The director is showing slides after lunch. One well-timed laugh can turn Ivy’s new logo into a punchline.|مدیر بعد ناهار اسلاید نشون می‌ده. یه خندهٔ به‌موقع کافیه تا لوگوی جدید آیوی بشه جوک شرکت.',
+      'Laughingstock|سوژهٔ شرکت','Even the director laughed. Then he asked why we paid for it.|حتی خود مدیر خندید. بعد پرسید واسه این پول دادیم؟',
+      'Tell her we’re going in a funnier direction.|بهش بگو دنبال یه چیز خنده‌دارتریم.',
+      'Who started laughing?|کی اول خندید؟',
+      'Hard to tell. It spread so fast.|معلوم نبود. یه‌دفعه کل سالن ترکید.',
+      'Me. I brought my own sound effects.|من. افکتشم با خودم آوردم.',
+      'Everyone laughs again. This time it’s at you.|دوباره سالن ترکید. این بار به تو.',
+      'Wrong slide. The director knows that laugh.|اون اسلاید خود مدیر بود. خنده‌ت رو هم می‌شناسه.'],
+    gus:['clock','Waterworks|اشک تمساح',
+      'Gus asked when his shift ends. One tear buys sympathy. A flood buys a trip to the doctor.|گاس پرسید شیفتش کی تموم می‌شه. یه قطره اشک دل مدیر رو نرم می‌کنه. سیل راه بیفته می‌فرستنم دکتر.',
+      'Made a coworker cry|اشک همکارشو درآورد','Gus asked if I was okay. I sobbed louder.|گاس پرسید خوبی؟ صدای گریه‌مو بیشتر کردم.',
+      'Dry your eyes. Give him the tissues on his way out.|اشکاتو پاک کن. دستمالو بده موقع رفتن ببره.',
+      'Gus says he only asked about the time.|گاس می‌گه فقط ساعت پرسیده.',
+      'I wish you’d heard the way he asked.|کاش لحنش رو شنیده بودین.',
+      'Sniff the hanky. Fresh onions.|دستمالو بو کنین. پیاز تازه‌ست.',
+      'HR wants the recipe. In writing.|منابع انسانی دستورشو می‌خواد. کتبی.',
+      'The doctor saw right through it.|دکتر همون اول دستت رو خوند.'],
+    ed:['files','Live on air|پخش زنده',
+      'Ed’s radio is tuned to music. The client wants a live demo. Imagine an audience getting nothing but static.|رادیوی اِد روی موسیقی تنظیمه. مشتری اجرای زنده می‌خواد. فکر کن جلوی همه فقط خش‌خش پخش شه.',
+      'Demo failed|اجرای ناموفق','The speakers worked. Even the back row heard the static.|بلندگوها سالم بودن. ردیف آخرم خش‌خشو شنید.',
+      'I’ve heard enough. So has everyone else.|من که به اندازهٔ کافی شنیدم. بقیه هم همین‌طور.',
+      'Did Ed test the radio?|اِد رادیو رو تست کرد؟',
+      'He swore it worked. Said that noise was music.|قسم خورد سالمه. بعد به اون صدا گفت موسیقی.',
+      'It sounded fine until I tried another station.|تا قبل اینکه موجو عوض کنم صداش خوب بود.',
+      'You’re on the air. He left the mic on.|صدات زنده پخش شد. میکروفن رو روشن گذاشته بود.',
+      'Ed got a second chance. The audience loved it.|به اِد یه فرصت دیگه دادن. مردم عاشقش شدن.']
+  };
+  const text=s=>tr(s.split('|')),field=i=>text(stories[person.id][i]);
+  function schemeSpot(id){return stories[id][0]}
+  function schemeClaim(){return field(3)}
+  function schemeLine(){return field(4)}
+  function schemeVerdict(){return field(5)}
+  function schemeInterview(){return stories[person.id].slice(6,10)}
+
+  // Each game owns its own live state. Nothing changes in the case until it is filed.
+  const paper='#fff9e0',blue='#18455c',brick='#984232';
+  function card(c,x,y,w,h,color=cream){
+    rect(c,x+4,y+4,w,h,'#15232688');rect(c,x,y,w,h,color,ink,3);
+    line(c,[x+5,y+5,x+w-5,y+5],'#fff8d860',2);
+  }
+  function label(c,s,x,y,w,sz=25,color=ink){artWords(c,text(s),x,y,sz,w,color)}
+  function key(c,s,x,y,w,h,selected=false){
+    card(c,x-w/2,y-h/2,w,h,selected?scarlet:cream);
+    label(c,s,x,y+2,w-12,26,selected?paper:ink);
+  }
+  function portrait(c,id,x,y,size,grin=false){
+    oval(c,x,y,size*.53,size*.53,sun,ink,3);
+    c.save();c.beginPath();c.arc(x,y,size*.51,0,2*PI);c.clip();
+    adBust(c,id,x-size/2,y-size*.49,size,t,x<280?1:-1,grin);
+    c.restore();
+  }
+  const inBox=(x,y,a,b,w,h)=>Math.abs(x-a)<w*.5&&Math.abs(y-b)<h*.5;
+  const column=(x,n)=>lim(Math.floor(x/560*n),0,n-1);
+  const center=(i,n)=>(i+.5)*560/n;
+  const options=(c,list,on,y=225)=>{
+    list.forEach((s,i)=>key(c,s,center(i,list.length),y,560/list.length-18,74,on(i)));
+  };
+  function openScheme(){
+    scheme=games[person.id]();
+    scheme.id=person.id;
+    panel('scheme',field(1),field(2));
+    btn('schemeDone',text(scheme.action||'File report|ثبت گزارش'),()=>{
+      if(!scheme.ready())return sayNote(en('Something’s missing. I can’t file this yet.','یه چیزی کمه. هنوز نمی‌شه ثبتش کرد.'));
+      if(scheme.id==='ivy'){
+        // A short canned chuckle, three staggered voices coming down in pitch.
+        for(const [start,hz] of [[0,330],[.051,252],[.126,395]])
+          for(let n=0;n<3;n++)note(hz-20*n,start+n*.144,.137,.115,'triangle',hz*.61-15*n);
+      }
+      if(!scheme.valid())return strike(field(10));
+      advance('scheme');
+    });
+    btn('schemeReset',en('Reset','از نو'),()=>{
+      scheme=games[person.id]();scheme.id=person.id;sayNote('');
+    },false);
+  }
+  function schemeTap(x,y){
+    if(x<0||x>560||y<0||y>282)return;
+    sayNote('');scheme.tap(x,y);clickSfx();
+  }
+  function schemeArt(c){
+    c.save();c.beginPath();c.rect(0,0,560,282);c.clip();
+    rect(c,1,1,558,280,departments[floorOf(person.id)].color,ink,3);
+    rays(c,280,100,450,24,'#fff7ce18',-.12);
+    scheme.draw(c);c.restore();
+  }
+  const games={
+    ben(){
+      const topics=shuffle([['Free lunch|ناهار مجانی',1,1],['No raises|حذف افزایش حقوق',1,0],['Late pay|تأخیر حقوق',0,0]]);
+      return {topics,pick:-1,action:'Start meeting|شروع جلسه',
+        ready(){return this.pick>=0},
+        valid(){const [,a,b]=topics[this.pick];return a!==b},
+        tap(x,y){if(y>180)this.pick=column(x,3)},
+        draw(c){
+          card(c,18,15,524,151);
+          for(const i of [0,1]){
+            const x=i?480:80;
+            const reply=this.pick<0?null:topics[this.pick][1+i];
+            portrait(c,i?'ben':'boss',x,74,92,reply===1);
+            label(c,i?'Ben|بِن':'Boss|رئیس',x,143,110,22);
+            const a=i?359:201;
+            oval(c,a,84,63,45,reply==null?pale:reply?teal:brick,ink,3);
+            label(c,reply==null?'?|؟':reply?'YES|آره':'NO|نه',a,86,108,32,reply==null?ink:paper);
+          }
+          mark(c,'×',280,86,30);
+          options(c,topics.map(z=>z[0]),i=>i===this.pick);
+        }};
+    },
+    frank(){
+      const orders=shuffle([610,240,150]);
+      return {orders,owners:[0,0,0],action:'Split accounts|تقسیم مشتری‌ها',
+        ready(){return this.owners.some(Boolean)},
+        valid(){return orders.every((n,i)=>this.owners[i]===Number(n>500))},
+        tap(x,y){const i=column(x,3);this.owners[i]=1-this.owners[i]},
+        draw(c){
+          orders.forEach((n,i)=>{
+            const x=center(i,3),mine=this.owners[i];
+            card(c,x-81,16,162,243,paper);
+            label(c,'RADIOS|رادیو',x,42,146,22);
+            mark(c,String(n),x,82,49,ink,144);
+            line(c,[x-67,110,x+67,110],ink,2);
+            portrait(c,mine?'you':'frank',x,162,83,!!mine);
+            key(c,mine?'You|تو':'Frank|فرانک',x,230,137,42,!!mine);
+          });
+        }};
+    },
+    rose(){
+      const hours=[11,12,13,14,15,16];
+      return {index:0,action:'Schedule call|رزرو تماس',
+        ready(){return true},
+        valid(){return hours[this.index]===14},
+        tap(x,y){if(y>163)this.index=(this.index+(x<280?5:1))%6},
+        draw(c){
+          card(c,18,15,524,145);
+          portrait(c,'rose',94,88,105);
+          label(c,'CALLBACK|تماس مجدد',342,50,309);
+          rect(c,194,76,298,63,ink);
+          const hour=hours[this.index];
+          mark(c,en((hour%12||12)+':00 '+(hour<12?'AM':'PM'),hour+':00'),343,110,48,paper,278);
+          for(let i=0;i<2;i++){
+            card(c,20+i*268,177,249,83,i?sun:cream);
+            mark(c,i?'+1h':'−1h',145+i*268,219,40);
+          }
+        }};
+    },
+    maya(){
+      const salaries=shuffle([35,55,85,300]);
+      return {salaries,slips:[],action:'Serve coffee|قهوه رو ببر',
+        ready(){return this.slips.length===2},
+        valid(){return Math.abs(this.slips[0]-this.slips[1])===265},
+        tap(x,y){
+          if(y<127)return;
+          const n=salaries[column(x,4)];
+          if(this.slips.includes(n))this.slips=this.slips.filter(v=>v!==n);
+          else{if(this.slips.length===2)this.slips.shift();this.slips.push(n)}
+        },
+        draw(c){
+          card(c,17,15,526,99);
+          portrait(c,'maya',88,66,78);
+          mark(c,'$59',205,68,38);
+          oval(c,444,84,71,17,teal,ink,2);
+          oval(c,486,60,23,17,cream,ink,5);
+          rect(c,404,43,77,40,paper,ink,3);oval(c,442,42,39,10,'#734330',ink,3);
+          for(let i=0;i<2;i++)oval(c,293+43*i,66,14,14,this.slips[i]?scarlet:pale,ink,3);
+          salaries.forEach((n,i)=>{
+            const x=center(i,4),on=this.slips.includes(n),y=on?127:144;
+            card(c,x-60,y,120,118,on?sun:paper);
+            for(let k=-2;k<=2;k++)oval(c,x+k*23,y+10,3,3,ink);
+            label(c,n===300?'Boss|رئیس':'Staff|کارمند',x,y+43,102,22);
+            line(c,[x-51,y+65,x+51,y+65],ink,2);
+            mark(c,'$'+n,x,y+91,34,ink,104);
+          });
+        }};
+    },
+    ruth(){
+      const props=['Chess|شطرنج','Roses|گل رُز','Coffee|قهوه','Candles|شمع'];
+      return {items:[0,2],action:'Send photo|ارسال عکس',
+        ready(){return this.items.length===2},
+        valid(){return this.items.every(i=>i%2===1)},
+        tap(x,y){
+          if(y<174)return;
+          const k=column(x,4);
+          if(this.items.includes(k))this.items=this.items.filter(i=>i!==k);
+          else{if(this.items.length===2)this.items.shift();this.items.push(k)}
+        },
+        draw(c){
+          card(c,14,11,530,152,pale);
+          portrait(c,'ruth',96,86,120,true);portrait(c,'you',464,86,120,true);
+          rect(c,413,62,102,31,ink);mark(c,'?',464,79,27,paper);
+          oval(c,280,123,128,31,cream,ink,3);
+          this.items.forEach((i,k)=>{
+            const x=226+k*107;
+            if(i===0)chessBreak(c,x,108,.51);
+            if(i===1){
+              for(const a of [-1,0,1]){
+                line(c,[x,123,x+22*a,47+10*Math.abs(a)],teal,6);
+                burst(c,x+22*a,47+10*Math.abs(a),18,7,scarlet,ink,2);
+              }
+              poly(c,[x-19,81,x+19,81,x+13,129,x-13,129],blue,ink,3);
+            }
+            if(i===2){
+              oval(c,x+29,99,17,15,null,ink,6);
+              rect(c,x-30,81,60,43,paper,ink,3);oval(c,x,81,30,8,brick,ink,3);
+            }
+            if(i===3)for(const dx of [-15,15]){
+              rect(c,x+dx-10,71,20,56,paper,ink,3);
+              oval(c,x+dx,53,10,16,sun,ink,2);oval(c,x+dx,58,5,10,scarlet);
+            }
+          });
+          options(c,props,i=>this.items.includes(i));
+        }};
+    },
+    omar(){
+      return {shift:0,action:'Post schedule|اعلام شیفت‌ها',
+        ready(){return true},valid(){return this.shift===2},
+        tap(x,y){if(y>153&&x>=144&&x<536)this.shift=Math.floor((x-144)/98)},
+        draw(c){
+          card(c,12,14,532,250);
+          label(c,'OMAR|عمر',80,52,112,29);
+          label(c,'Meeting 8|جلسهٔ ۸',78,114,114,24);
+          label(c,'Front desk|پذیرش',79,202,114,24);
+          for(let i=0;i<4;i++){
+            const x=190+98*i;
+            mark(c,(8+i)+':00',x,51,24);
+            rect(c,x-44,77,88,74,i===2?brick:pale,ink,2);
+            if(i===2)mark(c,'#8',x,115,33,paper);
+            rect(c,x-44,163,88,81,i===this.shift?sun:paper,ink,3);
+            if(i===this.shift)portrait(c,'omar',x,204,67);
+            else mark(c,'+',x,206,35,teal);
+          }
+        }};
+    },
+    june(){
+      return {route:[0,0],action:'Send request|ارسال درخواست',
+        ready(){return true},valid(){return this.route.every(Boolean)},
+        tap(x,y){const i=x<280?0:1;this.route[i]^=1},
+        draw(c){
+          for(const i of [0,1]){
+            const x=143+i*274,other=this.route[i];
+            card(c,x-124,15,248,243);
+            label(c,i?'STUDIO|استودیو':'SALES|فروش',x,43,196);
+            portrait(c,i?'director':'boss',x,120,104);
+            key(c,other?(i?'Ask Sales|برو فروش':'Ask Studio|برو استودیو'):'Sign|امضا',x,215,221,61,!!other);
+            if(other){
+              const d=i?-1:1,y=85+i*50;
+              line(c,[280-d*60,y,280+d*60,y,280+d*44,y-13],ink,7);
+              line(c,[280+d*60,y,280+d*44,y+13],ink,7);
+            }
+          }
+        }};
+    },
+    vera(){
+      const labels=['Vera|ورا','HR|منابع انسانی','Boss|رئیس','Cafe|کافه','Print|چاپ','HR|منابع انسانی','HR|منابع انسانی','Mail|پست','Press|روزنامه'];
+      const links=[[0,1],[0,3],[1,2],[1,4],[2,5],[3,4],[3,6],[4,5],[4,7],[5,8],[6,7],[7,8]];
+      const xy=i=>[center(i%3,3),51+89*Math.floor(i/3)];
+      const connects=(a,b)=>links.some(([i,j])=>i===a&&j===b||i===b&&j===a);
+      return {path:[0],action:'Pass it on|دست‌به‌دست کن',
+        ready(){return this.path.length>1},
+        valid(){return this.path.at(-1)===8&&!this.path.some(i=>[1,5,6].includes(i))},
+        tap(x,y){
+          const k=labels.findIndex((s,i)=>inBox(x,y,...xy(i),152,74));
+          if(k<0)return;
+          if(this.path.includes(k))this.path.splice(this.path.indexOf(k)+1);
+          else if(connects(k,this.path.at(-1)))this.path.push(k);
+          else sayNote(en('Word only travels between friends.','خبر فقط بین رفیقا می‌چرخه.'));
+        },
+        draw(c){
+          for(const [a,b] of links){
+            const u=this.path.indexOf(a),v=this.path.indexOf(b);
+            line(c,[...xy(a),...xy(b)],ink,14);
+            line(c,[...xy(a),...xy(b)],u>=0&&v>=0&&Math.abs(u-v)===1?sun:paper,6);
+          }
+          labels.forEach((s,i)=>{
+            const [x,y]=xy(i),on=this.path.includes(i);
+            card(c,x-73,y-31,146,62,on?sun:i===8?sky:cream);
+            label(c,s,x,y+1,131,26);
+            if(i===this.path.at(-1))oval(c,x-62,y-23,9,9,scarlet,ink,2);
+          });
+        }};
+    },
+    hank(){
+      const ids=['you','hank','you'];
+      return {parts:[0,0,0],action:'Issue supplies|تحویل قطعات',
+        ready(){return this.parts.some(Boolean)},
+        valid(){return this.parts[0]===1&&this.parts[2]===1},
+        tap(x,y){
+          if(y<82)return;
+          const i=column(x,3);
+          if(this.parts[i]===(i===1?2:1))this.parts[i]=0;
+          else if(this.parts[0]+this.parts[1]+this.parts[2]===2)this.parts[i]=0;
+          else this.parts[i]++;
+        },
+        draw(c){
+          const left=2-this.parts[0]-this.parts[1]-this.parts[2];
+          card(c,13,12,530,57,paper);
+          label(c,'GLUE LEFT|چسب مونده',205,43,288,27);
+          for(const j of [0,1]){
+            const x=386+61*j;
+            rect(c,x-20,30,40,30,left>j?sun:pale,ink,3);
+            rect(c,x-23,23,46,10,left>j?scarlet:teal,ink,2);
+          }
+          ids.forEach((id,i)=>{
+            const x=center(i,3);
+            card(c,x-79,82,158,179,paper);
+            portrait(c,id,x,133,79);
+            artWords(c,who(id),x,194,26,140);
+            for(let j=0;j<(i===1?2:1);j++){
+              const a=x+(i===1?j*65-32:0);
+              rect(c,a-27,216,54,35,j<this.parts[i]?sun:pale,ink,2);
+              mark(c,j<this.parts[i]?'−':'+',a,234,31);
+            }
+          });
+        }};
+    },
+    ivy(){
+      const start=t,slides=shuffle(['boss','director','ivy']);
+      return {index:0,slides,action:'Play laugh track|پخش خنده',
+        ready(){return true},
+        remaining(){return 1.55-(t-start)%1.55},
+        current(){return slides[reduce?this.index:Math.floor((t-start)/1.55)%3]},
+        valid(){return this.current()==='ivy'},
+        tap(){if(reduce)this.index=(this.index+1)%3},
+        draw(c){
+          const id=this.current();
+          rect(c,5,6,550,270,ink);
+          for(let i=0;i<17;i++)for(const y of [11,256])rect(c,12+i*32,y,21,15,paper);
+          card(c,27,35,506,205,paper);
+          portrait(c,id,140,136,164,true);
+          if(id==='ivy'){
+            oval(c,373,115,58,58,sun,ink,4);
+            c.save();c.translate(373,115);c.rotate(-.35);oval(c,0,0,92,27,null,scarlet,6);c.restore();
+            for(const x of [357,389])oval(c,x,95,5,11,ink);
+            c.beginPath();c.arc(373,119,31,.06*PI,.94*PI);fill(c,paper,ink,3);
+          }else{
+            burst(c,373,113,69,14,scarlet,ink,3);
+            mark(c,id==='boss'?'$':'#1',373,116,55,cream);
+          }
+          label(c,id==='ivy'?'NEW LOGO|لوگوی جدید':id==='boss'?'PROFIT|سود سالانه':'OUR DIRECTOR|مدیر ما',374,207,251,27);
+          if(reduce)label(c,'Tap for next slide|اسلاید بعدی با لمس',136,223,199,18);
+          else rect(c,27,245,506*(1-(t-start)%1.55/1.55),5,sun);
+        }};
+    },
+    gus(){
+      return {tears:0,action:'Face the director|برو جلوی مدیر',
+        ready(){return true},valid(){return this.tears===1},
+        tap(x,y){if(x<182)this.tears=Math.min(6,this.tears+3);else if(x>378)this.tears=Math.max(0,this.tears-2)},
+        draw(c){
+          for(const i of [0,1]){
+            const x=90+i*380;
+            card(c,x-75,21,150,230,paper);
+            if(i){
+              poly(c,[421,78,488,42,531,134,486,156,449,129],sky,ink,4);
+              line(c,[452,127,489,107,478,60],cream,5);
+            }else{
+              oval(c,x,112,47,43,'#bd725e',ink,4);
+              for(let j=-1;j<=1;j++)line(c,[x,81,x+j*23,114,x,153],cream,3);
+              line(c,[x,74,x-13,47,x,43,x,74,x+23,54],teal,8);
+            }
+            label(c,i?'Hanky|دستمال':'Onion|پیاز',x,184,121,23);
+            mark(c,i?'−2':'+3',x,222,34);
+          }
+          portrait(c,'you',280,112,171,!this.tears);
+          c.save();c.beginPath();c.arc(280,112,85,0,2*PI);c.clip();
+          for(let i=0;i<this.tears;i++){
+            const x=280+(i%2?25:-25),y=111+((reduce?11:t*42)+Math.floor(i/2)*24)%72;
+            poly(c,[x,y-14,x+8,y,x-8,y],sky,ink,2);
+            oval(c,x,y,8,8,sky,ink,2);oval(c,x-2,y-2,2,3,paper);
+          }
+          c.restore();
+          rect(c,177,213,206,42,ink);
+          for(let i=0;i<6;i++){
+            const x=197+i*33,y=236;
+            if(i<this.tears){
+              poly(c,[x,y-17,x+11,y,x-11,y],sky);
+              oval(c,x,y,11,11,sky);oval(c,x-3,y-1,3,4,paper);
+            }else oval(c,x,y,7,7,teal);
+          }
+        }};
+    },
+    ed(){
+      const channels=shuffle(['Weather|هواشناسی','Static|خش‌خش','Sports|ورزش']);
+      channels.unshift('Music|موسیقی');
+      return {station:0,channels,loud:false,action:'Start demo|شروع نمایش',
+        ready(){return true},valid(){return this.loud&&channels[this.station].startsWith('Static')},
+        tap(x,y){
+          if(y<135)return;
+          if(x<280)this.station=(this.station+1)%4;
+          else this.loud=!this.loud;
+          if(this.loud){
+            if(channels[this.station].startsWith('Static'))officeFx('tape');
+            else if(this.station===0){note(392);note(493,.1);note(587,.2)}
+            else note(174,0,.17,.13,'triangle',249);
+          }
+        },
+        draw(c){
+          card(c,16,14,525,251,brick);
+          rect(c,35,30,487,96,paper,ink,3);
+          for(let i=0;i<4;i++)rect(c,46+i*119,40,111,23,i===this.station?scarlet:pale,ink,2);
+          label(c,channels[this.station],280,96,353,32);
+          for(const i of [0,1]){
+            const x=106+343*i,a=i?(this.loud?.96:-.96):(this.station-1.5)*.72;
+            oval(c,x,186,46,46,ink);
+            oval(c,x,183,40,40,sun,paper,3);
+            line(c,[x,183,x+34*Math.sin(a),183-34*Math.cos(a)],ink,7);
+            label(c,i?(this.loud?'LIVE|وصل':'MUTE|قطع'):'TUNE|موج',x,246,151,22,paper);
+          }
+          rect(c,177,141,201,104,ink,cream,2);
+          for(let j=0;j<19;j++){
+            const x=188+j*10,y=193,h=this.loud?8+31*Math.abs(Math.cos(j*1.8+(reduce?0:t*12))):2;
+            line(c,[x,y-h,x,y+h],sky,5);
+          }
+        }};
+    }
+  };
+  return {schemeSpot,schemeClaim,schemeLine,schemeVerdict,schemeInterview,openScheme,schemeArt,schemeTap};
+})();
+
+// A witness can interrupt an actual puzzle. Time in that puzzle stands still until
+// the player drops the lead or lets the witness file a signed statement.
+let watchLog={},reports=[],lookout=null;
+const watchQuips={
+  ben:['He asked you to proofread it. Which half did you lose?','بِن گفت غلط‌گیری کن. نصف حرفاش غلط بود؟'],
+  rose:['So the phone works when YOU have a complaint.','جالبه. واسه شکایت تو تلفنا خوب کار می‌کنن.'],
+  maya:['Is that the boss’s signature on your sleeve?','امضای رئیس رو آستینت چی کار می‌کنه؟'],
+  frank:['Since when does Frank set his own quota?','عجیبه. بهترین مشتری فرانک اسمشو یادش رفته.'],
+  june:['I drove June to work. Want to compare watches?','جون با من اومد. می‌خوای ساعتمونو چک کنیم؟'],
+  ruth:['Ruth won in nine moves. You’ve got one left.','روث با نُه حرکت بُرد. تو یه حرکت دیگه فرصت داری.'],
+  omar:['Did my invitation get the same treatment?','با دعوت‌نامهٔ منم همین کارو کردی؟'],
+  vera:['Vera sent those reports. Want me to read the dates out loud?','ورا گزارشا رو فرستاده. تاریخاشو بلند بخونم؟'],
+  ivy:['Ivy drew that at my desk. I still have the pencil.','آیوی اینو پشت میز من کشید. مدادشم هنوز پیشمه.'],
+  gus:['He gets one break. Are you timing his blinks too?','گاس یه استراحت داره. پلک زدناشم می‌شمری؟'],
+  ed:['Ed rehearsed with me. I don’t remember your part.','اِد با من تمرین کرد. این تیکه‌ش یادم نمیاد.'],
+  hank:['Hank just fixed that. Want me to call him over?','هنک همین الان درستش کرد. صداش کنم بیاد؟']
+};
+const otherQuips={
+  ben:['I thought this meeting was about the coffee machine.','مگه جلسه واسه قهوه‌ساز نبود؟'],
+  frank:['Old friends? You called him “Dear Customer” yesterday.','رفیق قدیمی؟ دیروز بهش می‌گفتی «مشتری گرامی».'],
+  rose:['He said two o’clock was fine. For a nap.','گفت ساعت دو خوبه. واسه چرت زدن.'],
+  maya:['That’s my pay stub. Put the mug down.','اون فیش حقوق منه. لیوانو بذار سر جاش.'],
+  june:['June’s been up these stairs six times today.','جون امروز شیش بار این پله‌ها رو بالا پایین رفته.'],
+  ruth:['The happy couple. Where did you get the candle?','به‌به، عروس و داماد! شمع رو از کجا آوردی؟'],
+  omar:['I’ll take reception. Now what’s your plan?','من جاش وایمیسم پذیرش. حالا چی کار می‌کنی؟'],
+  vera:['So that’s what “between us” means.','پس منظورت از «بین خودمون بمونه» این بود.'],
+  ivy:['I hear laughing. Funny, everyone’s mouth is shut.','صدای خنده میاد. جالبه، دهن همه بسته‌ست.'],
+  gus:['I can smell the onion from here.','بوی پیازت تا اینجا میاد.'],
+  ed:['Ed’s radio was fine before your solo.','قبل از هنرنمایی تو رادیو سالم بود.'],
+  hank:['Two pots of glue? Expecting to fall apart?','دو قوطی چسب؟ مگه داری از هم می‌پاشی؟']
+};
+function watchEye(c,x,y){
+  c.save();c.translate(x,y);
+  oval(c,0,0,14,11,scarlet,cream,1.5);
+  c.beginPath();c.moveTo(-11,0);c.quadraticCurveTo(0,-13,11,0);c.quadraticCurveTo(0,13,-11,0);
+  fill(c,cream);oval(c,0,0,5,5,ink);oval(c,-1,-2,1.6,1.6,cream);c.restore();
+}
+function markWatch(){
+  const id=person.id,prior=watchLog[id];
+  if(prior&&!prior.pending||leads.length<2)return;
+  // Different runs put different places under observation. Old friends can no
+  // longer interrupt once fired. HR keeps their earlier signed statements.
+  const kind=prior?.pending||(id==='maya'||id==='omar'||order.indexOf(id)%2?'main':'scheme');
+  const lead=leads.find(p=>p.kind===kind);
+  if(lead)lead.eyes=watchFriend(id,lead);
+}
+function armWatch(lead){
+  if(!lead.eyes)return;
+  const sudden=lead.puzzle==='erase'||lead.puzzle==='shred'||
+    (lead.kind==='scheme'&&order.indexOf(person.id)%4===2);
+  const seconds=reduce?14:Math.max(5,9-chapter*.5);
+  lookout={lead,sudden,caught:false,started:false,time:seconds,max:seconds};
+  $('look').hidden=false;
+  $('lookMsg').textContent=who(lead.eyes)+(sudden?
+    en(' is at the door!',' پشت دره!'):en(' is on the way. Move fast!',' داره میاد. بجنب!'));
+  $('lookBar').style.transform='scaleX(1)';
+  if(watchLog[person.id]?.pending)catchInAct();
+}
+function endWatch(){
+  if(!lookout)return;
+  lookout=null;$('look').hidden=true;$('ambush').hidden=true;$('panel').inert=false;
+}
+function startRisk(){if(lookout)lookout.started=true}
+$('art').addEventListener('pointerdown',startRisk);
+$('wordButtons').addEventListener('click',startRisk);
+$('actions').addEventListener('click',startRisk,true);
+function updateWatch(dt){
+  const w=lookout;
+  if(w.caught){
+    if(!reduce)w.response-=dt;
+    $('panicTime').style.transform='scaleX('+lim(w.response/7,0,1)+')';
+    drawWitness(w);
+    if(!reduce&&w.response<=0)acceptReport();
+    return;
+  }
+  if(!w.started)return;
+  w.time-=dt;
+  $('lookBar').style.transform='scaleX('+lim(w.time/w.max,0,1)+')';
+  if(w.time<=0&&!grab)catchInAct();
+}
+function catchInAct(){
+  const w=lookout;
+  if(!w||w.caught)return;
+  w.response=7;w.caught=true;w.lastFocus=document.activeElement;
+  // A touch release on the puzzle can synthesize a click on the newly visible
+  // dialog below it. Only a NEW button press may resolve this interruption.
+  w.pressed=null;
+  watchLog[person.id]={pending:w.lead.kind};save();
+  const name=who(w.lead.eyes),next=reports.length%2;
+  $('panel').inert=true;$('ambush').hidden=false;
+  $('caughtBy').textContent=en(name+' walks in!',name+' رسید!');
+  const quip=tr((w.lead.kind==='scheme'?otherQuips:watchQuips)[person.id]);
+  $('caughtQuip').textContent=en('“'+quip+'”','«'+quip+'»');
+  $('caughtRisk').textContent=next?
+    (warnings===2?en('A second report will get you FIRED.','با گزارش دوم خودت اخراج می‌شی!'):
+    en('HR has one report. A second means a warning.','یه گزارش تو پرونده‌ته. با دومی اخطار می‌گیری.')):
+    en('Two reports mean a warning.','دو تا گزارش یعنی یه اخطار.');
+  $('panicClock').hidden=reduce;
+  $('panicTime').style.transform='scaleX(1)';
+  $('ditch').textContent=en('Back off. Lose this lead.','این نقشه رو بی‌خیال شو');
+  $('risk').textContent=en('Keep going. Let them report me.','ادامه بده، بذار گزارش بده');
+  $('panicCaption').textContent=reduce?'':en('Decide before time runs out or they’ll report you.','وقت تموم شه، گزارشت رو می‌ده.');
+  drawWitness(w);officeFx('knock');
+  $('ditch').focus?.({preventScroll:true});
+}
+function drawWitness(w){
+  const c=$('witness').getContext('2d');
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,520,165);c.save();
+  c.beginPath();c.rect(0,0,520,165);c.clip();
+  rect(c,0,0,520,165,teal);rays(c,238,83,430,32,'#edaa35');
+  const swing=reduce?1:lim((7-w.response)*3.5,0,1);
+  c.translate(0,(1-swing)*130);
+  adBust(c,w.lead.eyes,17,0,231,t,-1,true);
+  rect(c,270,-8,270,192,'#8c482f',ink,5);
+  for(let j=0;j<6;j++)line(c,[279,j*33,520,j*33],'#642f2b',3);
+  rect(c,333,41,160,71,ink);rect(c,328,36,160,71,cream,ink,4);
+  artWords(c,en('PRIVATE','محرمانه'),408,73,en(32,29),141,scarlet);
+  oval(c,297,133,16,16,sun,ink,4);oval(c,292,128,4,4,cream);
+  burst(c,241,54,46,11,scarlet,ink,3);artWords(c,'!',241,56,53,50,cream);
+  c.restore();rect(c,2,2,516,161,null,ink,4);
+}
+function hideProof(){
+  if(!lookout?.caught)return;
+  const lead=lookout.lead;
+  watchLog[person.id]={drop:lead.kind};
+  officeFx('drawer');closeScene();planStops();updateBrief();save();
+}
+function acceptReport(){
+  if(!lookout?.caught)return;
+  const {lead,lastFocus}=lookout,id=lead.eyes;
+  watchLog[person.id]={seen:id};reports.push(id);
+  endWatch();delete lead.eyes;
+  const name=who(id);
+  if(reports.length%2){
+    officeFx('type');renderStatus();save();
+    sayNote(en(name+' reported you. One more report and you get a warning.',name+' گزارشت رو داد. یه گزارش دیگه بگیرن، اخطار می‌خوری.'));
+  }else{
+    const first=reports.at(-2);
+    const charge=first===id?en(name+' sent a second letter. HR stapled them to your file.',name+' برای بار دوم نامه نوشت. منابع انسانی جفتش رو منگنه کرد به پرونده‌ت.'):
+      en(who(first)+' and '+name+' both wrote to HR. They agree on one thing. You.',who(first)+' و '+name+' هر دو به منابع انسانی نامه زدن. روی یه چیز توافق دارن. تو.');
+    if(strike(charge))return;
+  }
+  lastFocus?.focus?.({preventScroll:true});
+}
+for(const [id,action] of [['ditch',hideProof],['risk',acceptReport]]){
+  const button=$(id);
+  button.onpointerdown=()=>{if(lookout?.caught)lookout.pressed=id};
+  button.onclick=e=>{
+    if(!lookout?.caught||e.detail&&lookout.pressed!==id)return;
+    clickSfx();action();
+  };
+}
+function showReports(){
+  if(!reports.length)return;
+  const names=[...new Set(reports.slice(reports.length%2?-1:-2))].map(who).join(en(', ','، '));
+  $('warningNote').hidden=false;
+  $('warningNote').textContent=en('Reports from '+names+'. '+(reports.length%2?'One more means a warning.':'HR has filed both.'),
+    'گزارش از '+names+'. '+(reports.length%2?'یه گزارش دیگه بیاد اخطار می‌گیری.':'هر دو رفت توی پرونده‌ت.'));
 }
 
 const world=$('office'),ctx=world.getContext('2d'),party=$('party'),pc=party.getContext('2d');
@@ -6447,6 +7489,7 @@ function drawGoal(){
   const p=localLead(),act=$('act'),bottom=$('brief').offsetTop;
   if(p!==visibleLead){
     visibleLead=p;
+    act.classList.toggle('watched',!!p?.eyes);
     if(p)act.textContent=p.key==='work'?en('Clock in','شروع شیفت'):p.key==='target'?en('Talk to ','حرف بزن با ')+station(p):station(p);
   }
   act.hidden=!p;
@@ -6462,6 +7505,17 @@ function drawGoal(){
   for(const q of leads){
     if(q===p)continue;
     const pt=pos(q),onPin=pinned===q.key,explore=q.number&&!onPin;
+    if(onPin){
+      // Point at the first reachable turn, including where the next dot is hidden by a desk.
+      const turn=pinRoute(q)[0];
+      if(turn){
+        const a=pos(actor),b=pos(turn),angle=Math.atan2(b.y-a.y,b.x-a.x);
+        const offset=reduce?34:34+2*Math.sin(t*4);
+        ctx.save();ctx.translate(a.x+Math.cos(angle)*offset,a.y+Math.sin(angle)*offset);ctx.rotate(angle);
+        poly(ctx,[-8,-10,11,0,-8,10,-4,0],cream,ink,4);
+        poly(ctx,[-7,-9,10,0,-7,9,-3,0],scarlet,cream,2);ctx.restore();
+      }
+    }
     const x=pt.x,y=pt.y-43;
     const minY=Math.min(H*.32,W<=680?133:155);
     let ax=lim(x,30,W-30),ay=lim(y,minY,bottom-39);
@@ -6481,14 +7535,34 @@ function drawGoal(){
     if(explore)oval(c,0,0,19,19,col,ink,3);
     else burst(c,0,0,24,12,col,ink,3);
     artWords(c,q.visited?'✓':explore?'?':'!',0,2,27,32,explore||q.visited?ink:cream);
+    if(q.eyes)watchEye(c,-17,-15);
     if(q.number){
       oval(c,16,-15,10,10,ink,cream,1.4);artWords(c,num(q.number),16,-14,14,16,cream);
     }
     c.restore();
   }
 }
+function drawTrail(c){
+  const lead=leads.find(p=>p.key===pinned);
+  if(!lead||range(actor,lead)<=lead.reach)return;
+  let prev=actor;
+  for(const pt of pinRoute(lead)){
+    const [x,y]=iso(prev.u,prev.v),[ex,ey]=iso(pt.u,pt.v);
+    const n=Math.ceil(Math.hypot(ex-x,ey-y)/35);
+    for(let i=1;i<=n;i++){
+      const a=x+(ex-x)*i/n,b=y+(ey-y)*i/n;
+      if(Math.hypot(a-x,b-y)<9)continue;
+      if(i===n&&pt!==lead){
+        c.save();c.translate(a,b);c.rotate(Math.atan2(ey-y,ex-x));
+        poly(c,[-10,-9,10,0,-10,9,-6,0],scarlet,cream,3);c.restore();
+      }else oval(c,a,b,6,5,scarlet,cream,2.5);
+    }
+    prev=pt;
+  }
+}
 function draw(){
   const c=ctx;
+  c.setTransform(ratio,0,0,ratio,0,0);
   rect(c,0,0,W,H,'#f6e4bc');
   c.save();
   for(const m of [0,1]){
@@ -6502,6 +7576,7 @@ function draw(){
   c.translate(camX,camY);c.scale(zoom,zoom);
   c.lineJoin='round';c.lineCap='round';
   drawOfficeBase(c);
+  if(step<3&&pinned)drawTrail(c);
   if(step<3)for(const goal of leads){
     const [x,y]=iso(goal.u,goal.v),r=goal.reach*.90+(reduce?0:3*Math.sin(t*4));
     oval(c,x,y,r,r*.42,'#fff4bc99',ink,9);
@@ -6569,7 +7644,7 @@ world.onpointermove=e=>{
   if(!pointer||!e.isPrimary){
     if(!touch()){
       const what=hit(e.clientX,e.clientY);
-      world.style.cursor=what&&(what!=='job'||inReach())?'pointer':'grab';
+      world.style.cursor=what?'pointer':'grab';
     }
     return;
   }
@@ -6582,7 +7657,7 @@ world.onpointerup=e=>{
   const what=hit(x,y);
   if(what==='job')doJob();
   else if(what)gossip(what);
-  else if(!inReach())moveHintUntil=t+2.4;
+  else if(!localLead())moveHintUntil=t+2.4;
 };
 world.onpointercancel=world.onlostpointercapture=()=>{pointer=null};
 $('act').onclick=doJob;
@@ -6600,6 +7675,10 @@ const keyMap={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',ArrowLeft:'left',Ar
 window.onkeydown=e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!ready||locked)return;
   const key=e.code;
+  if(lookout?.caught){
+    if(key==='Escape'){e.preventDefault();hideProof()}
+    return;
+  }
   if(!keyMap[key]&&!['KeyE','Enter','Space','Escape'].includes(key))return;
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&['Space','Enter'].includes(key))return;
   e.preventDefault();audio();if(e.repeat)return;
@@ -6621,7 +7700,10 @@ window.onresize=resize;
 function tick(now){
   const dt=lim((now-previous)/1000,0,.065);previous=now;
   officeScore.sync();
-  if(!document.hidden)t+=dt;
+  if(!document.hidden){
+    if(!lookout?.caught)t+=dt;
+    if(lookout)updateWatch(dt);
+  }
   if(home){
     if(!scene&&(!reduce||lastTitle<0)&&(t-lastTitle>.038||lastTitle<0)){
       drawTitle(ctx,W,H,reduce?1:t,$('logo'));lastTitle=t;
@@ -6632,7 +7714,7 @@ function tick(now){
     else runFinale(dt);
     follow(1-Math.exp(-10*dt));draw();
   }
-  if(scene)renderPanel();
+  if(scene&&!lookout?.caught)renderPanel();
   if(stars.length)confetti(dt);
   requestAnimationFrame(tick);
 }
