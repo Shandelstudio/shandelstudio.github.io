@@ -34,6 +34,10 @@ A corporate ladder with a filthy catch. Start at the bottom, catch what the boss
 
 P or Esc pauses on a keyboard. Progress saves in this browser on this device. Sound starts when you press Play.
 
-## Email Overload challenge
+## Challenge rooms
 
-Choose **Challenge** on the start screen to enter an endless email storm. Dodge the boss’s emails with three hearts as the speed and volume rise. Your survival time and personal best are saved separately from career progress on this browser.
+Choose **Challenge** and tap any door in the hallway. All three rooms are open from the start.
+
+- **Email Overload** gives you three hearts and an endless stream of emails. Dodge them as they speed up and try to beat your best time on this browser.
+- **Office Rivals** pits you against May and Max for 90 seconds. Catch more poop than both to keep your job. Tie either coworker and you get another round.
+- **Poopminton** gives you 90 seconds to land more hits than May. Drag to dodge and line up your shot, then tap **Shoot** or press **Space**. A tie starts another round against a tougher May.

@@ -3,8 +3,10 @@ import {clearSpriteMatte} from './texture.js';
 import {MANAGER_RIGS,managerPose,managerHand,managerReleasePoint} from './manager-animation.js';
 import {careerBulk} from './career.js';
 import {drawElevator,drawFailure,drawInboxFailure} from './cinematics.js';
+import {drawCompetition} from './competition-art.js';
 const DEFINITIONS={
  email:['assets/email.svg',0,0,64,48],
+ rival0:['assets/coworkers.png',223,23,420,962],rival1:['assets/coworkers.png',850,70,502,916],
  employee:['assets/sprites.png',141,60,358,645],boss:['assets/sprites.png',654,80,555,626],poop:['assets/sprites.png',122,783,432,410],gold:['assets/sprites.png',705,783,436,410],
  outfit0:['assets/career-outfits.png',165,13,325,604],outfit1:['assets/career-redrawn.png',140,14,281,486],outfit2:['assets/career-redrawn.png',601,15,325,486],outfit3:['assets/career-redrawn.png',1070,14,347,487],
  manager0:['assets/middle-managers.png',110,22,374,746],manager1:['assets/middle-managers.png',755,40,379,728],manager2:['assets/middle-managers.png',1288,66,660,702],
@@ -21,7 +23,7 @@ export class Renderer {
   for(const [name,d] of Object.entries(DEFINITIONS)){
    const layer=document.createElement('canvas');layer.width=d[3];layer.height=d[4];const c=layer.getContext('2d',{willReadFrequently:true});c.drawImage(this.images.get(d[0]),...d.slice(1),0,0,d[3],d[4]);
    // New atlas assets have clean native alpha; preserve their shaded fabric and metal.
-   if(!['assets/career-redrawn.png','assets/elevator.png','assets/email.svg'].includes(d[0])){const pixels=c.getImageData(0,0,layer.width,layer.height);clearSpriteMatte(pixels.data,layer.width,layer.height);c.putImageData(pixels,0,0);}
+   if(!['assets/career-redrawn.png','assets/elevator.png','assets/email.svg','assets/coworkers.png'].includes(d[0])){const pixels=c.getImageData(0,0,layer.width,layer.height);clearSpriteMatte(pixels.data,layer.width,layer.height);c.putImageData(pixels,0,0);}
    this.textures.set(name,layer);
   }
   this.managerRigs=MANAGER_RIGS.map((rig,i)=>{
@@ -160,7 +162,9 @@ export class Renderer {
   if(v>5.1&&!this.reduced){const age=v-5.1;for(let i=0;i<58;i++){c.fillStyle=['#f7da88','#ff947c','#e8e9dc','#c5ea7c'][i%4];const y=(age*(60+i%5*12)+i*37)%(this.viewHeight+90)-50;c.save();c.translate((i*83+Math.sin(age*2+i)*20)%W,y);c.rotate(age*(i%2?1:-1));c.fillRect(-2,-4,4,8);c.restore();}}
  }
  paint(dt,t){
-  const g=this.game,c=this.ctx,h=g.height;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,W,this.viewHeight);c.fillStyle='#101829';c.fillRect(0,0,W,this.viewHeight);if(!this.ready)return;if(g.state==='victory'){this.finale(dt,t);return;}if(g.state==='promoted'){drawElevator(this,dt,t);return;}if(g.state==='gameover'){if(g.mode==='challenge')drawInboxFailure(this,dt,t);else drawFailure(this,dt,t);return;}
+  const g=this.game,c=this.ctx,h=g.height;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,W,this.viewHeight);c.fillStyle='#101829';c.fillRect(0,0,W,this.viewHeight);if(!this.ready)return;
+  if(g.competition){drawCompetition(this,dt,t);return;}
+  if(g.state==='victory'){this.finale(dt,t);return;}if(g.state==='promoted'){drawElevator(this,dt,t);return;}if(g.state==='gameover'){if(g.mode==='challenge')drawInboxFailure(this,dt,t);else drawFailure(this,dt,t);return;}
   this.office(dt,t);this.floorMess();this.reviewZones(t);this.boss(t);
   for(const d of g.drops){if(d.type==='email')this.email({...d,rotation:d.rotation+Math.sin(t*4+d.phase)*.13});else if(d.type==='money')this.money(d);else this.sprite(d.type,d.x,d.y,32,30,d.rotation);}
   for(const shot of g.shots)this.sprite('poop',shot.x,shot.y,42,39,shot.t*9);

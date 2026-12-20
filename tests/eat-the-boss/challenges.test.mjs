@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../../static/play/eat-the-boss/engine.js';
-import {emailDifficulty,emailHitsPlayer,formatDuration,normalizeChallengeRecords} from '../../static/play/eat-the-boss/challenges.js';
+import {emailDifficulty,hitsEmployee,formatDuration,normalizeChallengeRecords} from '../../static/play/eat-the-boss/challenges.js';
 const tick=(g,seconds,input={})=>{for(let n=0;n<Math.round(seconds/.02);n++)g.update(.02,input);};
 const begin=()=>{const g=new Game(()=>.5);g.startChallenge();return g;};
 
@@ -25,7 +25,7 @@ test('pause and resize preserve survival time and email flight time',()=>{
  g.state='playing';tick(g,.02);assert.ok(g.elapsed>23.4);
 });
 test('fast and diagonal emails hit the body without tunneling; near misses stay safe',()=>{
- assert.equal(emailHitsPlayer(0,500,0,710,540,650),true);assert.equal(emailHitsPlayer(80,550,-80,600,540,650),true);assert.equal(emailHitsPlayer(35,500,35,710,540,650),false);assert.equal(emailHitsPlayer(0,700,0,720,540,650),false);
+ assert.equal(hitsEmployee(0,500,0,710,540,650),true);assert.equal(hitsEmployee(80,550,-80,600,540,650),true);assert.equal(hitsEmployee(35,500,35,710,540,650),false);assert.equal(hitsEmployee(0,700,0,720,540,650),false);
  const g=begin();g.challengeReady=0;g.spawnClock=999;g.drops=[{type:'email',x:g.x,y:g.catchY-50,vx:0,vy:10000}];g.update(.02);assert.equal(g.lives,2);assert.equal(g.drops.length,0);
  // A burst grants a brief recovery window, rather than taking all hearts at once.
  g.drops=Array.from({length:3},()=>({type:'email',x:g.x,y:g.catchY-50,vx:0,vy:10000}));g.update(.02);assert.equal(g.lives,2);

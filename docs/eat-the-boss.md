@@ -31,4 +31,14 @@ Poop catches use brown particles and a matching mouth effect; gold catches use o
 
 The September 27 update replaces every file hazard (including held items and manager attacks) with the shared `assets/email.svg` envelope. The landing screen's Challenge button opens a separate challenge catalog. Its first entry, Email Overload, is an endless survival mode with three hearts, a three-second countdown, aimed email throws, progressively faster flight/cadence and two- or three-email volleys after 30/90 seconds. Pausing or hiding the tab stops the survival clock. On defeat, an email pile animation leads into survived/best times and Retry/Challenges navigation.
 
-Challenge records use the independent `eat-the-boss-challenges-v1` localStorage key, indexed by challenge ID, with seconds stored to millisecond precision. Results show minutes, seconds and tenths. Records are saved on defeat, pause, leaving the run and pagehide; no account or remote leaderboard is used. Career progress is not modified by challenge runs. `challenges.js` contains the catalog metadata, difficulty curve, time formatting, record normalization and swept email collision logic. Add future challenge entries and their matching selection cards and game rules without reusing career saves.
+Challenge records use the independent `eat-the-boss-challenges-v1` localStorage key, indexed by challenge ID, with seconds stored to millisecond precision. Results show minutes, seconds and tenths. Records are saved on defeat, pause, leaving the run and pagehide; no account or remote leaderboard is used. Career progress is not modified by challenge runs. `challenges.js` contains the catalog metadata, difficulty curve, time formatting, record normalization and swept email collision logic.
+
+## Challenge hallway
+
+The Challenge button opens a hallway with three independently selectable doors. Each room has a short rules dialog. Players can pause or finish a run and select Challenges to return to the hallway. The rooms leave the saved career intact.
+
+- Email Overload keeps its survival record on this browser.
+- Office Rivals is a 90-second race against May and Max. The closest eligible employee gets each catch. A tie with either bot starts a fresh round, even when the other bot is ahead. Otherwise only a clear first place wins.
+- Poopminton is a 90-second duel against May. Move horizontally and tap Shoot or press Space. One touch can keep dragging while a second touch fires. Most hits wins. Each tie starts a fresh round with a quicker, more accurate opponent.
+
+The two timed rooms show the previous scores on a tie, reset scores and projectiles, and start a full new clock after the countdown. Scores apply only to the current round. `competition.js` handles the two simulations. `competition-art.js` draws the players and match effects. `challenge-ui.js` and `hall.css` handle the doors, rules, controls, timers and results. Run `node --test tests/eat-the-boss/*.test.mjs` from the repository root.
