@@ -17,6 +17,7 @@ export class GameAudio {
  }}
  effect(type){if(!this.ctx||this.ctx.state!=='running'||this.muted)return;const t=this.ctx.currentTime;
   if(type==='challengeTick'){this.tone(660,t,.09,.06,'sine');return;}
+  if(type==='roundTie'){[523,392,523].forEach((note,i)=>this.tone(note,t+i*.15,.19,.07,'triangle'));return;}
   if(type==='challengeGo'){this.tone(880,t,.16,.07,'sine');this.tone(1320,t+.08,.18,.04,'sine');return;}
   if(type==='splat'){this.tone(105,t,.16,.07,'sine',false,31);this.hiss(t,.17,.055,430);return;}
   if(type==='elevatorClose'){this.hiss(t,.42,.035,950);this.tone(68,t,.5,.04,'triangle',false,88);return;}

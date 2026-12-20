@@ -1,6 +1,7 @@
 import {MANAGER_TIMING,managerReleasePoint} from './manager-animation.js';
 import {PROMOTION_DURATION,FAILURE_DURATION,careerBulk} from './career.js';
-import {CHALLENGES,CHALLENGE_FAILURE_DURATION,updateEmailChallenge} from './challenges.js';
+import {CHALLENGES,CHALLENGE_FAILURE_DURATION,updateCountdown,updateEmailChallenge} from './challenges.js';
+import {startRound,shoot,updateCompetition,resizeShots} from './competition.js';
 export const W=540,H=660,CATCH_Y=564;
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const titles=['Unpaid Intern','Paid Intern','Office Assistant','Junior Associate','Associate','Senior Associate','Team Lead','Assistant Manager','Manager','Senior Manager','Department Head','Associate Director','Director','Senior Director','Vice President','Senior Vice President','Executive VP','Chief of Staff','Chief Operating Officer','Chief Executive Officer'];
@@ -23,14 +24,15 @@ export const REVIEWS={
 export const LEVELS=titles.map((title,i)=>({title,memo:memos[i],office:OFFICES.findIndex(o=>i>=o.first&&i<=o.last),outfit:Math.min(3,Math.floor(i/5)),review:REVIEWS[i]||null,quota:REVIEWS[i]?.charge??10+Math.floor(i*.72),streak:i>=10?4:i>=3?3:1,speed:225+i*10,interval:Math.max(.44,.86-i*.021),hazard:Math.min(.34,.13+i*.011),wind:i>=3?(i%2?1:-1)*(28+i*2):0,gold:.055,deadline:i===19?180:REVIEWS[i]?110:30-Math.floor(i*.28),twist:REVIEWS[i]?.intro??(i===0?'CATCH THE QUOTA BEFORE TIME RUNS OUT.':i===3?'KEEP A STREAK. BEAT THE DEADLINE.':`FLOOR ${String(i+1).padStart(2,'0')} · ${title.toUpperCase()}`)}));
 export function normalizeSave(raw){if(!raw||typeof raw!=='object')return {level:0,score:0,best:0,won:false};const integer=(n,max)=>Number.isFinite(n)?clamp(Math.floor(n),0,max):0;return {level:integer(raw.level,19),score:integer(raw.score,99999999),best:integer(raw.best,99999999),won:raw.won===true};}
 export class Game {
+ competition=null;
  constructor(random=Math.random){this.random=random;this.height=H;this.state='ready';this.level=0;this.score=0;this.lives=3;this.quota=0;this.combo=0;this.x=W/2;this.bossX=W/2;this.time=0;this.drops=[];this.particles=[];this.events=[];this.shots=[];this.hitCount=0;this.invincible=0;this.gulp=0;this.release=0;this.windup=0;this.victoryTime=0;this.review=null;this.zones=[];this.timeLeft=42;this.managerX=W/2;this.messes=[];this.missedCount=0;this.failureTime=0;this.promotionTime=0;this.promotionDuration=PROMOTION_DURATION;}
  get throwerX(){return this.review&&this.level!==19?this.managerX:this.bossX;}
- get playerMargin(){return 30+careerBulk(this.level)*5;}
+ get playerMargin(){return this.competition?40:30+careerBulk(this.level)*5;}
  get catchY(){return this.height-96;}
  get flightScale(){return (this.catchY-104)/(CATCH_Y-104);}
- resize(height){const next=clamp(Math.round(height),420,1500),ratio=(next-200)/(this.height-200);for(const d of this.drops){d.y=104+(d.y-104)*ratio;d.vy*=ratio;}for(const s of this.shots)s.y=68+(s.y-68)*ratio;for(const p of this.particles)p.y=104+(p.y-104)*ratio;this.height=next;}
+ resize(height){const next=clamp(Math.round(height),420,1500),ratio=(next-200)/(this.height-200);for(const d of this.drops){d.y=104+(d.y-104)*ratio;d.vy*=ratio;}if(this.competition)resizeShots(this,next);else for(const s of this.shots)s.y=68+(s.y-68)*ratio;for(const p of this.particles)p.y=104+(p.y-104)*ratio;this.height=next;}
  start(level=0,score=0,lives=3){
-  this.mode='career';this.challengeId=null;this.elapsed=0;this.challengeReady=0;this.dodged=0;
+  this.mode='career';this.challengeId=null;this.competition=null;this.elapsed=0;this.challengeReady=0;this.dodged=0;
   this.level=clamp(level,0,19);this.score=score;this.startScore=score;this.lives=lives;this.quota=0;this.combo=0;this.x=W/2;this.bossX=W/2;this.bossWalk=0;this.walk=0;this.time=0;this.drops=[];this.particles=[];this.shots=[];this.hitCount=0;this.invincible=0;this.gulp=0;this.release=0;this.windup=0;this.pendingDrop=null;this.spawnClock=.85;this.spawnCount=0;this.recoil=0;this.state='playing';this.events=[];this.victoryTime=0;this.zones=[];this.managerX=W/2;this.timeLeft=LEVELS[this.level].deadline;
   this.messes=[];this.missedCount=0;this.failureTime=0;this.failureReason='';this.fired=false;this.promotionTime=0;this.promotionDuration=PROMOTION_DURATION;this.arrived=false;
   this.review=LEVELS[this.level].review?{...LEVELS[this.level].review,phase:'intro',timer:7,introTotal:7,warningTime:1.5,rage:false,chained:false,cycle:0,patternNow:'audit',defeatTime:0}:null;
@@ -39,8 +41,11 @@ export class Game {
  event(type,text='',extra={}){this.events.push({type,text,...extra});}
  startChallenge(id='email-overload'){
   const challenge=CHALLENGES.find(c=>c.id===id);if(!challenge)throw new RangeError('Unknown challenge');
-  this.start(6,0,challenge.lives);this.mode='challenge';this.challengeId=id;this.challengeReady=3;this.timeLeft=0;this.spawnClock=.15;this.events=[];this.event('challengeStart');
+  this.start(challenge.level,0,challenge.lives);this.mode='challenge';this.challengeId=id;this.challengeReady=3;this.timeLeft=0;this.spawnClock=.15;this.events=[];
+  if(id!=='email-overload')startRound(this,W);
+  this.event('challengeStart');
  }
+ shoot(){return shoot(this,W);}
  burst(x,y,color,count=10){for(let i=0;i<count;i++){const a=this.random()*Math.PI*2,speed=35+this.random()*125;this.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,color,life:.5+this.random()*.35});}}
  spawn(){
   if(this.pendingDrop)return;const c=LEVELS[this.level],r=this.random(),hazard=this.review?.phase==='open'?c.hazard*(this.review.rage?.94:.7):c.hazard,money=this.level>=2?.022:0;
@@ -102,7 +107,12 @@ export class Game {
   if(this.state==='victory'){const before=this.victoryTime;this.victoryTime+=dt;if(before<5.1&&this.victoryTime>=5.1)this.event('crowned','CHIEF EXECUTIVE OFFICER');this.updateParticles(dt);return;}if(this.state!=='playing')return;
   this.time+=dt;this.invincible=Math.max(0,this.invincible-dt);this.gulp=Math.max(0,this.gulp-dt);this.release=Math.max(0,this.release-dt);this.recoil=Math.max(0,(this.recoil||0)-dt);
   const oldX=this.x;if(input.targetX!==null&&Number.isFinite(input.targetX))this.x+=clamp(input.targetX-this.x,-670*dt,670*dt);if(input.direction)this.x+=input.direction*485*dt;this.x=clamp(this.x,this.playerMargin,W-this.playerMargin);this.walk=this.x-oldX;
-  if(this.mode==='challenge'){updateEmailChallenge(this,dt,oldX,W);this.updateParticles(dt);return;}
+  if(this.mode==='challenge'){
+   if(this.challengeReady>0)updateCountdown(this,dt);
+   else if(this.competition)updateCompetition(this,dt,oldX,W);
+   else updateEmailChallenge(this,dt,oldX,W);
+   this.updateParticles(dt);return;
+  }
   if(['intro','defeated'].includes(this.review?.phase)){this.updateReview(dt);this.updateParticles(dt);return;}
   this.timeLeft=Math.max(0,this.timeLeft-dt);if(this.timeLeft<=0){this.fail('deadline');return;}
   this.updateReview(dt);if(this.state!=='playing')return;
