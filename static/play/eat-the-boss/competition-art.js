@@ -1,4 +1,5 @@
 import {W} from './engine.js';
+import {CATCH_DURATION} from './competition.js';
 
 const players=[
  {key:'outfit1',name:'YOU',color:'#d2f86a',height:111,split:.69},
@@ -98,7 +99,28 @@ function throwArm(r,index,actor,w,h){
  c.restore();
 }
 
-function drawPlayer(r,index,actor,cx,cy,t,duel,winner){
+// Bake a two-tone contour once. The moving legs use the same outlined sprite.
+function outlinePlayer(source){
+ const layer=document.createElement('canvas'),pad=24;
+ layer.width=source.width+pad*2;layer.height=source.height+pad*2;
+ const c=layer.getContext('2d');
+ for(const [radius,color] of [[21,'#0d1721'],[14,players[0].color]]){
+  const mask=document.createElement('canvas');
+  mask.width=layer.width;mask.height=layer.height;
+  const ink=mask.getContext('2d');
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8;
+   ink.drawImage(source,pad+Math.round(Math.cos(a)*radius),pad+Math.round(Math.sin(a)*radius));
+  }
+  ink.globalCompositeOperation='source-in';ink.fillStyle=color;
+  ink.fillRect(0,0,mask.width,mask.height);c.drawImage(mask,0,0);
+ }
+ c.drawImage(source,pad,pad);
+ return layer;
+}
+
+function drawPlayer(r,person,t,duel,winner){
+ const {index,actor,x:cx,y:cy,jump=0,dim=0}=person;
  const c=r.ctx,player=players[index],end=r.game.competition.outcome;
  const human=index===0,walk=human?r.game.walk:actor.walk,gulp=human?r.game.gulp:actor.gulp;
  const moving=!r.reduced&&!end&&Math.abs(walk)>.1;
@@ -106,21 +128,30 @@ function drawPlayer(r,index,actor,cx,cy,t,duel,winner){
  const progress=end?unit(r.game.failureTime/1.15):0;
  const hit=end?0:actor.hitTime/.38;
  const lift=r.reduced?0:end?(winner?Math.abs(Math.sin(progress*2*Math.PI))*Math.min(22,cy-56):-ease(progress*2)*7):
-  Math.abs(stride)*3+Math.sin(t*3+index)*.7;
+  jump+Math.abs(stride)*3+Math.sin(t*3+index)*.7;
  const lean=r.reduced?0:end?(winner?0:.24*ease(progress*2)):
   Math.sign(walk)*.035+Math.sin(hit*17)*hit*.16+
   (index?1:-1)*Math.sin(actor.throwTime/.26*Math.PI)*.12;
- const h=player.height;
  const cheering=human&&end&&winner;
- const img=cheering?r.textures.get('employee'):duel&&!end?r.duelParts[index].body:r.textures.get(player.key);
+ const outlined=!duel&&human;
+ const source=r.textures.get(cheering?'employee':player.key);
+ let img=source;
+ if(outlined){
+  r.playerContours??=new Map();
+  if(!r.playerContours.has(source))r.playerContours.set(source,outlinePlayer(source));
+  img=r.playerContours.get(source);
+ }else if(duel&&!end)img=r.duelParts[index].body;
+ const h=player.height*(outlined?img.height/source.height:1);
  const w=img.width*h/img.height;
  c.save();
- ellipse(c,cx,cy+h/2-1,35,7,'#02061494');
- ellipse(c,cx,cy+h/2-1,32,5,player.color+'c0');
- ellipse(c,cx,cy+h/2-1,27,3,'#132033');
+ c.globalAlpha=1-dim;
+ const feet=cy+player.height/2-1;
+ ellipse(c,cx,feet,35,7,'#02061494');
+ ellipse(c,cx,feet,outlined?37:32,outlined?7:5,outlined?player.color:player.color+'c0');
+ ellipse(c,cx,feet,outlined?31:27,3,'#132033');
  c.translate(cx,cy-lift);c.rotate(lean);
  if(moving){
-  const split=player.split,hip=h*(split-.5),upper=img.height*split;
+  const hip=player.height*(player.split-.5),split=hip/h+.5,upper=img.height*split;
   for(const side of [-1,1]){
    c.save();c.translate(side*w*.25,hip-1);c.rotate(stride*side*.24);
    c.drawImage(img,side===1?img.width/2:0,upper,img.width/2,img.height-upper,-w*.25,0,w/2,h*(1-split)+1);
@@ -129,14 +160,56 @@ function drawPlayer(r,index,actor,cx,cy,t,duel,winner){
   c.drawImage(img,0,0,img.width,upper,-w/2,-h/2,w,h*split+1);
  }else c.drawImage(img,-w/2,-h/2,w,h);
  if(duel&&!end)throwArm(r,index,actor,w,h);
+ // Keep crumbs in the eater's layer. They must never spray over someone in front.
+ if(person.age!=null&&!r.reduced&&person.age<.38){
+  const seconds=person.age;
+  c.globalAlpha=1-ease(seconds/.38);
+  for(let i=0;i<8;i++){
+   const dx=(i%2?1:-1)*(68+(i*23)%57)*seconds;
+   const dy=seconds*(250*seconds-54-(i*41)%87);
+   c.fillStyle=i%3?'#995326':'#c58444';c.fillRect(dx-2,-27+dy,5,5);
+  }
+  c.globalAlpha=1;
+ }
  if(hit>0||(!end&&gulp>0)){
   const strength=hit||gulp/.23;
   c.globalAlpha=strength;
   ellipse(c,0,hit?-7:-26,hit?16:7,hit?13:5,'#854823');
-  if(hit){ellipse(c,-13,-16,5,6,'#9c6034');ellipse(c,9,6,4,6,'#9c6034');}
-  c.strokeStyle=hit?'#ffac74':player.color;c.lineWidth=3;
-  c.beginPath();c.arc(0,hit?-7:-26,12+(1-strength)*22,0,Math.PI*2);c.stroke();
+  if(!hit&&!r.reduced){
+   const size=24*ease(strength);
+   r.sprite('poop',0,-26-6*strength,size,size*.95);
+  }
+  if(hit){
+   ellipse(c,-13,-16,5,6,'#9c6034');ellipse(c,9,6,4,6,'#9c6034');
+   c.strokeStyle='#ffac74';c.lineWidth=3;
+   c.beginPath();c.arc(0,-7,12+(1-strength)*22,0,Math.PI*2);c.stroke();
+  }
  }
+ c.restore();
+}
+
+// The portrait stays visible even if the scorer is directly behind YOU.
+function catchBadge(r,person){
+ const c=r.ctx,{index,x,y,jump,age}=person,{name,key,color}=players[index];
+ const p=unit(age/CATCH_DURATION);
+ const pop=r.reduced?1:.84+.16*ease(p/.12)+.08*Math.sin(Math.PI*unit(p/.28));
+ const center=Math.max(76,Math.min(W-76,x)),tip=(x-center)/pop;
+ const bottom=Math.min(y-jump-68,r.game.height-150)-(r.reduced?0:10*ease(p/.7));
+ c.save();
+ c.globalAlpha=1-ease((p-.75)/.25);
+ c.translate(center,bottom);c.scale(pop,pop);
+ // Small speech balloon with a tail that still points at the scorer near a wall.
+ c.beginPath();c.moveTo(-59,-59);c.lineTo(59,-59);c.lineTo(65,-53);
+ c.lineTo(65,-17);c.lineTo(59,-11);c.lineTo(tip+10,-11);c.lineTo(tip,0);
+ c.lineTo(tip-10,-11);c.lineTo(-59,-11);c.lineTo(-65,-17);c.lineTo(-65,-53);c.closePath();
+ c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#09111d';c.stroke();
+ c.lineWidth=3;c.strokeStyle=color;c.stroke();c.fillStyle='#10182c';c.fill();
+ const img=r.textures.get(key);
+ const crop=img.height*.4;
+ c.drawImage(img,(img.width-crop)/2,0,crop,crop,-61,-55,40,40);
+ c.fillStyle=color;c.font='900 26px "Barlow Condensed",sans-serif';
+ c.textAlign='center';c.textBaseline='middle';c.fillText(name,3,-34,46);
+ r.sprite('poop',44,-36,32,30);
  c.restore();
 }
 
@@ -156,10 +229,11 @@ function drawNames(c,actors,base){
   c.strokeStyle=players[index].color;c.lineWidth=2;
   c.beginPath();c.moveTo(x,base-19);c.lineTo(center,y-11);c.stroke();
  }
- for(const {index,center,y,gulp} of labels){
-  const {name,color}=players[index],bright=!index||gulp>0;
+ for(const {index,center,y,gulp,age} of labels){
+  const {name,color}=players[index],bright=!index||age!=null;
   c.save();c.strokeStyle=color;c.lineWidth=2;
   c.translate(center,y);
+  if(labels.length===3&&index===0)c.scale(1.16,1.16);
   c.fillStyle=gulp>.14?'#fff':bright?color:'#111727';
   c.beginPath();c.moveTo(-26,-11);c.lineTo(26,-11);c.lineTo(26,7);c.lineTo(22,11);c.lineTo(-26,11);c.closePath();c.fill();c.stroke();
   c.textAlign='center';c.textBaseline='middle';c.font='800 18px "Barlow Condensed",sans-serif';
@@ -192,11 +266,20 @@ function celebrate(c,x,y,t){
 
 export function drawCompetition(r,dt,t){
  const g=r.game,m=g.competition,c=r.ctx,duel=g.challengeId==='poopminton',h=g.height;
+ const caught=!duel&&!m.outcome?m.lastCatch:null;
  const bots=m.bots.map((actor,i)=>{
   const overlap=ease((64-Math.abs(actor.x-g.x))/56);
-  return {actor,index:i+1,x:actor.x,gulp:actor.gulp,y:duel?66:h-72-overlap*14};
+  return {actor,index:i+1,x:actor.x,gulp:actor.gulp,y:duel?66:h-72-overlap*21,
+   dim:duel||m.outcome?0:overlap*.38};
  });
  const me={actor:m,index:0,x:g.x,y:h-65,gulp:g.gulp};
+ const scorer=caught&&(caught.actor?bots[caught.actor-1]:me);
+ if(scorer){
+  scorer.age=g.time-caught.time;
+  const hop=unit(scorer.age/.39);
+  scorer.jump=r.reduced?0:4*hop*(1-hop)*(caught.actor?28:17);
+  scorer.dim=0;
+ }
  const best=Math.max(...m.scores);
  r.office(dt,t);
  if(duel){
@@ -206,14 +289,18 @@ export function drawCompetition(r,dt,t){
  }else{
   r.floorMess();r.boss(t);
  }
- for(const {index,actor,x,y} of [...bots,me]){
+ // Draw the scorer over the other bot and keep YOU in front. Leave label order stable.
+ const order=scorer===bots[0]?[bots[1],bots[0],me]:[...bots,me];
+ for(const person of order){
+  const {index,x,y}=person;
   const winner=m.outcome&&m.scores[index]===best;
-  drawPlayer(r,index,actor,x,y,t,duel,winner);
+  drawPlayer(r,person,t,duel,winner);
   if(winner&&!r.reduced&&g.failureTime<1.2)celebrate(c,x,y,g.failureTime);
  }
  const tagY=Math.min(h+14,r.viewHeight-(duel?13:43));
  if(duel){drawNames(c,bots,141);drawNames(c,[me],tagY);}
  else drawNames(c,[me,...bots],tagY);
+ if(scorer)catchBadge(r,scorer);
  for(const d of g.drops)r.sprite(d.type,d.x,d.y,35,33,d.rotation);
  for(const shot of g.shots)drawShot(r,shot);
  for(const p of g.particles){c.globalAlpha=Math.min(1,p.life*2);c.fillStyle=p.color;c.fillRect(p.x,p.y,4,4);}

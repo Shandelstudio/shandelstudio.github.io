@@ -72,6 +72,9 @@ export function renderMatchHUD(g){
 
 export function renderChallengeControls(g){
  const running=g.mode==='challenge'&&g.state==='playing',match=g.competition;
+ const hud=$('matchHud');
+ const scorer=running&&match?.lastCatch?['you','may','max'][match.lastCatch.actor]:'';
+ if(hud.dataset.catcher!==scorer)hud.dataset.catcher=scorer;
  const countdown=$('challengeCountdown'),shot=$('shootBtn');
  countdown.hidden=!running||g.challengeReady<=0;
  if(!countdown.hidden){

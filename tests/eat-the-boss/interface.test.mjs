@@ -50,6 +50,22 @@ test('Play enters an immersive touch surface, renders bosses/outfits, and menu r
   click('startChallengeBtn');tick();
   assert.equal(active.challengeId,'office-rivals');assert.equal(elements.get('matchTime').textContent,'01:30');assert.equal(elements.get('maxStat').hidden,false);
   assert.equal(elements.get('challengeStats').hidden,true);assert.equal(elements.get('shootBtn').hidden,true);
+  active.challengeReady=0;active.spawnClock=999;
+  const hud=elements.get('matchHud');
+  const captions=[];
+  context.fillText=(label,...args)=>{if(args.at(-1)===46)captions.push(label);};
+  for(const [index,name] of ['you','may','max'].entries()){
+   const [may,max]=active.competition.bots;
+   may.x=may.target=active.x-4;max.x=max.target=active.x+4;
+   const scorer=[active,may,max][index];
+   active.drops.push({type:'poop',x:scorer.x,y:active.catchY-1,vx:0,vy:210});
+   captions.length=0;tick();assert.equal(hud.dataset.catcher,name);
+   assert.deepEqual(captions,['YOU','MAY','MAX',name.toUpperCase()],'the extra portrait identifies only the scorer');
+   for(let i=0;i<25;i++)tick();assert.equal(hud.dataset.catcher,name);
+   for(let i=0;i<20;i++)tick();assert.equal(hud.dataset.catcher,'');
+   captions.length=0;tick();assert.deepEqual(captions,['YOU','MAY','MAX']);
+  }
+  delete context.fillText;
   finishRound([5,5,7]);assert.equal(elements.get('countdownTitle').textContent,'TIE · ROUND 2');
   assert.match(elements.get('tieScores').innerHTML,/MAX.*7/);assert.equal(active.competition.remaining,90);
   finishRound([4,5,6]);for(let i=0;i<80;i++)tick();

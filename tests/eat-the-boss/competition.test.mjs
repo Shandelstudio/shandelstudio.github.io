@@ -53,6 +53,46 @@ test('closest employee alone gets the catch, missed drops stain the floor and co
  assert.equal(g.lives,lives);assert.equal(g.score,0);assert.equal(g.quota,0);assert.equal(g.shoot(),false);
 });
 
+function contestedCatch(g,offset){
+ const [may,max]=g.competition.bots;
+ may.x=may.target=g.x-4;
+ max.x=max.target=g.x+4;
+ g.spawnClock=999;
+ g.drops.push({type:'poop',x:g.x+offset,y:g.catchY-2,vx:0,vy:200});
+ tick(g,.02);
+}
+
+test('overlapping employees give exactly one catch, animation and score to the nearest mouth',()=>{
+ for(const [actor,offset] of [[0,1],[1,-3],[2,3]]){
+  const g=ready(rivals),c=g.competition;
+  assert.equal(c.lastCatch,null);
+  contestedCatch(g,offset);
+  const feedback={actor,time:g.time};
+  assert.deepEqual(c.lastCatch,feedback);
+  assert.deepEqual([g,...c.bots].map(p=>p.gulp>0),[0,1,2].map(i=>i===actor));
+  // The scorer stays identified after the characters separate, even across a pause.
+  tick(g,.2,{direction:1});
+  g.state='paused';const pausedAt=g.time;tick(g,2);
+  assert.equal(g.time,pausedAt);assert.deepEqual(c.lastCatch,feedback);
+  g.state='playing';tick(g,.5);assert.deepEqual(c.lastCatch,feedback);
+  tick(g,.04);assert.equal(c.lastCatch,null);
+  assert.deepEqual(c.scores,[0,1,2].map(i=>Number(i===actor)));
+  assert.deepEqual(g.events.filter(e=>e.type==='catch').map(e=>e.actor),[actor]);
+  assert.equal(g.drops.length,0);
+ }
+});
+
+test('a tie clears the previous catch before the next Office Rivals countdown',()=>{
+ const g=ready(rivals);
+ g.competition.remaining=.04;
+ contestedCatch(g,-3);
+ assert.equal(g.competition.lastCatch.actor,1);
+ tick(g,.02);
+ assert.equal(g.competition.round,2);
+ assert.deepEqual(g.competition.previousScores,[0,1,0]);
+ assert.equal(g.competition.lastCatch,null);
+});
+
 test('Rivals gives each tie priority, but second and third place both lose without a tie',()=>{
  const g=ready(rivals);
  for(const scores of [[4,4,1],[2,4,2],[3,3,3]]){
