@@ -1,6 +1,7 @@
 import {hitsEmployee} from './challenges.js';
 
 const ROUND_SECONDS=90;
+export const CATCH_DURATION=.72;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const decay=(timer,dt)=>Math.max(0,timer-dt);
 const competitor=x=>({x,walk:0,throwTime:0,hitTime:0,cooldown:0,gulp:0,windup:0,target:x});
@@ -16,7 +17,7 @@ export function startRound(g,width){
    delay:1.25-.46*skill,spread:48-32*skill,dodgeChance:.24+.49*skill});
  }
  g.competition={round,remaining:ROUND_SECONDS,outcome:null,scores:rivals?[0,0,0]:[0,0],
-  previousScores:last?.scores??null,bots,throwTime:0,hitTime:0,cooldown:0};
+  previousScores:last?.scores??null,bots,lastCatch:null,throwTime:0,hitTime:0,cooldown:0};
  g.challengeReady=last?4:3;
  g.x=g.bossX=width/2;g.walk=g.bossWalk=g.gulp=g.windup=g.release=g.spawnCount=g.missedCount=0;
  g.drops=[];g.shots=[];g.particles=[];g.messes=[];g.pendingDrop=null;g.spawnClock=.15;
@@ -70,6 +71,7 @@ function releaseDrop(g,width){
 
 function updateRivals(g,dt,oldX,width){
  const c=g.competition;
+ if(c.lastCatch&&g.time-c.lastCatch.time>=CATCH_DURATION)c.lastCatch=null;
  g.spawnClock-=dt;
  const previous=g.bossX;
  if(!g.pendingDrop&&g.release<.22){
@@ -103,8 +105,11 @@ function updateRivals(g,dt,oldX,width){
    const distances=positions.map(pos=>Math.abs(pos-at)),nearest=Math.min(...distances);
    if(nearest<=29){
     const actor=distances.indexOf(nearest),eater=actor?c.bots[actor-1]:g;
-    c.scores[actor]++;eater.gulp=.23;g.gulpColor='#9e6a37';
-    g.burst(at,g.catchY,g.gulpColor,8);g.event('catch','',{actor,itemType:'poop',x:at,y:g.catchY});
+    c.scores[actor]++;
+    // Keep the scorer after the short gulp, even as all three employees move apart.
+    c.lastCatch={actor,time:g.time};
+    eater.gulp=.23;g.gulpColor='#9e6a37';
+    g.event('catch','',{actor,itemType:'poop',x:at,y:g.catchY});
     g.drops.splice(i,1);continue;
    }
   }

@@ -75,6 +75,17 @@ body[data-mode="challenges"] .arcade{padding:0;max-width:none;margin:0}
 .match-hud,.score-line{display:flex;align-items:center;justify-content:space-evenly;gap:6px;text-align:center;font-variant-numeric:tabular-nums;flex:auto}
 .match-hud>div,.score-line>div{display:grid;gap:1px;min-width:13%}
 .score-you{color:var(--acid)}.score-may{color:#6cecf6}.score-max{color:#ffc16e}
+.match-hud[data-catcher="you"] .score-you,
+.match-hud[data-catcher="may"] .score-may,
+.match-hud[data-catcher="max"] .score-max{
+ background:#0d1325;border-radius:4px;box-shadow:0 0 0 2px currentColor;
+}
+@media(prefers-reduced-motion:no-preference){
+ .match-hud[data-catcher="you"] .score-you strong,
+ .match-hud[data-catcher="may"] .score-may strong,
+ .match-hud[data-catcher="max"] .score-max strong{animation:catch-point .32s ease-out}
+ @keyframes catch-point{40%{transform:translateY(-1px) scale(1.14);color:#fff}}
+}
 .match-hud .match-clock{color:#fff1cf;border-right:1px solid #ffffff26;min-width:32%;padding-right:5%}
 .match-hud .urgent{color:#ff897a}
 .match-hud small,.score-line small{font:700 clamp(13px,3.6vw,17px)/1.1 var(--display);letter-spacing:.04em}
